@@ -1,6 +1,9 @@
 import { NavLink, Outlet } from "react-router";
 
-const menus = [{ to: "/", label: "대시보드" }];
+const menus = [
+  { to: "/", label: "대시보드" },
+  { to: "/users", label: "사용자" },
+];
 
 export function RootLayout() {
   return (

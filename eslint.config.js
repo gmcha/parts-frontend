@@ -48,5 +48,11 @@ export default defineConfig([
       "react-refresh/only-export-components": "off",
     },
   },
+  {
+    files: ["**/*Table.tsx", "src/features/**/components/**"],
+    rules: {
+      "react-hooks/incompatible-library": "off",
+    },
+  },
   eslintConfigPrettier,
 ]);

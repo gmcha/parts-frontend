@@ -1,0 +1,72 @@
+import { RotateCcw } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+import type { UserRole, UserStatus } from "../schemas/user";
+
+export interface UserFilterValue {
+  keyword: string;
+  role: UserRole | "ALL";
+  status: UserStatus | "ALL";
+}
+
+interface Props {
+  value: UserFilterValue;
+  onChange: (next: UserFilterValue) => void;
+  onReset: () => void;
+}
+
+export function UserFilters({ value, onChange, onReset }: Props) {
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
+      <Input
+        placeholder="이름 또는 사번"
+        value={value.keyword}
+        onChange={(e) => onChange({ ...value, keyword: e.target.value })}
+        className="w-56"
+      />
+      <Select
+        value={value.role}
+        onValueChange={(v) => onChange({ ...value, role: v as UserFilterValue["role"] })}
+      >
+        <SelectTrigger className="w-44">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="ALL">Role: 전체</SelectItem>
+          <SelectItem value="ADMIN">ADMIN</SelectItem>
+          <SelectItem value="HQ_MANAGER">HQ_MANAGER</SelectItem>
+          <SelectItem value="HQ_STAFF">HQ_STAFF</SelectItem>
+          <SelectItem value="BRANCH_MANAGER">BRANCH_MANAGER</SelectItem>
+          <SelectItem value="BRANCH_STAFF">BRANCH_STAFF</SelectItem>
+        </SelectContent>
+      </Select>
+      <Select
+        value={value.status}
+        onValueChange={(v) => onChange({ ...value, status: v as UserFilterValue["status"] })}
+      >
+        <SelectTrigger className="w-36">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="ALL">상태: 전체</SelectItem>
+          <SelectItem value="ACTIVE">ACTIVE</SelectItem>
+          <SelectItem value="PENDING">PENDING</SelectItem>
+          <SelectItem value="SUSPENDED">SUSPENDED</SelectItem>
+        </SelectContent>
+      </Select>
+      <Button variant="outline" onClick={onReset} className="ml-auto gap-1.5">
+        <RotateCcw className="size-4" />
+        초기화
+      </Button>
+    </div>
+  );
+}
