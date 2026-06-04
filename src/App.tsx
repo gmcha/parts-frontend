@@ -1,8 +1,9 @@
+import { Button } from "./components/ui/button";
+
 function App() {
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-4">
-      <h1 className="text-3xl font-bold text-indigo-600">Tailwind 작동 확인</h1>
-      <p className="text-gray-500">이 문장이 회색이면 성공입니다.</p>
+    <div className="flex min-h-svh items-center justify-center">
+      <Button>버튼 테스트</Button>
     </div>
   );
 }
