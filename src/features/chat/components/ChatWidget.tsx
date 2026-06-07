@@ -33,68 +33,100 @@ export function ChatWidget() {
     });
   };
 
-  if (!isOpen) {
-    return (
+  return (
+    <>
+      {/* 플로팅 버튼 — 닫혀 있을 때 표시 */}
       <Button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 size-14 rounded-full shadow-lg"
+        className={cn(
+          "fixed bottom-6 right-6 size-14 rounded-full shadow-lg transition-all duration-200",
+          isOpen ? "pointer-events-none scale-0 opacity-0" : "scale-100 opacity-100",
+        )}
         aria-label="챗봇 열기"
       >
         <MessageCircle className="size-6" />
       </Button>
-    );
-  }
 
-  return (
-    <div className="fixed bottom-6 right-6 flex h-[28rem] w-80 flex-col rounded-xl border bg-card shadow-xl">
-      <div className="flex items-center justify-between border-b px-4 py-3">
-        <span className="font-medium">ERP 어시스턴트</span>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={() => setIsOpen(false)}
-          aria-label="챗봇 닫기"
-        >
-          <X className="size-4" />
-        </Button>
-      </div>
-
-      <div className="flex-1 space-y-2 overflow-y-auto px-4 py-3">
-        {messages.length === 0 && (
-          <p className="text-sm text-muted-foreground">무엇을 도와드릴까요?</p>
+      {/* 챗 창 — 우하단에서 펼쳐짐 */}
+      <div
+        className={cn(
+          "fixed bottom-6 right-6 flex h-[28rem] w-80 flex-col rounded-xl border bg-card shadow-xl",
+          "origin-bottom-right transition-all duration-200",
+          isOpen ? "scale-100 opacity-100" : "pointer-events-none scale-95 opacity-0",
         )}
-        {messages.map((message, index) => (
-          <div
-            key={index}
-            className={cn(
-              "max-w-[80%] rounded-lg px-3 py-2 text-sm",
-              message.role === "user"
-                ? "ml-auto bg-primary text-primary-foreground"
-                : "bg-muted text-foreground",
-            )}
+      >
+        <div className="flex items-center justify-between border-b px-4 py-3">
+          <span className="font-medium">ERP 어시스턴트</span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => setIsOpen(false)}
+            aria-label="챗봇 닫기"
           >
-            {message.text}
-          </div>
-        ))}
-        {isPending && <p className="text-sm text-muted-foreground">답변 생성 중…</p>}
-      </div>
+            <X className="size-4" />
+          </Button>
+        </div>
 
-      <div className="flex items-center gap-2 border-t p-3">
-        <Input
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") handleSend();
-          }}
-          placeholder="메시지를 입력하세요"
-          disabled={isPending}
-        />
-        <Button type="button" size="icon" onClick={handleSend} disabled={isPending}>
-          <Send className="size-4" />
-        </Button>
+        <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
+          {messages.length === 0 && (
+            <p className="text-sm text-muted-foreground">무엇을 도와드릴까요?</p>
+          )}
+
+          {messages.map((message, index) => {
+            const isUser = message.role === "user";
+            return (
+              <div key={index} className={cn("flex", isUser ? "justify-end" : "justify-start")}>
+                <div
+                  className={cn(
+                    "relative max-w-[80%] rounded-lg px-3 py-2 text-sm",
+                    isUser ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
+                  )}
+                >
+                  {/* 말풍선 꼬리 — 좌측 말풍선은 좌상단, 우측은 우상단 */}
+                  <span
+                    className={cn(
+                      "absolute top-1.5 size-2 rotate-45",
+                      isUser ? "-right-0.5 bg-primary" : "-left-0.5 bg-muted",
+                    )}
+                  />
+                  <span className="relative whitespace-pre-wrap">{message.text}</span>
+                </div>
+              </div>
+            );
+          })}
+
+          {/* 답변 대기 — typing indicator */}
+          {isPending && (
+            <div className="flex justify-start">
+              <div className="relative rounded-lg bg-muted px-3 py-2">
+                <span className="absolute -left-0.5 top-1.5 size-2 rotate-45 bg-muted" />
+                <span className="relative flex gap-1">
+                  <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.3s]" />
+                  <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.15s]" />
+                  <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground" />
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 border-t p-3">
+          <Input
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") handleSend();
+            }}
+            placeholder="메시지를 입력하세요"
+            disabled={isPending}
+          />
+          <Button type="button" size="icon" onClick={handleSend} disabled={isPending}>
+            <Send className="size-4" />
+          </Button>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
