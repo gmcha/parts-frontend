@@ -1,5 +1,7 @@
 import { NavLink, Outlet } from "react-router";
 
+import { ChatWidget } from "@/features/chat/components/ChatWidget";
+
 const menus = [
   { to: "/", label: "대시보드" },
   { to: "/users", label: "사용자" },
@@ -32,6 +34,7 @@ export function RootLayout() {
       <main className="flex-1 p-8">
         <Outlet />
       </main>
+      <ChatWidget />
     </div>
   );
 }
