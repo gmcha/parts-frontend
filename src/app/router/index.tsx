@@ -2,6 +2,8 @@ import { createBrowserRouter } from "react-router";
 
 import { RootLayout } from "@/components/common/RootLayout";
 import { UserListPage } from "@/features/users/pages/UserListPage";
+// vendors 추가분 (병합 시 충돌 주의)
+import { VendorListPage } from "@/features/vendors/pages/VendorListPage";
 
 export const router = createBrowserRouter([
   {
@@ -9,6 +11,8 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <div>대시보드 (준비 중)</div> },
       { path: "users", element: <UserListPage /> },
+      // vendors 추가분 (병합 시 충돌 주의)
+      { path: "vendors", element: <VendorListPage /> },
     ],
   },
 ]);

@@ -1,0 +1,55 @@
+import { z } from "zod";
+
+export const vendorStatusSchema = z.enum(["ACTIVE", "INACTIVE"]);
+
+export const poStatusSchema = z.enum(["DRAFT", "PENDING", "CONFIRMED", "RECEIVED"]);
+
+/** 공급 품목 */
+export const supplyItemSchema = z.object({
+  partCode: z.string(),
+  partName: z.string(),
+  unit: z.string(),
+  unitPrice: z.number(),
+  leadTimeDays: z.number(),
+});
+
+/** 최근 PO */
+export const recentPoSchema = z.object({
+  poNo: z.string(),
+  status: poStatusSchema,
+  amount: z.number(),
+  date: z.string(), // YYYY-MM-DD
+});
+
+/** 공급사(Vendor) 엔티티 (서버 응답 모양) */
+export const vendorSchema = z.object({
+  id: z.string(),
+  code: z.string(), // VD-014
+  name: z.string(),
+  ceo: z.string(), // 대표자
+  bizNo: z.string(), // 사업자번호
+  phone: z.string(),
+  address: z.string(),
+  status: vendorStatusSchema,
+  startedAt: z.string(), // 거래 시작일 (YYYY-MM-DD)
+  activePoCount: z.number(), // 진행중 PO
+  revenue30d: z.number(), // 최근 30일 거래액
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+/** 공급사 등록 입력 (코드·집계·메타 필드 제외) */
+export const createVendorSchema = z.object({
+  name: z.string().min(1, "공급사명을 입력하세요"),
+  ceo: z.string().min(1, "대표자명을 입력하세요"),
+  phone: z.string().min(1, "대표 전화를 입력하세요"),
+  address: z.string().min(1, "주소를 입력하세요"),
+  startedAt: z.string().min(1, "거래 시작일을 선택하세요"),
+});
+
+export type Vendor = z.infer<typeof vendorSchema>;
+export type VendorStatus = z.infer<typeof vendorStatusSchema>;
+export type PoStatus = z.infer<typeof poStatusSchema>;
+export type SupplyItem = z.infer<typeof supplyItemSchema>;
+export type RecentPo = z.infer<typeof recentPoSchema>;
+export type CreateVendorInput = z.infer<typeof createVendorSchema>;
