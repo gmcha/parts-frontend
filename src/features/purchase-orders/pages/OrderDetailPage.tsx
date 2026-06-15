@@ -1,0 +1,133 @@
+import { Check, X } from "lucide-react";
+import { Link, useParams } from "react-router";
+
+import { Button } from "@/components/ui/Button";
+
+import { useOrder } from "../api/orders";
+import { OrderDetailLines } from "../components/OrderDetailLines";
+import { OrderHistoryTimeline } from "../components/OrderHistoryTimeline";
+import { OrderStatusBadge } from "../components/OrderStatusBadge";
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <div className="mt-1 text-sm">{children}</div>
+    </div>
+  );
+}
+
+export function OrderDetailPage() {
+  const { id = "" } = useParams();
+  const { data, isLoading } = useOrder(id);
+
+  if (isLoading || !data) {
+    return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
+  }
+
+  const orderedTotal = data.lines.reduce((s, l) => s + l.orderedQty, 0);
+  const receivedTotal = data.lines.reduce((s, l) => s + l.receivedQty, 0);
+  const receivingRate = orderedTotal === 0 ? 0 : Math.round((receivedTotal / orderedTotal) * 100);
+  const canReceive = data.status === "CONFIRMED";
+
+  return (
+    <div className="flex flex-col gap-6">
+      {/* 헤더 */}
+      <div className="flex items-start justify-between">
+        <div>
+          <p className="text-sm text-muted-foreground">
+            <Link to="/purchase-orders" className="hover:underline">
+              구매 발주
+            </Link>{" "}
+            › {data.poNo}
+          </p>
+          <div className="mt-1 flex items-center gap-3">
+            <h1 className="text-2xl font-bold">{data.poNo}</h1>
+            <OrderStatusBadge status={data.status} />
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="destructive" className="gap-1.5">
+            <X className="size-4" />
+            취소
+          </Button>
+          <Button className="gap-1.5" disabled={!canReceive}>
+            <Check className="size-4" />
+            입고 처리
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
+        {/* 좌측 본문 */}
+        <div className="flex flex-col gap-6">
+          {/* 주문 정보 */}
+          <div className="rounded-xl border bg-card p-5">
+            <div className="mb-4 flex items-center justify-between">
+              <p className="text-sm font-medium text-muted-foreground">주문 정보</p>
+              <p className="text-xs text-muted-foreground">최종 수정 · {data.lastModifiedAt}</p>
+            </div>
+            <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
+              <Field label="공급사">
+                {data.vendorName}
+                <div className="text-xs text-muted-foreground">{data.vendorCode}</div>
+              </Field>
+              <Field label="납품 창고">
+                {data.warehouseName}
+                <div className="text-xs text-muted-foreground">{data.warehouseCode}</div>
+              </Field>
+              <Field label="등록일">{data.createdAt}</Field>
+              <Field label="도착 예정일">{data.expectedAt ?? "—"}</Field>
+              <Field label="작성자">{data.author}</Field>
+              <Field label="확정자">{data.confirmer ?? "—"}</Field>
+              <Field label="진행 단계">발주 → 출고 → 입고</Field>
+              <Field label="총 금액">
+                <span className="font-semibold text-primary">
+                  ₩{data.totalAmount.toLocaleString("ko-KR")}
+                </span>
+                <div className="text-xs text-muted-foreground">(VAT 별도)</div>
+              </Field>
+            </div>
+          </div>
+
+          {/* 주문 품목 */}
+          <div className="rounded-xl border bg-card">
+            <div className="flex items-center justify-between px-5 py-4">
+              <div className="flex items-center gap-2">
+                <p className="text-sm font-medium">주문 품목</p>
+                <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                  {data.lines.length} 라인
+                </span>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                입고 진행률 <span className="font-bold text-foreground">{receivingRate}%</span>
+              </p>
+            </div>
+            <OrderDetailLines lines={data.lines} />
+            <div className="flex items-center justify-between border-t px-5 py-4">
+              <p className="text-sm text-muted-foreground">
+                총 품목 수{" "}
+                <span className="font-medium text-foreground">{data.lines.length}종</span> · 발주
+                수량{" "}
+                <span className="font-medium text-foreground">
+                  {orderedTotal.toLocaleString("ko-KR")}
+                </span>{" "}
+                · 입고 수량{" "}
+                <span className="font-medium text-foreground">
+                  {receivedTotal.toLocaleString("ko-KR")}
+                </span>
+              </p>
+              <p className="text-lg font-bold">
+                총 금액{" "}
+                <span className="text-primary">₩{data.totalAmount.toLocaleString("ko-KR")}</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* 우측 변경 이력 */}
+        <OrderHistoryTimeline history={data.history} />
+      </div>
+    </div>
+  );
+}
