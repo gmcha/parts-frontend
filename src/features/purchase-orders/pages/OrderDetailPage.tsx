@@ -1,4 +1,4 @@
-import { Check, X } from "lucide-react";
+import { X } from "lucide-react";
 import { Link, useParams } from "react-router";
 
 import { Button } from "@/components/ui/Button";
@@ -7,6 +7,7 @@ import { useOrder } from "../api/orders";
 import { OrderDetailLines } from "../components/OrderDetailLines";
 import { OrderHistoryTimeline } from "../components/OrderHistoryTimeline";
 import { OrderStatusBadge } from "../components/OrderStatusBadge";
+import { ReceiveOrderDialog } from "../components/ReceiveOrderDialog";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -51,10 +52,7 @@ export function OrderDetailPage() {
             <X className="size-4" />
             취소
           </Button>
-          <Button className="gap-1.5" disabled={!canReceive}>
-            <Check className="size-4" />
-            입고 처리
-          </Button>
+          <ReceiveOrderDialog order={data} disabled={!canReceive} />
         </div>
       </div>
 
