@@ -21,8 +21,24 @@ export const recentPoSchema = z.object({
   date: z.string(), // YYYY-MM-DD
 });
 
+/** 비활성 사유 */
+export const deactivationReasonSchema = z.enum([
+  "QUALITY_ISSUE",
+  "DELIVERY_DELAY",
+  "CONTRACT_EXPIRED",
+  "ETC",
+]);
+
+export const DEACTIVATION_REASON_LABEL: Record<DeactivationReason, string> = {
+  QUALITY_ISSUE: "품질 이슈",
+  DELIVERY_DELAY: "납기 지연",
+  CONTRACT_EXPIRED: "계약 만료",
+  ETC: "기타",
+};
+
 /** 비활성 처리 정보 (status === "INACTIVE"일 때만 존재) */
 export const deactivationSchema = z.object({
+  reason: deactivationReasonSchema, // 비활성 사유
   note: z.string(), // 상세 메모
   at: z.string(), // 비활성 처리 시각
   by: z.string(), // 처리한 사용자
@@ -46,8 +62,9 @@ export const vendorSchema = z.object({
   deactivation: deactivationSchema.nullable(), // 비활성 처리 정보
 });
 
-/** 비활성화 입력 (메모만 받음) */
+/** 비활성화 입력 (사유 + 메모) */
 export const deactivateVendorSchema = z.object({
+  reason: deactivationReasonSchema,
   note: z.string().max(500, "메모는 500자 이내로 입력하세요").optional(),
 });
 
@@ -63,6 +80,7 @@ export const createVendorSchema = z.object({
 export type Vendor = z.infer<typeof vendorSchema>;
 export type VendorStatus = z.infer<typeof vendorStatusSchema>;
 export type Deactivation = z.infer<typeof deactivationSchema>;
+export type DeactivationReason = z.infer<typeof deactivationReasonSchema>;
 export type DeactivateVendorInput = z.infer<typeof deactivateVendorSchema>;
 export type PoStatus = z.infer<typeof poStatusSchema>;
 export type SupplyItem = z.infer<typeof supplyItemSchema>;

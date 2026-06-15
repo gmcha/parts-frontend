@@ -2,7 +2,7 @@ import { Ban } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 
-import type { Deactivation } from "../schemas/vendor";
+import { type Deactivation, DEACTIVATION_REASON_LABEL } from "../schemas/vendor";
 
 export function VendorInactiveBanner({ info }: { info: Deactivation | null }) {
   return (
@@ -17,6 +17,7 @@ export function VendorInactiveBanner({ info }: { info: Deactivation | null }) {
             신규 PO 생성이 차단됩니다
             {info && (
               <>
+                {` · ${DEACTIVATION_REASON_LABEL[info.reason]}`}
                 {info.note ? ` · ${info.note}` : ""} ({info.at}, {info.by})
               </>
             )}

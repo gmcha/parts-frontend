@@ -47,6 +47,7 @@ const MOCK_VENDORS: Vendor[] = Array.from({ length: 62 }, (_, i) => {
     deactivation:
       status === "INACTIVE"
         ? {
+            reason: "QUALITY_ISSUE",
             note: "2026·05·18 입고분 (PO-2026-0417) 중 12개 불량 확인. 재발 시 거래 재검토.",
             at: "2026-05-22 11:18",
             by: "박지운",

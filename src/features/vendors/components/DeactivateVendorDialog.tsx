@@ -12,22 +12,35 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 
 import { useDeactivateVendor } from "../api/vendorMutations";
-import type { Vendor } from "../schemas/vendor";
+import {
+  DEACTIVATION_REASON_LABEL,
+  type DeactivationReason,
+  deactivationReasonSchema,
+  type Vendor,
+} from "../schemas/vendor";
+
+const REASON_OPTIONS = deactivationReasonSchema.options;
 
 export function DeactivateVendorDialog({ vendor }: { vendor: Vendor }) {
   const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState<DeactivationReason | null>(null);
   const [note, setNote] = useState("");
   const { mutateAsync, isPending } = useDeactivateVendor();
 
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
-    if (!next) setNote("");
+    if (!next) {
+      setReason(null);
+      setNote("");
+    }
   };
 
   const handleDeactivate = async () => {
-    await mutateAsync({ id: vendor.id, input: { note: note.trim() || undefined } });
+    if (!reason) return;
+    await mutateAsync({ id: vendor.id, input: { reason, note: note.trim() || undefined } });
     setOpen(false);
   };
 
@@ -64,6 +77,40 @@ export function DeactivateVendorDialog({ vendor }: { vendor: Vendor }) {
           </div>
 
           <div className="flex flex-col gap-1.5">
+            <Label>
+              비활성 사유 <span className="text-destructive">*</span>
+            </Label>
+            <div className="grid grid-cols-2 gap-2">
+              {REASON_OPTIONS.map((value) => {
+                const selected = reason === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setReason(value)}
+                    className={cn(
+                      "flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-sm transition-colors",
+                      selected
+                        ? "border-primary bg-primary/5 font-medium"
+                        : "border-input hover:bg-accent",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "flex size-4 shrink-0 items-center justify-center rounded-full border",
+                        selected ? "border-primary" : "border-muted-foreground/40",
+                      )}
+                    >
+                      {selected && <span className="size-2 rounded-full bg-primary" />}
+                    </span>
+                    {DEACTIVATION_REASON_LABEL[value]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
             <Label>상세 메모</Label>
             <Textarea
               value={note}
@@ -82,7 +129,7 @@ export function DeactivateVendorDialog({ vendor }: { vendor: Vendor }) {
             type="button"
             variant="destructive"
             onClick={handleDeactivate}
-            disabled={isPending}
+            disabled={isPending || !reason}
             className="gap-1.5"
           >
             <Ban className="size-4" />
