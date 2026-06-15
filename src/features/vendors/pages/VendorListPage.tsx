@@ -1,9 +1,10 @@
-import { Plus, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 
 import { useVendors } from "../api/vendors";
+import { CreateVendorDialog } from "../components/CreateVendorDialog";
 import { VendorFilters, type VendorFilterValue } from "../components/VendorFilters";
 import { VendorStatsCards } from "../components/VendorStatsCards";
 import { VendorTable } from "../components/VendorTable";
@@ -38,10 +39,7 @@ export function VendorListPage() {
           <p className="text-sm text-muted-foreground">공급사 › 공급사 목록</p>
           <h1 className="mt-1 text-2xl font-bold">공급사 목록</h1>
         </div>
-        <Button className="gap-1.5">
-          <Plus className="size-4" />
-          공급사 등록
-        </Button>
+        <CreateVendorDialog />
       </div>
 
       <VendorStatsCards stats={data?.stats} isLoading={isLoading} />
