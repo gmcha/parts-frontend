@@ -1,10 +1,12 @@
 import { differenceInMonths, parseISO } from "date-fns";
-import { Calendar, MapPin, Pencil, Phone, Power, User } from "lucide-react";
+import { Calendar, MapPin, Phone, Power, User } from "lucide-react";
 import { Link, useParams } from "react-router";
 
 import { Button } from "@/components/ui/Button";
 
+import { useToggleVendorStatus } from "../api/vendorMutations";
 import { useVendor } from "../api/vendors";
+import { EditVendorDialog } from "../components/EditVendorDialog";
 import { RecentPoList } from "../components/RecentPoList";
 import { VendorItemsTable } from "../components/VendorItemsTable";
 import { VendorStatusBadge } from "../components/VendorStatusBadge";
@@ -25,6 +27,7 @@ function formatDuration(startedAt: string): string {
 export function VendorDetailPage() {
   const { id = "" } = useParams();
   const { data, isLoading } = useVendor(id);
+  const { mutate: toggleStatus, isPending: isToggling } = useToggleVendorStatus();
 
   if (isLoading || !data) {
     return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
@@ -50,11 +53,18 @@ export function VendorDetailPage() {
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" className="gap-1.5">
-            <Pencil className="size-4" />
-            수정
-          </Button>
-          <Button variant="destructive" className="gap-1.5">
+          <EditVendorDialog vendor={vendor} />
+          <Button
+            variant="destructive"
+            className="gap-1.5"
+            disabled={isToggling}
+            onClick={() =>
+              toggleStatus({
+                id: vendor.id,
+                status: vendor.status === "ACTIVE" ? "INACTIVE" : "ACTIVE",
+              })
+            }
+          >
             <Power className="size-4" />
             {vendor.status === "ACTIVE" ? "비활성화" : "활성화"}
           </Button>
