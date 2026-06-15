@@ -8,12 +8,38 @@ import { OrderDetailLines } from "../components/OrderDetailLines";
 import { OrderHistoryTimeline } from "../components/OrderHistoryTimeline";
 import { OrderStatusBadge } from "../components/OrderStatusBadge";
 import { ReceiveOrderDialog } from "../components/ReceiveOrderDialog";
+import type { OrderStatus } from "../schemas/order";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
       <p className="text-xs text-muted-foreground">{label}</p>
       <div className="mt-1 text-sm">{children}</div>
+    </div>
+  );
+}
+
+const PROGRESS_STAGES = [
+  { status: "DRAFT", label: "발주 준비" },
+  { status: "CONFIRMED", label: "출고" },
+  { status: "RECEIVED", label: "입고" },
+] as const;
+
+function ProgressStages({ status }: { status: OrderStatus }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1">
+      {PROGRESS_STAGES.map((stage, i) => (
+        <span key={stage.status} className="flex items-center gap-1">
+          {i > 0 && <span className="text-muted-foreground">→</span>}
+          <span
+            className={
+              stage.status === status ? "font-semibold text-blue-600" : "text-muted-foreground"
+            }
+          >
+            {stage.label}
+          </span>
+        </span>
+      ))}
     </div>
   );
 }
@@ -78,7 +104,9 @@ export function OrderDetailPage() {
               <Field label="도착 예정일">{data.expectedAt ?? "—"}</Field>
               <Field label="작성자">{data.author}</Field>
               <Field label="확정자">{data.confirmer ?? "—"}</Field>
-              <Field label="진행 단계">발주 → 출고 → 입고</Field>
+              <Field label="진행 단계">
+                <ProgressStages status={data.status} />
+              </Field>
               <Field label="총 금액">
                 <span className="font-semibold text-primary">
                   ₩{data.totalAmount.toLocaleString("ko-KR")}
