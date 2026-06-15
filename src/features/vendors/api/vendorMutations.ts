@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import type { CreateVendorInput, Vendor, VendorStatus } from "../schemas/vendor";
+import type { CreateVendorInput, DeactivateVendorInput, Vendor } from "../schemas/vendor";
 
 // ───────── 임시 목업 (백엔드 연동 전까지) ─────────
 async function createVendor(input: CreateVendorInput): Promise<Vendor> {
@@ -17,6 +17,7 @@ async function createVendor(input: CreateVendorInput): Promise<Vendor> {
     revenue30d: 0,
     createdAt: new Date().toISOString().slice(0, 10),
     updatedAt: new Date().toISOString().slice(0, 10),
+    deactivation: null,
     ...input,
   };
 }
@@ -35,14 +36,21 @@ async function updateVendor({ id }: UpdateVendorArgs): Promise<void> {
   void id;
 }
 
-interface ToggleStatusArgs {
+interface DeactivateArgs {
   id: string;
-  status: VendorStatus;
+  input: DeactivateVendorInput;
 }
 
-async function toggleVendorStatus({ id }: ToggleStatusArgs): Promise<void> {
+async function deactivateVendor({ id }: DeactivateArgs): Promise<void> {
   // ▼ 실제 백엔드 연동 시엔 이 줄로 교체:
-  //   await api.patch(`/vendors/${id}/status`, { status })
+  //   await api.patch(`/vendors/${id}/deactivate`, input)
+  await new Promise((r) => setTimeout(r, 400));
+  void id;
+}
+
+async function activateVendor(id: string): Promise<void> {
+  // ▼ 실제 백엔드 연동 시엔 이 줄로 교체:
+  //   await api.patch(`/vendors/${id}/activate`)
   await new Promise((r) => setTimeout(r, 300));
   void id;
 }
@@ -64,10 +72,18 @@ export function useUpdateVendor() {
   });
 }
 
-export function useToggleVendorStatus() {
+export function useDeactivateVendor() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: toggleVendorStatus,
+    mutationFn: deactivateVendor,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["vendors"] }),
+  });
+}
+
+export function useActivateVendor() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: activateVendor,
     onSuccess: () => qc.invalidateQueries({ queryKey: ["vendors"] }),
   });
 }

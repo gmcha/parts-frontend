@@ -4,10 +4,12 @@ import { Link, useParams } from "react-router";
 
 import { Button } from "@/components/ui/Button";
 
-import { useToggleVendorStatus } from "../api/vendorMutations";
+import { useActivateVendor } from "../api/vendorMutations";
 import { useVendor } from "../api/vendors";
+import { DeactivateVendorDialog } from "../components/DeactivateVendorDialog";
 import { EditVendorDialog } from "../components/EditVendorDialog";
 import { RecentPoList } from "../components/RecentPoList";
+import { VendorInactiveBanner } from "../components/VendorInactiveBanner";
 import { VendorItemsTable } from "../components/VendorItemsTable";
 import { VendorStatusBadge } from "../components/VendorStatusBadge";
 
@@ -27,7 +29,7 @@ function formatDuration(startedAt: string): string {
 export function VendorDetailPage() {
   const { id = "" } = useParams();
   const { data, isLoading } = useVendor(id);
-  const { mutate: toggleStatus, isPending: isToggling } = useToggleVendorStatus();
+  const { mutate: activate, isPending: isActivating } = useActivateVendor();
 
   if (isLoading || !data) {
     return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
@@ -54,22 +56,23 @@ export function VendorDetailPage() {
         </div>
         <div className="flex gap-2">
           <EditVendorDialog vendor={vendor} />
-          <Button
-            variant="destructive"
-            className="gap-1.5"
-            disabled={isToggling}
-            onClick={() =>
-              toggleStatus({
-                id: vendor.id,
-                status: vendor.status === "ACTIVE" ? "INACTIVE" : "ACTIVE",
-              })
-            }
-          >
-            <Power className="size-4" />
-            {vendor.status === "ACTIVE" ? "비활성화" : "활성화"}
-          </Button>
+          {vendor.status === "ACTIVE" ? (
+            <DeactivateVendorDialog vendor={vendor} />
+          ) : (
+            <Button
+              variant="outline"
+              className="gap-1.5"
+              disabled={isActivating}
+              onClick={() => activate(vendor.id)}
+            >
+              <Power className="size-4" />
+              활성화
+            </Button>
+          )}
         </div>
       </div>
+
+      {vendor.status === "INACTIVE" && <VendorInactiveBanner info={vendor.deactivation} />}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
         {/* 좌측 본문 */}

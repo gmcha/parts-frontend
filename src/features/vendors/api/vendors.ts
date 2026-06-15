@@ -44,6 +44,14 @@ const MOCK_VENDORS: Vendor[] = Array.from({ length: 62 }, (_, i) => {
     revenue30d: ((n * 1_240_000) % 95_000_000) + 1_200_000,
     createdAt: "2024-08-11",
     updatedAt: "2026-05-20 14:32",
+    deactivation:
+      status === "INACTIVE"
+        ? {
+            note: "2026·05·18 입고분 (PO-2026-0417) 중 12개 불량 확인. 재발 시 거래 재검토.",
+            at: "2026-05-22 11:18",
+            by: "박지운",
+          }
+        : null,
   };
 });
 
