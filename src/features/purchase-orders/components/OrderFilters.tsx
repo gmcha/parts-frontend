@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/select";
 
 import type { OrderSort } from "../api/orders";
-import type { OrderStatus } from "../schemas/order";
+import { ORDER_STATUS_LABEL, type OrderStatus, orderStatusSchema } from "../schemas/order";
 
 export interface OrderFilterValue {
   keyword: string;
@@ -43,14 +43,19 @@ export function OrderFilters({ value, onChange }: Props) {
         onValueChange={(v) => onChange({ ...value, status: v as OrderFilterValue["status"] })}
       >
         <SelectTrigger className="w-40">
-          <SelectValue />
+          <SelectValue>
+            {(v: OrderFilterValue["status"]) =>
+              v === "ALL" ? "상태: 전체" : ORDER_STATUS_LABEL[v]
+            }
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="ALL">상태: 전체</SelectItem>
-          <SelectItem value="DRAFT">DRAFT</SelectItem>
-          <SelectItem value="CONFIRMED">CONFIRMED</SelectItem>
-          <SelectItem value="RECEIVED">RECEIVED</SelectItem>
-          <SelectItem value="CANCELED">CANCELED</SelectItem>
+          {orderStatusSchema.options.map((status) => (
+            <SelectItem key={status} value={status}>
+              {ORDER_STATUS_LABEL[status]}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
 

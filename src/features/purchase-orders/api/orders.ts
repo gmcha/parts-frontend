@@ -63,6 +63,7 @@ export interface OrderStats {
   total: number;
   pendingApproval: number; // 승인 대기 (DRAFT)
   arriving: number; // 도착 예정 (CONFIRMED)
+  overdueCount: number; // 지연 (미입고 & 도착 예정일 경과)
 }
 
 export interface OrderListResult {
@@ -84,10 +85,18 @@ async function fetchOrders(params: OrderListParams): Promise<OrderListResult> {
   //   return data
   await new Promise((r) => setTimeout(r, 300)); // 네트워크 흉내
 
+  const today = new Date().toISOString().slice(0, 10);
   const stats: OrderStats = {
     total: MOCK_ORDERS.length,
     pendingApproval: MOCK_ORDERS.filter((o) => o.status === "DRAFT").length,
     arriving: MOCK_ORDERS.filter((o) => o.status === "CONFIRMED").length,
+    overdueCount: MOCK_ORDERS.filter(
+      (o) =>
+        o.status !== "RECEIVED" &&
+        o.status !== "CANCELED" &&
+        o.expectedAt !== null &&
+        o.expectedAt < today,
+    ).length,
   };
 
   let rows = MOCK_ORDERS;
