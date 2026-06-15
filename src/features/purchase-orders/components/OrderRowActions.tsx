@@ -1,0 +1,81 @@
+import { Menu } from "@base-ui/react/menu";
+import { MoreVertical, Trash2 } from "lucide-react";
+import { useState } from "react";
+
+import { Button } from "@/components/ui/Button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+import { useDeleteOrder } from "../api/orderMutations";
+import type { Order } from "../schemas/order";
+
+export function OrderRowActions({ order }: { order: Order }) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const { mutateAsync, isPending } = useDeleteOrder();
+
+  const handleDelete = async () => {
+    await mutateAsync(order.id);
+    setConfirmOpen(false);
+  };
+
+  return (
+    <>
+      <Menu.Root>
+        <Menu.Trigger
+          onClick={(e) => e.stopPropagation()}
+          className="rounded-md p-1 text-muted-foreground hover:bg-muted"
+        >
+          <MoreVertical className="size-4" />
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner side="bottom" align="end" sideOffset={4}>
+            <Menu.Popup className="z-50 min-w-32 rounded-md border bg-popover p-1 text-popover-foreground shadow-md outline-none">
+              <Menu.Item
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setConfirmOpen(true);
+                }}
+                className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-destructive outline-none data-[highlighted]:bg-destructive/10"
+              >
+                <Trash2 className="size-4" />
+                삭제
+              </Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+
+      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <DialogContent className="sm:max-w-md" onClick={(e) => e.stopPropagation()}>
+          <DialogHeader>
+            <DialogTitle>발주 삭제</DialogTitle>
+            <DialogDescription>
+              {order.poNo} 발주를 삭제하시겠어요? 이 작업은 되돌릴 수 없습니다.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setConfirmOpen(false)}>
+              취소
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={handleDelete}
+              disabled={isPending}
+              className="gap-1.5"
+            >
+              <Trash2 className="size-4" />
+              {isPending ? "삭제 중…" : "삭제"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

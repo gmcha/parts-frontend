@@ -4,7 +4,6 @@ import {
   getCoreRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { MoreVertical } from "lucide-react";
 import { useNavigate } from "react-router";
 
 import {
@@ -17,6 +16,7 @@ import {
 } from "@/components/ui/table";
 
 import type { Order } from "../schemas/order";
+import { OrderRowActions } from "./OrderRowActions";
 import { OrderStatusBadge } from "./OrderStatusBadge";
 
 const ch = createColumnHelper<Order>();
@@ -76,14 +76,8 @@ const columns = [
   }),
   ch.display({
     id: "actions",
-    cell: () => (
-      <button
-        onClick={(e) => e.stopPropagation()}
-        className="rounded-md p-1 text-muted-foreground hover:bg-muted"
-      >
-        <MoreVertical className="size-4" />
-      </button>
-    ),
+    cell: (c) =>
+      c.row.original.status === "DRAFT" ? <OrderRowActions order={c.row.original} /> : null,
   }),
 ];
 

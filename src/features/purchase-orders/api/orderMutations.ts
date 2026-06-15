@@ -43,3 +43,20 @@ export function useReceiveOrder() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["purchase-orders"] }),
   });
 }
+
+// ───────── 임시 목업 (백엔드 연동 전까지) ─────────
+async function deleteOrder(id: string): Promise<void> {
+  // ▼ 실제 백엔드 연동 시엔 이 줄로 교체:
+  //   await api.delete(`/purchase-orders/${id}`)
+  await new Promise((r) => setTimeout(r, 400));
+  void id;
+}
+// ──────────────────────────────────────────────────
+
+export function useDeleteOrder() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: deleteOrder,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["purchase-orders"] }),
+  });
+}
