@@ -35,7 +35,7 @@ export function VendorDetailPage() {
     return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
   }
 
-  const { vendor, items, recentPo } = data;
+  const { vendor, stats, items, recentPo } = data;
 
   return (
     <div className="flex flex-col gap-6">
@@ -78,14 +78,21 @@ export function VendorDetailPage() {
         {/* 좌측 본문 */}
         <div className="flex flex-col gap-6">
           {/* 요약 카드 */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-3 gap-4">
             <div className="rounded-xl border bg-card p-5">
               <p className="text-sm text-muted-foreground">진행중 PO</p>
-              <p className="mt-2 text-3xl font-bold">{vendor.activePoCount}</p>
+              <p className="mt-2 text-3xl font-bold">{stats.activePo}</p>
             </div>
             <div className="rounded-xl border bg-card p-5">
               <p className="text-sm text-muted-foreground">최근 30일 거래액</p>
-              <p className="mt-2 text-3xl font-bold">{formatRevenueK(vendor.revenue30d)}</p>
+              <p className="mt-2 text-3xl font-bold">{formatRevenueK(stats.tradeAmount30d)}</p>
+            </div>
+            <div className="rounded-xl border bg-card p-5">
+              <p className="text-sm text-muted-foreground">평균 리드 타임</p>
+              <p className="mt-2 text-3xl font-bold">
+                {stats.avgLeadTimeDays.toLocaleString("ko-KR")}
+                <span className="ml-1 text-base font-medium text-muted-foreground">일</span>
+              </p>
             </div>
           </div>
 

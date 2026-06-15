@@ -4,6 +4,13 @@ export const vendorStatusSchema = z.enum(["ACTIVE", "INACTIVE"]);
 
 export const poStatusSchema = z.enum(["DRAFT", "PENDING", "CONFIRMED", "RECEIVED"]);
 
+/** 공급사 상세 통계 (상세 조회 응답) */
+export const vendorDetailStatsSchema = z.object({
+  activePo: z.number(), // 진행중 PO
+  tradeAmount30d: z.number(), // 최근 30일 거래액
+  avgLeadTimeDays: z.number(), // 평균 리드 타임(일)
+});
+
 /** 공급 품목 */
 export const supplyItemSchema = z.object({
   partCode: z.string(),
@@ -84,5 +91,6 @@ export type DeactivationReason = z.infer<typeof deactivationReasonSchema>;
 export type DeactivateVendorInput = z.infer<typeof deactivateVendorSchema>;
 export type PoStatus = z.infer<typeof poStatusSchema>;
 export type SupplyItem = z.infer<typeof supplyItemSchema>;
+export type VendorDetailStats = z.infer<typeof vendorDetailStatsSchema>;
 export type RecentPo = z.infer<typeof recentPoSchema>;
 export type CreateVendorInput = z.infer<typeof createVendorSchema>;

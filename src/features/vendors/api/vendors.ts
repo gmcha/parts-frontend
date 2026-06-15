@@ -1,6 +1,12 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
-import type { RecentPo, SupplyItem, Vendor, VendorStatus } from "../schemas/vendor";
+import type {
+  RecentPo,
+  SupplyItem,
+  Vendor,
+  VendorDetailStats,
+  VendorStatus,
+} from "../schemas/vendor";
 import { vendorSchema } from "../schemas/vendor";
 
 // ───────── 임시 목업 데이터 (백엔드 연동 전까지) ─────────
@@ -167,13 +173,20 @@ async function fetchVendors(params: VendorListParams): Promise<VendorListResult>
 
 async function fetchVendor(id: string): Promise<{
   vendor: Vendor;
+  stats: VendorDetailStats;
   items: SupplyItem[];
   recentPo: RecentPo[];
 }> {
   await new Promise((r) => setTimeout(r, 300));
   const found = MOCK_VENDORS.find((v) => v.id === id) ?? MOCK_VENDORS[0];
+  const vendor = vendorSchema.parse(found);
   return {
-    vendor: vendorSchema.parse(found),
+    vendor,
+    stats: {
+      activePo: vendor.activePoCount,
+      tradeAmount30d: vendor.revenue30d,
+      avgLeadTimeDays: Math.round((3 + (Number(vendor.id) % 8) + 0.2) * 10) / 10,
+    },
     items: MOCK_ITEMS,
     recentPo: MOCK_RECENT_PO,
   };
