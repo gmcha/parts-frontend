@@ -1,6 +1,8 @@
 import { createBrowserRouter } from "react-router";
 
 import { RootLayout } from "@/components/common/RootLayout";
+// [procurement] purchase-orders 추가분 (병합 시 충돌 주의)
+import { OrderListPage } from "@/features/purchase-orders/pages/OrderListPage";
 import { UserListPage } from "@/features/users/pages/UserListPage";
 // [procurement] vendors 추가분 (병합 시 충돌 주의)
 import { VendorDetailPage } from "@/features/vendors/pages/VendorDetailPage";
@@ -15,6 +17,8 @@ export const router = createBrowserRouter([
       // [procurement] vendors 추가분 (병합 시 충돌 주의)
       { path: "vendors", element: <VendorListPage /> },
       { path: "vendors/:id", element: <VendorDetailPage /> },
+      // [procurement] purchase-orders 추가분 (병합 시 충돌 주의)
+      { path: "purchase-orders", element: <OrderListPage /> },
     ],
   },
 ]);

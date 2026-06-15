@@ -4,6 +4,8 @@ import { ChatWidget } from "@/features/chat/components/ChatWidget";
 
 const menus = [
   { to: "/", label: "대시보드" },
+  // [procurement] purchase-orders 추가분 (병합 시 충돌 주의)
+  { to: "/purchase-orders", label: "구매 발주" },
   // [procurement] vendors 추가분 (병합 시 충돌 주의)
   { to: "/vendors", label: "공급사" },
   { to: "/users", label: "사용자" },
