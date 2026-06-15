@@ -1,8 +1,10 @@
+// [procurement] shadcn으로 추가한 파일 (다른 팀원이 동일 컴포넌트 추가 시 충돌 주의)
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 
+// [procurement] Button import 대소문자 수정 (Linux 빌드 대비, 병합 시 충돌 주의)
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
