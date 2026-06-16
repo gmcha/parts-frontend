@@ -22,6 +22,8 @@ export const orderSchema = z.object({
   unit: z.string(), // 총 수량 단위 (EA 등)
   totalAmount: z.number(), // 총 금액
   status: orderStatusSchema,
+  createdAt: z.string(), // 생성일
+  updatedAt: z.string(), // 수정일
 });
 
 /** 등록 폼 - 주문 라인 */

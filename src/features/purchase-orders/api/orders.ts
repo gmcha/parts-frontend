@@ -43,11 +43,15 @@ const MOCK_ORDERS: Order[] = Array.from({ length: 186 }, (_, i) => {
     unit: "EA",
     totalAmount: ((n * 1_240_000) % 95_000_000) + 1_200_000,
     status,
+    createdAt: orderedAt,
+    updatedAt: `2026-${pad(orderMonth)}-${pad(Math.min(orderDay + (i % 4), 28))}`,
   };
 });
 // ──────────────────────────────────────────────────
 
-export type OrderSort = "ORDERED_DESC" | "ORDERED_ASC" | "AMOUNT_DESC" | "AMOUNT_ASC";
+export type OrderSort = "orderedAt" | "expectedArrival" | "createdAt" | "updatedAt";
+
+export const DEFAULT_ORDER_SORT: OrderSort = "updatedAt";
 
 export interface OrderListParams {
   keyword?: string;
@@ -73,10 +77,10 @@ export interface OrderListResult {
 }
 
 const SORTERS: Record<OrderSort, (a: Order, b: Order) => number> = {
-  ORDERED_DESC: (a, b) => b.orderedAt.localeCompare(a.orderedAt),
-  ORDERED_ASC: (a, b) => a.orderedAt.localeCompare(b.orderedAt),
-  AMOUNT_DESC: (a, b) => b.totalAmount - a.totalAmount,
-  AMOUNT_ASC: (a, b) => a.totalAmount - b.totalAmount,
+  orderedAt: (a, b) => b.orderedAt.localeCompare(a.orderedAt), // 발주일 내림차순
+  expectedArrival: (a, b) => (a.expectedAt ?? "9999").localeCompare(b.expectedAt ?? "9999"), // 도착 예정일 오름차순 (미정은 뒤로)
+  createdAt: (a, b) => b.createdAt.localeCompare(a.createdAt), // 생성일 내림차순
+  updatedAt: (a, b) => b.updatedAt.localeCompare(a.updatedAt), // 수정일 내림차순
 };
 
 async function fetchOrders(params: OrderListParams): Promise<OrderListResult> {
@@ -111,7 +115,7 @@ async function fetchOrders(params: OrderListParams): Promise<OrderListResult> {
   if (params.fromDate) rows = rows.filter((o) => o.orderedAt >= params.fromDate!);
   if (params.toDate) rows = rows.filter((o) => o.orderedAt <= params.toDate!);
 
-  rows = [...rows].sort(SORTERS[params.sort ?? "ORDERED_DESC"]);
+  rows = [...rows].sort(SORTERS[params.sort ?? DEFAULT_ORDER_SORT]);
 
   const total = rows.length;
   const start = (params.page - 1) * params.pageSize;

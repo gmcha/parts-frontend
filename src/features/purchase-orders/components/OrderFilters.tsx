@@ -12,6 +12,13 @@ import {
 import type { OrderSort } from "../api/orders";
 import { ORDER_STATUS_LABEL, type OrderStatus, orderStatusSchema } from "../schemas/order";
 
+const SORT_LABEL: Record<OrderSort, string> = {
+  updatedAt: "최근 수정순",
+  orderedAt: "최근 발주순",
+  expectedArrival: "도착 임박순",
+  createdAt: "최근 생성순",
+};
+
 export interface OrderFilterValue {
   keyword: string;
   status: OrderStatus | "ALL";
@@ -82,13 +89,14 @@ export function OrderFilters({ value, onChange }: Props) {
           onValueChange={(v) => onChange({ ...value, sort: v as OrderSort })}
         >
           <SelectTrigger className="w-44">
-            <SelectValue />
+            <SelectValue>{(v: OrderSort) => SORT_LABEL[v]}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="ORDERED_DESC">발주일 최신순</SelectItem>
-            <SelectItem value="ORDERED_ASC">발주일 오래된순</SelectItem>
-            <SelectItem value="AMOUNT_DESC">금액 높은순</SelectItem>
-            <SelectItem value="AMOUNT_ASC">금액 낮은순</SelectItem>
+            {(Object.keys(SORT_LABEL) as OrderSort[]).map((s) => (
+              <SelectItem key={s} value={s}>
+                {SORT_LABEL[s]}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
