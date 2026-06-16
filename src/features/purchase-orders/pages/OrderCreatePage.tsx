@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, X } from "lucide-react";
+import { Check, Save, X } from "lucide-react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router";
 
@@ -58,13 +58,16 @@ export function OrderCreatePage() {
     0,
   );
 
-  const onSubmit = async (values: CreateOrderInput) => {
-    await mutateAsync(values);
-    navigate("/purchase-orders");
-  };
+  const submit = (confirm: boolean) =>
+    handleSubmit(async (values: CreateOrderInput) => {
+      const { poNo } = await mutateAsync({ input: values, confirm });
+      navigate(`/purchase-orders/${poNo}`);
+    });
+
+  const todayStr = new Date().toISOString().slice(0, 10);
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
+    <form onSubmit={submit(true)} className="flex flex-col gap-6">
       {/* 헤더 */}
       <div className="flex items-start justify-between">
         <div>
@@ -81,6 +84,16 @@ export function OrderCreatePage() {
             <X className="size-4" />
             취소
           </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="gap-1.5"
+            disabled={isPending}
+            onClick={submit(false)}
+          >
+            <Save className="size-4" />
+            임시저장
+          </Button>
           <Button type="submit" className="gap-1.5" disabled={isPending}>
             <Check className="size-4" />
             {isPending ? "처리 중…" : "확정"}
@@ -95,14 +108,14 @@ export function OrderCreatePage() {
           <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium">PO-2026-0422</span>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label>공급사 *</Label>
             <Select
               value={vendorId}
               onValueChange={(v) => setValue("vendorId", v ?? "", { shouldValidate: true })}
             >
-              <SelectTrigger>
+              <SelectTrigger className="w-full">
                 <SelectValue placeholder="공급사 선택" />
               </SelectTrigger>
               <SelectContent>
@@ -120,7 +133,7 @@ export function OrderCreatePage() {
 
           <div className="flex flex-col gap-1.5">
             <Label>도착 예정일 *</Label>
-            <Input type="date" {...register("expectedAt")} />
+            <Input type="date" min={todayStr} {...register("expectedAt")} />
             {errors.expectedAt && (
               <p className="text-xs text-destructive">{errors.expectedAt.message}</p>
             )}
@@ -132,7 +145,7 @@ export function OrderCreatePage() {
               value={warehouseId}
               onValueChange={(v) => setValue("warehouseId", v ?? "", { shouldValidate: true })}
             >
-              <SelectTrigger>
+              <SelectTrigger className="w-full">
                 <SelectValue placeholder="납품 창고 선택" />
               </SelectTrigger>
               <SelectContent>

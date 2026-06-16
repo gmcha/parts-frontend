@@ -1,4 +1,4 @@
-import { GripVertical, Plus, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
 import { Input } from "@/components/ui/input";
@@ -59,12 +59,11 @@ export function OrderFormLines({ parts }: { parts: PartOption[] }) {
         </button>
       </div>
 
-      <div className="grid grid-cols-[auto_1fr_120px_90px_110px_140px_auto] items-center gap-3 border-y bg-muted/30 px-5 py-2 text-xs text-muted-foreground">
-        <span className="w-4" />
+      <div className="grid grid-cols-[1fr_100px_110px_120px_140px_auto] items-center gap-3 border-y bg-muted/30 px-5 py-2 text-xs text-muted-foreground">
         <span>부품</span>
-        <span>단위</span>
-        <span className="text-right">수량</span>
-        <span className="text-right">단가</span>
+        <span className="text-center">단위</span>
+        <span className="pr-7 text-right">수량</span>
+        <span className="pr-7 text-right">단가</span>
         <span className="text-right">금액</span>
         <span className="w-6" />
       </div>
@@ -75,9 +74,8 @@ export function OrderFormLines({ parts }: { parts: PartOption[] }) {
         return (
           <div
             key={field.id}
-            className="grid grid-cols-[auto_1fr_120px_90px_110px_140px_auto] items-center gap-3 border-b px-5 py-3"
+            className="grid grid-cols-[1fr_100px_110px_120px_140px_auto] items-center gap-3 border-b px-5 py-3"
           >
-            <GripVertical className="size-4 text-muted-foreground" />
             <div>
               <Select value={line?.partId || ""} onValueChange={(v) => v && selectPart(index, v)}>
                 <SelectTrigger className="w-full">
@@ -95,17 +93,17 @@ export function OrderFormLines({ parts }: { parts: PartOption[] }) {
                 <p className="mt-1 text-xs text-muted-foreground">{line.partCode}</p>
               )}
             </div>
-            <span className="text-sm text-muted-foreground">{line?.unit || "—"}</span>
+            <span className="text-center text-sm text-muted-foreground">{line?.unit || "—"}</span>
             <Input
               type="number"
               min={1}
-              className="text-right"
+              className="pr-7 text-right"
               {...register(`lines.${index}.qty`, { valueAsNumber: true })}
             />
             <Input
               type="number"
               min={0}
-              className="text-right"
+              className="pr-7 text-right"
               {...register(`lines.${index}.unitPrice`, { valueAsNumber: true })}
             />
             <span className="text-right text-sm font-semibold">

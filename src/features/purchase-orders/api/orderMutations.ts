@@ -1,17 +1,45 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { api } from "@/lib/axios";
+
 import type { CreateOrderInput } from "../schemas/order";
 
-// ───────── 임시 목업 (백엔드 연동 전까지) ─────────
-async function createOrder(input: CreateOrderInput): Promise<{ id: string; poNo: string }> {
-  // ▼ 실제 백엔드 연동 시엔 이 두 줄로 교체:
-  //   const { data } = await api.post('/purchase-orders', input)
-  //   return data
-  await new Promise((r) => setTimeout(r, 400)); // 네트워크 흉내
-  void input;
-  return { id: String(Date.now()), poNo: "PO-2026-0422" };
+// 발주 등록 요청 (PurchaseOrderCreateRequest)
+interface PoCreateApiRequest {
+  vendorCode: string;
+  targetWarehouseCode: string;
+  expectedArrival: string; // OffsetDateTime
+  note?: string;
+  confirm: boolean; // false → DRAFT, true → CONFIRMED
+  lines: { sku: string; quantity: number }[];
 }
-// ──────────────────────────────────────────────────
+// 발주 등록 응답 (PurchaseOrderResponse) — 별도 id 없이 poNumber가 식별자
+interface PoCreateApiResponse {
+  poNumber: string;
+}
+
+export interface CreateOrderArgs {
+  input: CreateOrderInput;
+  confirm: boolean;
+}
+
+// "2026-06-20"(date input) → "2026-06-20T00:00:00+09:00" (KST OffsetDateTime)
+function toExpectedArrival(date: string): string {
+  return `${date}T00:00:00+09:00`;
+}
+
+async function createOrder({ input, confirm }: CreateOrderArgs): Promise<{ poNo: string }> {
+  const payload: PoCreateApiRequest = {
+    vendorCode: input.vendorId,
+    targetWarehouseCode: input.warehouseId,
+    expectedArrival: toExpectedArrival(input.expectedAt),
+    note: input.memo?.trim() || undefined,
+    confirm,
+    lines: input.lines.map((l) => ({ sku: l.partCode, quantity: l.qty })),
+  };
+  const { data } = await api.post<PoCreateApiResponse>("/purchase-orders", payload);
+  return { poNo: data.poNumber };
+}
 
 export function useCreateOrder() {
   const qc = useQueryClient();
