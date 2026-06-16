@@ -4,9 +4,8 @@ import { OrderStatusBadge } from "./OrderStatusBadge";
 export function OrderHistoryTimeline({ history }: { history: OrderHistory[] }) {
   return (
     <div className="rounded-xl border bg-card p-5">
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4">
         <p className="text-sm font-medium">변경 이력</p>
-        <button className="text-xs text-primary hover:underline">전체</button>
       </div>
       <ul className="flex flex-col">
         {history.map((h, idx) => (
@@ -25,9 +24,9 @@ export function OrderHistoryTimeline({ history }: { history: OrderHistory[] }) {
                 <span className="text-xs text-muted-foreground">{h.at}</span>
               </div>
               <p className="mt-1.5 text-xs text-muted-foreground">
-                {h.by} · {h.byRole}
+                {h.byRole ? `${h.by} · ${h.byRole}` : h.by}
               </p>
-              <p className="mt-0.5 text-sm">{h.message}</p>
+              {h.message && <p className="mt-0.5 text-sm">{h.message}</p>}
             </div>
           </li>
         ))}

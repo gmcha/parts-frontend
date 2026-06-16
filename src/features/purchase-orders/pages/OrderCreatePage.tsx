@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, X } from "lucide-react";
+import { Save, X } from "lucide-react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router";
 
@@ -14,8 +14,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { getApiErrorMessage } from "@/lib/apiError";
 
-import { usePartOptions, useVendorOptions, useWarehouseOptions } from "../api/orderFormData";
+import { useVendorOptions, useWarehouseOptions } from "../api/orderFormData";
 import { useCreateOrder } from "../api/orderMutations";
 import { OrderFormLines } from "../components/OrderFormLines";
 import type { CreateOrderInput } from "../schemas/order";
@@ -33,8 +34,7 @@ export function OrderCreatePage() {
   const navigate = useNavigate();
   const { data: vendors = [] } = useVendorOptions();
   const { data: warehouses = [] } = useWarehouseOptions();
-  const { data: parts = [] } = usePartOptions();
-  const { mutateAsync, isPending } = useCreateOrder();
+  const { mutateAsync, isPending, error } = useCreateOrder();
 
   const form = useForm<CreateOrderInput>({
     resolver: zodResolver(createOrderSchema),
@@ -58,13 +58,20 @@ export function OrderCreatePage() {
     0,
   );
 
-  const onSubmit = async (values: CreateOrderInput) => {
-    await mutateAsync(values);
-    navigate("/purchase-orders");
-  };
+  // 발주 등록은 항상 DRAFT 생성. 확정(CONFIRMED 전이)은 상세의 "발주 확정"에서 수행.
+  const submit = handleSubmit(async (values: CreateOrderInput) => {
+    try {
+      const { poNo } = await mutateAsync({ input: values, confirm: false });
+      navigate(`/purchase-orders/${poNo}`);
+    } catch {
+      // 실패 메시지는 아래 에러 배너(mutation.error)에서 표시
+    }
+  });
+
+  const todayStr = new Date().toISOString().slice(0, 10);
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
+    <form onSubmit={submit} className="flex flex-col gap-6">
       {/* 헤더 */}
       <div className="flex items-start justify-between">
         <div>
@@ -82,27 +89,36 @@ export function OrderCreatePage() {
             취소
           </Button>
           <Button type="submit" className="gap-1.5" disabled={isPending}>
-            <Check className="size-4" />
-            {isPending ? "처리 중…" : "확정"}
+            <Save className="size-4" />
+            {isPending ? "처리 중…" : "등록"}
           </Button>
         </div>
       </div>
+
+      {/* 등록 실패 안내 */}
+      {error && (
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          {getApiErrorMessage(error)}
+        </div>
+      )}
 
       {/* 주문 정보 */}
       <div className="rounded-xl border bg-card p-5">
         <div className="mb-4 flex items-center gap-2">
           <p className="text-sm font-medium text-muted-foreground">주문 정보</p>
-          <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium">PO-2026-0422</span>
+          <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+            PO 번호는 저장 시 자동 발급됩니다
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label>공급사 *</Label>
             <Select
               value={vendorId}
               onValueChange={(v) => setValue("vendorId", v ?? "", { shouldValidate: true })}
             >
-              <SelectTrigger>
+              <SelectTrigger className="w-full">
                 <SelectValue placeholder="공급사 선택" />
               </SelectTrigger>
               <SelectContent>
@@ -120,7 +136,7 @@ export function OrderCreatePage() {
 
           <div className="flex flex-col gap-1.5">
             <Label>도착 예정일 *</Label>
-            <Input type="date" {...register("expectedAt")} />
+            <Input type="date" min={todayStr} {...register("expectedAt")} />
             {errors.expectedAt && (
               <p className="text-xs text-destructive">{errors.expectedAt.message}</p>
             )}
@@ -132,7 +148,7 @@ export function OrderCreatePage() {
               value={warehouseId}
               onValueChange={(v) => setValue("warehouseId", v ?? "", { shouldValidate: true })}
             >
-              <SelectTrigger>
+              <SelectTrigger className="w-full">
                 <SelectValue placeholder="납품 창고 선택" />
               </SelectTrigger>
               <SelectContent>
@@ -157,7 +173,7 @@ export function OrderCreatePage() {
 
       {/* 주문 품목 */}
       <FormProvider {...form}>
-        <OrderFormLines parts={parts} />
+        <OrderFormLines />
       </FormProvider>
       {errors.lines?.message && <p className="text-xs text-destructive">{errors.lines.message}</p>}
 
