@@ -184,6 +184,7 @@ async function fetchOrderDetail(id: string): Promise<OrderDetail> {
     warehouseCode: "WH-01",
     createdAt: base.orderedAt,
     expectedAt: base.expectedAt,
+    receivedAt: base.status === "RECEIVED" ? (base.expectedAt ?? base.orderedAt) : null,
     author: "김민재",
     confirmer: base.status === "DRAFT" ? null : "김민재",
     totalAmount,

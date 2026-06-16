@@ -56,6 +56,7 @@ export function OrderDetailPage() {
   const receivedTotal = data.lines.reduce((s, l) => s + l.receivedQty, 0);
   const receivingRate = orderedTotal === 0 ? 0 : Math.round((receivedTotal / orderedTotal) * 100);
   const canReceive = data.status === "CONFIRMED";
+  const canCancel = data.status === "DRAFT" || data.status === "CONFIRMED";
 
   return (
     <div className="flex flex-col gap-6">
@@ -74,7 +75,7 @@ export function OrderDetailPage() {
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="destructive" className="gap-1.5">
+          <Button variant="destructive" className="gap-1.5" disabled={!canCancel}>
             <X className="size-4" />
             취소
           </Button>
@@ -127,6 +128,9 @@ export function OrderDetailPage() {
               </div>
               <p className="text-sm text-muted-foreground">
                 입고 진행률 <span className="font-bold text-foreground">{receivingRate}%</span>
+                {data.status === "RECEIVED" && data.receivedAt && (
+                  <span className="ml-2 text-emerald-700">· 입고 완료 {data.receivedAt}</span>
+                )}
               </p>
             </div>
             <OrderDetailLines lines={data.lines} />
