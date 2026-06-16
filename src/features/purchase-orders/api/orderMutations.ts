@@ -86,6 +86,23 @@ export function useUpdateOrder() {
   });
 }
 
+// 발주 확정 — DRAFT → CONFIRMED (PATCH /{poNumber}/confirm, 바디 없음)
+async function confirmOrder(poNo: string): Promise<{ poNo: string }> {
+  await api.patch(`/purchase-orders/${poNo}/confirm`);
+  return { poNo };
+}
+
+export function useConfirmOrder() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: confirmOrder,
+    onSuccess: ({ poNo }) => {
+      qc.invalidateQueries({ queryKey: ["purchase-orders"] });
+      qc.invalidateQueries({ queryKey: ["purchase-orders", poNo] });
+    },
+  });
+}
+
 // ───────── 임시 목업 (백엔드 연동 전까지) ─────────
 export interface ReceiveOrderInput {
   id: string;

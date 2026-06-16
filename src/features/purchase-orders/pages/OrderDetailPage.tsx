@@ -1,8 +1,9 @@
-import { Pencil, X } from "lucide-react";
+import { Check, Pencil, X } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router";
 
 import { Button } from "@/components/ui/Button";
 
+import { useConfirmOrder } from "../api/orderMutations";
 import { useOrder } from "../api/orders";
 import { OrderDetailLines } from "../components/OrderDetailLines";
 import { OrderHistoryTimeline } from "../components/OrderHistoryTimeline";
@@ -48,6 +49,7 @@ export function OrderDetailPage() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
   const { data, isLoading } = useOrder(id);
+  const { mutateAsync: confirmOrder, isPending: isConfirming } = useConfirmOrder();
 
   if (isLoading || !data) {
     return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
@@ -56,9 +58,10 @@ export function OrderDetailPage() {
   const orderedTotal = data.lines.reduce((s, l) => s + l.orderedQty, 0);
   const receivedTotal = data.lines.reduce((s, l) => s + l.receivedQty, 0);
   const receivingRate = orderedTotal === 0 ? 0 : Math.round((receivedTotal / orderedTotal) * 100);
-  const canReceive = data.status === "CONFIRMED";
-  const canCancel = data.status === "DRAFT" || data.status === "CONFIRMED";
-  const canEdit = data.status === "DRAFT"; // DRAFT에서만 수정 가능 (백엔드 제약)
+  // 상태별 가능한 동작 (백엔드 가드와 일치)
+  const isDraft = data.status === "DRAFT"; // 수정·발주 확정
+  const isConfirmed = data.status === "CONFIRMED"; // 입고 처리
+  const canCancel = isDraft || isConfirmed;
 
   return (
     <div className="flex flex-col gap-6">
@@ -76,23 +79,32 @@ export function OrderDetailPage() {
             <OrderStatusBadge status={data.status} />
           </div>
         </div>
-        <div className="flex gap-2">
-          {canEdit && (
-            <Button
-              variant="outline"
-              className="gap-1.5"
-              onClick={() => navigate(`/purchase-orders/${id}/edit`)}
-            >
-              <Pencil className="size-4" />
-              수정
+        {/* 동작 가능한 상태(DRAFT·CONFIRMED)에서만 액션 노출. RECEIVED·CANCELED는 버튼 없음 */}
+        {canCancel && (
+          <div className="flex gap-2">
+            {isDraft && (
+              <Button
+                variant="outline"
+                className="gap-1.5"
+                onClick={() => navigate(`/purchase-orders/${id}/edit`)}
+              >
+                <Pencil className="size-4" />
+                수정
+              </Button>
+            )}
+            <Button variant="destructive" className="gap-1.5">
+              <X className="size-4" />
+              취소
             </Button>
-          )}
-          <Button variant="destructive" className="gap-1.5" disabled={!canCancel}>
-            <X className="size-4" />
-            취소
-          </Button>
-          <ReceiveOrderDialog order={data} disabled={!canReceive} />
-        </div>
+            {isDraft && (
+              <Button className="gap-1.5" disabled={isConfirming} onClick={() => confirmOrder(id)}>
+                <Check className="size-4" />
+                {isConfirming ? "확정 중…" : "발주 확정"}
+              </Button>
+            )}
+            {isConfirmed && <ReceiveOrderDialog order={data} />}
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
