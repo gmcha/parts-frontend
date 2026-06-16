@@ -2,6 +2,7 @@ import { Check, Pencil, X } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router";
 
 import { Button } from "@/components/ui/Button";
+import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useConfirmOrder } from "../api/orderMutations";
 import { useOrder } from "../api/orders";
@@ -49,7 +50,7 @@ export function OrderDetailPage() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
   const { data, isLoading } = useOrder(id);
-  const { mutateAsync: confirmOrder, isPending: isConfirming } = useConfirmOrder();
+  const { mutate: confirmOrder, isPending: isConfirming, error: confirmError } = useConfirmOrder();
 
   if (isLoading || !data) {
     return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
@@ -106,6 +107,13 @@ export function OrderDetailPage() {
           </div>
         )}
       </div>
+
+      {/* 발주 확정 실패 안내 */}
+      {confirmError && (
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          {getApiErrorMessage(confirmError)}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
         {/* 좌측 본문 */}

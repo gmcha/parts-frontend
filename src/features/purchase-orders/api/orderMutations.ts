@@ -45,7 +45,8 @@ export function useCreateOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: createOrder,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["purchase-orders"] }),
+    // refetchType: "all" — 비활성(목록 미마운트) 쿼리도 즉시 refetch해 통계까지 최신화
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["purchase-orders"], refetchType: "all" }),
   });
 }
 
@@ -80,7 +81,7 @@ export function useUpdateOrder() {
   return useMutation({
     mutationFn: updateOrder,
     onSuccess: ({ poNo }) => {
-      qc.invalidateQueries({ queryKey: ["purchase-orders"] });
+      qc.invalidateQueries({ queryKey: ["purchase-orders"], refetchType: "all" });
       qc.invalidateQueries({ queryKey: ["purchase-orders", poNo] });
     },
   });
@@ -97,7 +98,7 @@ export function useConfirmOrder() {
   return useMutation({
     mutationFn: confirmOrder,
     onSuccess: ({ poNo }) => {
-      qc.invalidateQueries({ queryKey: ["purchase-orders"] });
+      qc.invalidateQueries({ queryKey: ["purchase-orders"], refetchType: "all" });
       qc.invalidateQueries({ queryKey: ["purchase-orders", poNo] });
     },
   });

@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useVendorOptions, useWarehouseOptions } from "../api/orderFormData";
 import { useUpdateOrder } from "../api/orderMutations";
@@ -28,7 +29,7 @@ export function OrderEditPage() {
   const { data: order, isLoading } = useOrder(id);
   const { data: vendors = [] } = useVendorOptions();
   const { data: warehouses = [] } = useWarehouseOptions();
-  const { mutateAsync, isPending } = useUpdateOrder();
+  const { mutateAsync, isPending, error } = useUpdateOrder();
 
   const form = useForm<CreateOrderInput>({
     resolver: zodResolver(createOrderSchema),
@@ -79,8 +80,12 @@ export function OrderEditPage() {
   );
 
   const submit = handleSubmit(async (values: CreateOrderInput) => {
-    await mutateAsync({ poNo: id, input: values });
-    navigate(`/purchase-orders/${id}`);
+    try {
+      await mutateAsync({ poNo: id, input: values });
+      navigate(`/purchase-orders/${id}`);
+    } catch {
+      // 실패 메시지는 아래 에러 배너(mutation.error)에서 표시
+    }
   });
 
   if (isLoading || !order) {
@@ -132,6 +137,13 @@ export function OrderEditPage() {
           </Button>
         </div>
       </div>
+
+      {/* 저장 실패 안내 */}
+      {error && (
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          {getApiErrorMessage(error)}
+        </div>
+      )}
 
       {/* 주문 정보 */}
       <div className="rounded-xl border bg-card p-5">

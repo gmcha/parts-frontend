@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useVendorOptions, useWarehouseOptions } from "../api/orderFormData";
 import { useCreateOrder } from "../api/orderMutations";
@@ -33,7 +34,7 @@ export function OrderCreatePage() {
   const navigate = useNavigate();
   const { data: vendors = [] } = useVendorOptions();
   const { data: warehouses = [] } = useWarehouseOptions();
-  const { mutateAsync, isPending } = useCreateOrder();
+  const { mutateAsync, isPending, error } = useCreateOrder();
 
   const form = useForm<CreateOrderInput>({
     resolver: zodResolver(createOrderSchema),
@@ -59,8 +60,12 @@ export function OrderCreatePage() {
 
   const submit = (confirm: boolean) =>
     handleSubmit(async (values: CreateOrderInput) => {
-      const { poNo } = await mutateAsync({ input: values, confirm });
-      navigate(`/purchase-orders/${poNo}`);
+      try {
+        const { poNo } = await mutateAsync({ input: values, confirm });
+        navigate(`/purchase-orders/${poNo}`);
+      } catch {
+        // 실패 메시지는 아래 에러 배너(mutation.error)에서 표시
+      }
     });
 
   const todayStr = new Date().toISOString().slice(0, 10);
@@ -99,6 +104,13 @@ export function OrderCreatePage() {
           </Button>
         </div>
       </div>
+
+      {/* 등록 실패 안내 */}
+      {error && (
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          {getApiErrorMessage(error)}
+        </div>
+      )}
 
       {/* 주문 정보 */}
       <div className="rounded-xl border bg-card p-5">

@@ -13,11 +13,9 @@ export interface WarehouseOption {
   label: string; // 본사 중앙창고 #1 · 01 · 엔진
 }
 
-const MOCK_WAREHOUSE_OPTIONS: WarehouseOption[] = [
-  { id: "WH-01", label: "본사 중앙창고 #1 · 01 · 엔진" },
-  { id: "WH-02", label: "본사 중앙창고 #2 · 02 · 섀시" },
-  { id: "WH-03", label: "인천 1창고 · 03 · 전장" },
-];
+// 임시: GET /api/warehouses(inventory 8083) 나오기 전까지 실제 백엔드 코드로 맞춰둠.
+// 본사 중앙창고(WH-HQ-001)만 사용. id는 발주 요청의 targetWarehouseCode로 전송됨.
+const MOCK_WAREHOUSE_OPTIONS: WarehouseOption[] = [{ id: "WH-HQ-001", label: "본사 중앙창고" }];
 // ──────────────────────────────────────────────────
 
 // 공급사 목록 응답 (CommonResponse.Offset<VendorResponse>)
