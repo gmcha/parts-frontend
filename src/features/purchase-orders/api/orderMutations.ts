@@ -20,3 +20,26 @@ export function useCreateOrder() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["purchase-orders"] }),
   });
 }
+
+// ───────── 임시 목업 (백엔드 연동 전까지) ─────────
+export interface ReceiveOrderInput {
+  id: string;
+  receivedAt: string;
+  lines: { partCode: string; qty: number }[];
+}
+
+async function receiveOrder(input: ReceiveOrderInput): Promise<void> {
+  // ▼ 실제 백엔드 연동 시엔 이 줄로 교체:
+  //   await api.post(`/purchase-orders/${input.id}/receive`, input)
+  await new Promise((r) => setTimeout(r, 400));
+  void input;
+}
+// ──────────────────────────────────────────────────
+
+export function useReceiveOrder() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: receiveOrder,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["purchase-orders"] }),
+  });
+}
