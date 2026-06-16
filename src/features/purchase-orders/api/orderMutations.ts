@@ -49,6 +49,43 @@ export function useCreateOrder() {
   });
 }
 
+// 발주 수정 요청 (PurchaseOrderUpdateRequest) — poNumber는 URL 경로로만 전달, 바디엔 없음
+interface PoUpdateApiRequest {
+  vendorCode: string;
+  targetWarehouseCode: string;
+  expectedArrival: string;
+  note?: string;
+  lines: { sku: string; quantity: number }[];
+}
+
+export interface UpdateOrderArgs {
+  poNo: string; // 수정 대상 식별자 (PO-...)
+  input: CreateOrderInput;
+}
+
+async function updateOrder({ poNo, input }: UpdateOrderArgs): Promise<{ poNo: string }> {
+  const payload: PoUpdateApiRequest = {
+    vendorCode: input.vendorId,
+    targetWarehouseCode: input.warehouseId,
+    expectedArrival: toExpectedArrival(input.expectedAt),
+    note: input.memo?.trim() || undefined,
+    lines: input.lines.map((l) => ({ sku: l.partCode, quantity: l.qty })),
+  };
+  await api.put(`/purchase-orders/${poNo}`, payload);
+  return { poNo };
+}
+
+export function useUpdateOrder() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: updateOrder,
+    onSuccess: ({ poNo }) => {
+      qc.invalidateQueries({ queryKey: ["purchase-orders"] });
+      qc.invalidateQueries({ queryKey: ["purchase-orders", poNo] });
+    },
+  });
+}
+
 // ───────── 임시 목업 (백엔드 연동 전까지) ─────────
 export interface ReceiveOrderInput {
   id: string;

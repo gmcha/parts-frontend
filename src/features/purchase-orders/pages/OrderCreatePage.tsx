@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
-import { usePartOptions, useVendorOptions, useWarehouseOptions } from "../api/orderFormData";
+import { useVendorOptions, useWarehouseOptions } from "../api/orderFormData";
 import { useCreateOrder } from "../api/orderMutations";
 import { OrderFormLines } from "../components/OrderFormLines";
 import type { CreateOrderInput } from "../schemas/order";
@@ -33,7 +33,6 @@ export function OrderCreatePage() {
   const navigate = useNavigate();
   const { data: vendors = [] } = useVendorOptions();
   const { data: warehouses = [] } = useWarehouseOptions();
-  const { data: parts = [] } = usePartOptions();
   const { mutateAsync, isPending } = useCreateOrder();
 
   const form = useForm<CreateOrderInput>({
@@ -105,7 +104,9 @@ export function OrderCreatePage() {
       <div className="rounded-xl border bg-card p-5">
         <div className="mb-4 flex items-center gap-2">
           <p className="text-sm font-medium text-muted-foreground">주문 정보</p>
-          <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium">PO-2026-0422</span>
+          <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+            PO 번호는 저장 시 자동 발급됩니다
+          </span>
         </div>
 
         <div className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
@@ -170,7 +171,7 @@ export function OrderCreatePage() {
 
       {/* 주문 품목 */}
       <FormProvider {...form}>
-        <OrderFormLines parts={parts} />
+        <OrderFormLines />
       </FormProvider>
       {errors.lines?.message && <p className="text-xs text-destructive">{errors.lines.message}</p>}
 

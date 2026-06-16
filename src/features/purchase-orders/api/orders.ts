@@ -184,6 +184,7 @@ async function fetchOrderDetail(id: string): Promise<OrderDetail> {
     vendorCode: d.vendorCode,
     warehouseName: d.targetWarehouseName,
     warehouseCode: d.targetWarehouseCode,
+    memo: d.note ?? null,
     createdAt: toDate(d.createdAt) ?? "",
     expectedAt: toDate(d.expectedArrival),
     receivedAt: toDate(d.receivedAt),

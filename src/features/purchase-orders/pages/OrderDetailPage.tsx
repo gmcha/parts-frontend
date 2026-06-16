@@ -1,5 +1,5 @@
-import { X } from "lucide-react";
-import { Link, useParams } from "react-router";
+import { Pencil, X } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router";
 
 import { Button } from "@/components/ui/Button";
 
@@ -46,6 +46,7 @@ function ProgressStages({ status }: { status: OrderStatus }) {
 
 export function OrderDetailPage() {
   const { id = "" } = useParams();
+  const navigate = useNavigate();
   const { data, isLoading } = useOrder(id);
 
   if (isLoading || !data) {
@@ -57,6 +58,7 @@ export function OrderDetailPage() {
   const receivingRate = orderedTotal === 0 ? 0 : Math.round((receivedTotal / orderedTotal) * 100);
   const canReceive = data.status === "CONFIRMED";
   const canCancel = data.status === "DRAFT" || data.status === "CONFIRMED";
+  const canEdit = data.status === "DRAFT"; // DRAFT에서만 수정 가능 (백엔드 제약)
 
   return (
     <div className="flex flex-col gap-6">
@@ -75,6 +77,16 @@ export function OrderDetailPage() {
           </div>
         </div>
         <div className="flex gap-2">
+          {canEdit && (
+            <Button
+              variant="outline"
+              className="gap-1.5"
+              onClick={() => navigate(`/purchase-orders/${id}/edit`)}
+            >
+              <Pencil className="size-4" />
+              수정
+            </Button>
+          )}
           <Button variant="destructive" className="gap-1.5" disabled={!canCancel}>
             <X className="size-4" />
             취소

@@ -1,6 +1,7 @@
 import { Menu } from "@base-ui/react/menu";
-import { MoreVertical, Trash2 } from "lucide-react";
+import { MoreVertical, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/Button";
 import {
@@ -17,7 +18,9 @@ import type { Order } from "../schemas/order";
 
 export function OrderRowActions({ order }: { order: Order }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const navigate = useNavigate();
   const { mutateAsync, isPending } = useDeleteOrder();
+  const canEdit = order.status === "DRAFT"; // DRAFT에서만 수정 가능 (백엔드 제약)
 
   const handleDelete = async () => {
     await mutateAsync(order.id);
@@ -36,6 +39,18 @@ export function OrderRowActions({ order }: { order: Order }) {
         <Menu.Portal>
           <Menu.Positioner side="bottom" align="end" sideOffset={4}>
             <Menu.Popup className="z-50 min-w-32 rounded-md border bg-popover p-1 text-popover-foreground shadow-md outline-none">
+              {canEdit && (
+                <Menu.Item
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/purchase-orders/${order.id}/edit`);
+                  }}
+                  className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-muted"
+                >
+                  <Pencil className="size-4" />
+                  수정
+                </Menu.Item>
+              )}
               <Menu.Item
                 onClick={(e) => {
                   e.stopPropagation();

@@ -79,6 +79,7 @@ export const orderDetailSchema = z.object({
   vendorCode: z.string(),
   warehouseName: z.string(),
   warehouseCode: z.string(),
+  memo: z.string().nullable(), // 비고/메모 (수정 시 프리필)
   createdAt: z.string(),
   expectedAt: z.string().nullable(),
   receivedAt: z.string().nullable(), // 입고 완료일 (status === "RECEIVED"일 때)
