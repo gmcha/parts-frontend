@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
-import type { Order, OrderStatus } from "../schemas/order";
-import { orderSchema } from "../schemas/order";
+import type { Order, OrderDetail, OrderStatus } from "../schemas/order";
+import { orderDetailSchema, orderSchema } from "../schemas/order";
 
 // ───────── 임시 목업 데이터 (백엔드 연동 전까지) ─────────
 const VENDORS = [
@@ -108,6 +108,113 @@ async function fetchOrders(params: OrderListParams): Promise<OrderListResult> {
   const start = (params.page - 1) * params.pageSize;
   const items = rows.slice(start, start + params.pageSize).map((o) => orderSchema.parse(o));
   return { items, total, stats };
+}
+
+// ───────── 상세 목업 ─────────
+const MOCK_DETAIL_LINES = [
+  {
+    partCode: "HMC-EN-10042",
+    partName: "엔진오일 필터 2.0L gasoline",
+    unit: "EA",
+    orderedQty: 200,
+    unitPrice: 8400,
+  },
+  {
+    partCode: "HMC-BR-20817",
+    partName: "브레이크 패드 세트 (전륜)",
+    unit: "SET",
+    orderedQty: 60,
+    unitPrice: 72000,
+  },
+  {
+    partCode: "HMC-FN-11531",
+    partName: "에어 클리너 카트리지",
+    unit: "EA",
+    orderedQty: 120,
+    unitPrice: 14500,
+  },
+  {
+    partCode: "HMC-IG-30551",
+    partName: "스파크 플러그 (이리듐)",
+    unit: "EA",
+    orderedQty: 400,
+    unitPrice: 6200,
+  },
+  {
+    partCode: "HMC-AC-48229",
+    partName: '와이퍼 블레이드 24"',
+    unit: "EA",
+    orderedQty: 300,
+    unitPrice: 15300,
+  },
+];
+
+async function fetchOrderDetail(id: string): Promise<OrderDetail> {
+  // ▼ 실제 백엔드 연동 시엔 이 두 줄로 교체:
+  //   const { data } = await api.get(`/purchase-orders/${id}`)
+  //   return data
+  await new Promise((r) => setTimeout(r, 300));
+
+  const base = MOCK_ORDERS.find((o) => o.id === id) ?? MOCK_ORDERS[0];
+  const received = base.status === "RECEIVED";
+  const lines = MOCK_DETAIL_LINES.map((l) => ({
+    ...l,
+    receivedQty: received ? l.orderedQty : 0,
+    amount: l.orderedQty * l.unitPrice,
+    status: (received ? "COMPLETED" : "WAITING") as "COMPLETED" | "WAITING",
+  }));
+  const totalAmount = lines.reduce((sum, l) => sum + l.amount, 0);
+
+  return orderDetailSchema.parse({
+    id: base.id,
+    poNo: base.poNo,
+    status: base.status,
+    vendorName: base.vendorName,
+    vendorCode: base.vendorCode,
+    warehouseName: "본사 중앙창고",
+    warehouseCode: "WH-01",
+    createdAt: base.orderedAt,
+    expectedAt: base.expectedAt,
+    author: "김민재",
+    confirmer: base.status === "DRAFT" ? null : "김민재",
+    totalAmount,
+    lastModifiedAt: "2026-05-19 14:32",
+    lines,
+    history: [
+      {
+        id: "h1",
+        status: "CONFIRMED",
+        at: "2026-05-19 14:32",
+        by: "박지운",
+        byRole: "구매팀장",
+        message: "발주 확정 · 공급사 자동 발송",
+      },
+      {
+        id: "h2",
+        status: "DRAFT",
+        at: "2026-05-19 11:08",
+        by: "김민재",
+        byRole: "구매부",
+        message: "스파크 플러그 수량 300 → 400 수정",
+      },
+      {
+        id: "h3",
+        status: "DRAFT",
+        at: "2026-05-18 16:45",
+        by: "김민재",
+        byRole: "구매부",
+        message: "신규 PO 생성 · 5개 라인 등록",
+      },
+    ],
+  });
+}
+
+export function useOrder(id: string) {
+  return useQuery({
+    queryKey: ["purchase-orders", id],
+    queryFn: () => fetchOrderDetail(id),
+    enabled: Boolean(id),
+  });
 }
 
 export function useOrders(params: OrderListParams) {
