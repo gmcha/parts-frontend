@@ -1,5 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
+import { api } from "@/lib/axios";
+
 import type { Order, OrderDetail, OrderStatus } from "../schemas/order";
 import { orderDetailSchema, orderSchema } from "../schemas/order";
 
@@ -76,51 +78,83 @@ export interface OrderListResult {
   stats: OrderStats;
 }
 
-const SORTERS: Record<OrderSort, (a: Order, b: Order) => number> = {
-  orderedAt: (a, b) => b.orderedAt.localeCompare(a.orderedAt), // 발주일 내림차순
-  expectedArrival: (a, b) => (a.expectedAt ?? "9999").localeCompare(b.expectedAt ?? "9999"), // 도착 예정일 오름차순 (미정은 뒤로)
-  createdAt: (a, b) => b.createdAt.localeCompare(a.createdAt), // 생성일 내림차순
-  updatedAt: (a, b) => b.updatedAt.localeCompare(a.updatedAt), // 수정일 내림차순
-};
+// 백엔드 발주 목록 응답 (CommonResponse.Offset<PurchaseOrderListResponse>)
+interface PoListApiItem {
+  poNumber: string;
+  vendorCode: string;
+  vendorName: string;
+  orderedAt: string; // OffsetDateTime
+  expectedArrival: string | null;
+  lineCount: number;
+  totalQuantity: number;
+  totalAmount: number;
+  status: OrderStatus;
+}
+interface PoListApiResponse {
+  content: PoListApiItem[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+// 백엔드 발주 통계 응답 (PurchaseOrderStatsResponse)
+interface PoStatsApiResponse {
+  activeCount: number;
+  pendingCount: number;
+  expectedArrivalCount: number;
+  overdueCount: number;
+}
+
+// OffsetDateTime("2026-05-20T14:32:00+09:00") → "2026-05-20"
+const toDate = (v: string | null): string | null => (v ? v.slice(0, 10) : null);
+
+function toOrder(it: PoListApiItem): Order {
+  const orderedAt = toDate(it.orderedAt) ?? "";
+  return orderSchema.parse({
+    id: it.poNumber, // 백엔드엔 별도 id가 없어 PO번호를 식별자로 사용
+    poNo: it.poNumber,
+    vendorName: it.vendorName,
+    vendorCode: it.vendorCode,
+    orderedAt,
+    expectedAt: toDate(it.expectedArrival),
+    lineCount: it.lineCount,
+    totalQty: it.totalQuantity,
+    unit: "EA", // 목록 응답에 단위가 없어 기본값
+    totalAmount: it.totalAmount,
+    status: it.status,
+    createdAt: orderedAt, // 목록 응답에 없어 발주일로 대체
+    updatedAt: orderedAt,
+  });
+}
 
 async function fetchOrders(params: OrderListParams): Promise<OrderListResult> {
-  // ▼ 실제 백엔드 연동 시엔 이 두 줄로 교체:
-  //   const { data } = await api.get('/purchase-orders', { params })
-  //   return data
-  await new Promise((r) => setTimeout(r, 300)); // 네트워크 흉내
+  const [listRes, statsRes] = await Promise.all([
+    api.get<PoListApiResponse>("/purchase-orders", {
+      params: {
+        search: params.keyword || undefined,
+        status: params.status && params.status !== "ALL" ? params.status : undefined,
+        fromDate: params.fromDate || undefined,
+        toDate: params.toDate || undefined,
+        sort: params.sort ?? DEFAULT_ORDER_SORT,
+        page: params.page - 1, // 프론트 1-base → 백엔드 0-base
+        size: params.pageSize,
+      },
+    }),
+    api.get<PoStatsApiResponse>("/purchase-orders/stats"),
+  ]);
 
-  const today = new Date().toISOString().slice(0, 10);
   const stats: OrderStats = {
-    total: MOCK_ORDERS.length,
-    pendingApproval: MOCK_ORDERS.filter((o) => o.status === "DRAFT").length,
-    arriving: MOCK_ORDERS.filter((o) => o.status === "CONFIRMED").length,
-    overdueCount: MOCK_ORDERS.filter(
-      (o) =>
-        o.status !== "RECEIVED" &&
-        o.status !== "CANCELED" &&
-        o.expectedAt !== null &&
-        o.expectedAt < today,
-    ).length,
+    total: statsRes.data.activeCount,
+    pendingApproval: statsRes.data.pendingCount,
+    arriving: statsRes.data.expectedArrivalCount,
+    overdueCount: statsRes.data.overdueCount,
   };
 
-  let rows = MOCK_ORDERS;
-  if (params.keyword) {
-    const kw = params.keyword.toLowerCase();
-    rows = rows.filter(
-      (o) => o.poNo.toLowerCase().includes(kw) || o.vendorName.toLowerCase().includes(kw),
-    );
-  }
-  if (params.status && params.status !== "ALL")
-    rows = rows.filter((o) => o.status === params.status);
-  if (params.fromDate) rows = rows.filter((o) => o.orderedAt >= params.fromDate!);
-  if (params.toDate) rows = rows.filter((o) => o.orderedAt <= params.toDate!);
-
-  rows = [...rows].sort(SORTERS[params.sort ?? DEFAULT_ORDER_SORT]);
-
-  const total = rows.length;
-  const start = (params.page - 1) * params.pageSize;
-  const items = rows.slice(start, start + params.pageSize).map((o) => orderSchema.parse(o));
-  return { items, total, stats };
+  return {
+    items: listRes.data.content.map(toOrder),
+    total: listRes.data.totalElements,
+    stats,
+  };
 }
 
 // ───────── 상세 목업 ─────────
