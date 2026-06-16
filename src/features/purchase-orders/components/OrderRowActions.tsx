@@ -1,5 +1,5 @@
 import { Menu } from "@base-ui/react/menu";
-import { MoreVertical, Pencil, Trash2 } from "lucide-react";
+import { Ban, MoreVertical, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -15,12 +15,16 @@ import {
 
 import { useDeleteOrder } from "../api/orderMutations";
 import type { Order } from "../schemas/order";
+import { CancelOrderDialog } from "./CancelOrderDialog";
 
 export function OrderRowActions({ order }: { order: Order }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
   const navigate = useNavigate();
   const { mutateAsync, isPending } = useDeleteOrder();
   const canEdit = order.status === "DRAFT"; // DRAFT에서만 수정 가능 (백엔드 제약)
+  const canDelete = order.status === "DRAFT"; // 삭제도 DRAFT 전용 (백엔드 제약)
+  const canCancel = order.status === "DRAFT" || order.status === "CONFIRMED"; // 발주 취소 가능 상태
 
   const handleDelete = async () => {
     await mutateAsync(order.id);
@@ -51,16 +55,30 @@ export function OrderRowActions({ order }: { order: Order }) {
                   수정
                 </Menu.Item>
               )}
-              <Menu.Item
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setConfirmOpen(true);
-                }}
-                className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-destructive outline-none data-[highlighted]:bg-destructive/10"
-              >
-                <Trash2 className="size-4" />
-                삭제
-              </Menu.Item>
+              {canCancel && (
+                <Menu.Item
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setCancelOpen(true);
+                  }}
+                  className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-destructive outline-none data-[highlighted]:bg-destructive/10"
+                >
+                  <Ban className="size-4" />
+                  발주 취소
+                </Menu.Item>
+              )}
+              {canDelete && (
+                <Menu.Item
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setConfirmOpen(true);
+                  }}
+                  className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-destructive outline-none data-[highlighted]:bg-destructive/10"
+                >
+                  <Trash2 className="size-4" />
+                  삭제
+                </Menu.Item>
+              )}
             </Menu.Popup>
           </Menu.Positioner>
         </Menu.Portal>
@@ -91,6 +109,8 @@ export function OrderRowActions({ order }: { order: Order }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <CancelOrderDialog poNo={order.id} open={cancelOpen} onOpenChange={setCancelOpen} />
     </>
   );
 }

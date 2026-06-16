@@ -104,6 +104,23 @@ export function useConfirmOrder() {
   });
 }
 
+// 발주 취소 — DRAFT/CONFIRMED → CANCELED (PATCH /{poNumber}/cancel, 바디 없음)
+async function cancelOrder(poNo: string): Promise<{ poNo: string }> {
+  await api.patch(`/purchase-orders/${poNo}/cancel`);
+  return { poNo };
+}
+
+export function useCancelOrder() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: cancelOrder,
+    onSuccess: ({ poNo }) => {
+      qc.invalidateQueries({ queryKey: ["purchase-orders"], refetchType: "all" });
+      qc.invalidateQueries({ queryKey: ["purchase-orders", poNo] });
+    },
+  });
+}
+
 // ───────── 임시 목업 (백엔드 연동 전까지) ─────────
 export interface ReceiveOrderInput {
   id: string;

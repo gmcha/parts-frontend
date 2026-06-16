@@ -1,4 +1,5 @@
-import { Check, Pencil, X } from "lucide-react";
+import { Ban, Check, Pencil } from "lucide-react";
+import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
 import { Button } from "@/components/ui/Button";
@@ -6,6 +7,7 @@ import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useConfirmOrder } from "../api/orderMutations";
 import { useOrder } from "../api/orders";
+import { CancelOrderDialog } from "../components/CancelOrderDialog";
 import { OrderDetailLines } from "../components/OrderDetailLines";
 import { OrderHistoryTimeline } from "../components/OrderHistoryTimeline";
 import { OrderStatusBadge } from "../components/OrderStatusBadge";
@@ -51,6 +53,7 @@ export function OrderDetailPage() {
   const navigate = useNavigate();
   const { data, isLoading } = useOrder(id);
   const { mutate: confirmOrder, isPending: isConfirming, error: confirmError } = useConfirmOrder();
+  const [cancelOpen, setCancelOpen] = useState(false);
 
   if (isLoading || !data) {
     return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
@@ -93,9 +96,9 @@ export function OrderDetailPage() {
                 수정
               </Button>
             )}
-            <Button variant="destructive" className="gap-1.5">
-              <X className="size-4" />
-              취소
+            <Button variant="destructive" className="gap-1.5" onClick={() => setCancelOpen(true)}>
+              <Ban className="size-4" />
+              발주 취소
             </Button>
             {isDraft && (
               <Button className="gap-1.5" disabled={isConfirming} onClick={() => confirmOrder(id)}>
@@ -107,6 +110,8 @@ export function OrderDetailPage() {
           </div>
         )}
       </div>
+
+      <CancelOrderDialog poNo={id} open={cancelOpen} onOpenChange={setCancelOpen} />
 
       {/* 발주 확정 실패 안내 */}
       {confirmError && (
