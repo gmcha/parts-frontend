@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useDeleteOrder } from "../api/orderMutations";
 import type { Order } from "../schemas/order";
@@ -21,14 +22,23 @@ export function OrderRowActions({ order }: { order: Order }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const navigate = useNavigate();
-  const { mutateAsync, isPending } = useDeleteOrder();
+  const { mutateAsync, isPending, error: deleteError, reset } = useDeleteOrder();
   const canEdit = order.status === "DRAFT"; // DRAFT에서만 수정 가능 (백엔드 제약)
   const canDelete = order.status === "DRAFT"; // 삭제도 DRAFT 전용 (백엔드 제약)
   const canCancel = order.status === "DRAFT" || order.status === "CONFIRMED"; // 발주 취소 가능 상태
 
+  const handleDeleteOpenChange = (next: boolean) => {
+    if (!next) reset(); // 닫을 때 이전 에러 초기화
+    setConfirmOpen(next);
+  };
+
   const handleDelete = async () => {
-    await mutateAsync(order.id);
-    setConfirmOpen(false);
+    try {
+      await mutateAsync(order.id);
+      setConfirmOpen(false);
+    } catch {
+      // 실패 메시지는 다이얼로그에서 표시
+    }
   };
 
   return (
@@ -84,7 +94,7 @@ export function OrderRowActions({ order }: { order: Order }) {
         </Menu.Portal>
       </Menu.Root>
 
-      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+      <Dialog open={confirmOpen} onOpenChange={handleDeleteOpenChange}>
         <DialogContent className="sm:max-w-md" onClick={(e) => e.stopPropagation()}>
           <DialogHeader>
             <DialogTitle>발주 삭제</DialogTitle>
@@ -92,6 +102,9 @@ export function OrderRowActions({ order }: { order: Order }) {
               {order.poNo} 발주를 삭제하시겠어요? 이 작업은 되돌릴 수 없습니다.
             </DialogDescription>
           </DialogHeader>
+          {deleteError && (
+            <p className="text-sm text-destructive">{getApiErrorMessage(deleteError)}</p>
+          )}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setConfirmOpen(false)}>
               취소

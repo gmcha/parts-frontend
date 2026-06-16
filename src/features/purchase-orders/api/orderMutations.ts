@@ -144,19 +144,15 @@ export function useReceiveOrder() {
   });
 }
 
-// ───────── 임시 목업 (백엔드 연동 전까지) ─────────
-async function deleteOrder(id: string): Promise<void> {
-  // ▼ 실제 백엔드 연동 시엔 이 줄로 교체:
-  //   await api.delete(`/purchase-orders/${id}`)
-  await new Promise((r) => setTimeout(r, 400));
-  void id;
+// 발주 삭제 — DRAFT 전용 물리 삭제 (DELETE /{poNumber})
+async function deleteOrder(poNo: string): Promise<void> {
+  await api.delete(`/purchase-orders/${poNo}`);
 }
-// ──────────────────────────────────────────────────
 
 export function useDeleteOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: deleteOrder,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["purchase-orders"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["purchase-orders"], refetchType: "all" }),
   });
 }
