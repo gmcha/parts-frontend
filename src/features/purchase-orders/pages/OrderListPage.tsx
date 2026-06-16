@@ -4,7 +4,7 @@ import { useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/Button";
 
-import { useOrders } from "../api/orders";
+import { DEFAULT_ORDER_SORT, useOrders } from "../api/orders";
 import { OrderFilters, type OrderFilterValue } from "../components/OrderFilters";
 import { OrderStatsCards } from "../components/OrderStatsCards";
 import { OrderTable } from "../components/OrderTable";
@@ -15,7 +15,7 @@ const INITIAL: OrderFilterValue = {
   status: "ALL",
   fromDate: "",
   toDate: "",
-  sort: "ORDERED_DESC",
+  sort: DEFAULT_ORDER_SORT,
 };
 
 export function OrderListPage() {

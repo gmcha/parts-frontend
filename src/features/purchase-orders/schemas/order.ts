@@ -2,6 +2,13 @@ import { z } from "zod";
 
 export const orderStatusSchema = z.enum(["DRAFT", "CONFIRMED", "RECEIVED", "CANCELED"]);
 
+export const ORDER_STATUS_LABEL: Record<z.infer<typeof orderStatusSchema>, string> = {
+  DRAFT: "발주 준비",
+  CONFIRMED: "출고",
+  RECEIVED: "입고",
+  CANCELED: "취소",
+};
+
 /** 구매 발주(PO) 목록 행 (서버 응답 모양) */
 export const orderSchema = z.object({
   id: z.string(),
@@ -15,6 +22,8 @@ export const orderSchema = z.object({
   unit: z.string(), // 총 수량 단위 (EA 등)
   totalAmount: z.number(), // 총 금액
   status: orderStatusSchema,
+  createdAt: z.string(), // 생성일
+  updatedAt: z.string(), // 수정일
 });
 
 /** 등록 폼 - 주문 라인 */
@@ -70,10 +79,14 @@ export const orderDetailSchema = z.object({
   vendorCode: z.string(),
   warehouseName: z.string(),
   warehouseCode: z.string(),
+  memo: z.string().nullable(), // 비고/메모 (수정 시 프리필)
   createdAt: z.string(),
   expectedAt: z.string().nullable(),
-  author: z.string(),
-  confirmer: z.string().nullable(),
+  receivedAt: z.string().nullable(), // 입고 완료일 (status === "RECEIVED"일 때)
+  author: z.string(), // 작성자 이름
+  authorCode: z.string(), // 작성자 식별자(사번)
+  confirmer: z.string().nullable(), // 확정자 이름
+  confirmerCode: z.string().nullable(), // 확정자 식별자(사번)
   totalAmount: z.number(),
   lastModifiedAt: z.string(),
   lines: z.array(orderLineSchema),
