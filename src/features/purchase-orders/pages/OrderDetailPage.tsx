@@ -103,8 +103,20 @@ export function OrderDetailPage() {
               </Field>
               <Field label="등록일">{data.createdAt}</Field>
               <Field label="도착 예정일">{data.expectedAt ?? "—"}</Field>
-              <Field label="작성자">{data.author}</Field>
-              <Field label="확정자">{data.confirmer ?? "—"}</Field>
+              <Field label="작성자">
+                {data.author}
+                <div className="text-xs text-muted-foreground">{data.authorCode}</div>
+              </Field>
+              <Field label="확정자">
+                {data.confirmer ? (
+                  <>
+                    {data.confirmer}
+                    <div className="text-xs text-muted-foreground">{data.confirmerCode}</div>
+                  </>
+                ) : (
+                  "—"
+                )}
+              </Field>
               <Field label="진행 단계">
                 <ProgressStages status={data.status} />
               </Field>

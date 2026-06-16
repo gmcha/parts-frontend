@@ -24,9 +24,9 @@ export function OrderHistoryTimeline({ history }: { history: OrderHistory[] }) {
                 <span className="text-xs text-muted-foreground">{h.at}</span>
               </div>
               <p className="mt-1.5 text-xs text-muted-foreground">
-                {h.by} · {h.byRole}
+                {h.byRole ? `${h.by} · ${h.byRole}` : h.by}
               </p>
-              <p className="mt-0.5 text-sm">{h.message}</p>
+              {h.message && <p className="mt-0.5 text-sm">{h.message}</p>}
             </div>
           </li>
         ))}

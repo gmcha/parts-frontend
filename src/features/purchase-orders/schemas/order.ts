@@ -82,8 +82,10 @@ export const orderDetailSchema = z.object({
   createdAt: z.string(),
   expectedAt: z.string().nullable(),
   receivedAt: z.string().nullable(), // 입고 완료일 (status === "RECEIVED"일 때)
-  author: z.string(),
-  confirmer: z.string().nullable(),
+  author: z.string(), // 작성자 이름
+  authorCode: z.string(), // 작성자 식별자(사번)
+  confirmer: z.string().nullable(), // 확정자 이름
+  confirmerCode: z.string().nullable(), // 확정자 식별자(사번)
   totalAmount: z.number(),
   lastModifiedAt: z.string(),
   lines: z.array(orderLineSchema),
