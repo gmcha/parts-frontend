@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Save, X } from "lucide-react";
+import { Save, X } from "lucide-react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router";
 
@@ -58,20 +58,20 @@ export function OrderCreatePage() {
     0,
   );
 
-  const submit = (confirm: boolean) =>
-    handleSubmit(async (values: CreateOrderInput) => {
-      try {
-        const { poNo } = await mutateAsync({ input: values, confirm });
-        navigate(`/purchase-orders/${poNo}`);
-      } catch {
-        // 실패 메시지는 아래 에러 배너(mutation.error)에서 표시
-      }
-    });
+  // 발주 등록은 항상 DRAFT 생성. 확정(CONFIRMED 전이)은 상세의 "발주 확정"에서 수행.
+  const submit = handleSubmit(async (values: CreateOrderInput) => {
+    try {
+      const { poNo } = await mutateAsync({ input: values, confirm: false });
+      navigate(`/purchase-orders/${poNo}`);
+    } catch {
+      // 실패 메시지는 아래 에러 배너(mutation.error)에서 표시
+    }
+  });
 
   const todayStr = new Date().toISOString().slice(0, 10);
 
   return (
-    <form onSubmit={submit(true)} className="flex flex-col gap-6">
+    <form onSubmit={submit} className="flex flex-col gap-6">
       {/* 헤더 */}
       <div className="flex items-start justify-between">
         <div>
@@ -88,19 +88,9 @@ export function OrderCreatePage() {
             <X className="size-4" />
             취소
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="gap-1.5"
-            disabled={isPending}
-            onClick={submit(false)}
-          >
-            <Save className="size-4" />
-            임시저장
-          </Button>
           <Button type="submit" className="gap-1.5" disabled={isPending}>
-            <Check className="size-4" />
-            {isPending ? "처리 중…" : "확정"}
+            <Save className="size-4" />
+            {isPending ? "처리 중…" : "등록"}
           </Button>
         </div>
       </div>
