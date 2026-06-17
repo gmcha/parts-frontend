@@ -3,6 +3,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/axios";
 
 import type {
+  DeactivationReason,
   RecentPo,
   SupplyItem,
   Vendor,
@@ -192,21 +193,72 @@ async function fetchVendors(params: VendorListParams): Promise<VendorListResult>
   };
 }
 
-async function fetchVendor(id: string): Promise<{
+// 백엔드 공급사 상세 응답 (VendorDetailResponse) — 기본 정보 + 비활성 사유 (+최근 PO는 다음 단계)
+interface VendorDetailApiResponse {
+  id: number;
+  code: string;
+  name: string;
+  contactPerson: string;
+  phone: string;
+  address: string;
+  active: boolean;
+  deactivationReasonCode: DeactivationReason | null;
+  deactivationReason: string | null;
+  deactivatedAt: string | null;
+  deactivatedBy: string | null;
+  deactivatedName: string | null;
+  createdAt: string; // OffsetDateTime
+  updatedAt: string; // OffsetDateTime
+}
+
+// OffsetDateTime("2026-05-20T14:32:00+09:00") → "2026-05-20 14:32"
+const toDateTime = (v: string | null): string => (v ? v.slice(0, 16).replace("T", " ") : "");
+
+// 백엔드 상세 응답 → 화면이 쓰는 Vendor 모양으로 변환 (기본 정보만 실데이터)
+function toVendor(d: VendorDetailApiResponse): Vendor {
+  return vendorSchema.parse({
+    id: String(d.id),
+    code: d.code,
+    name: d.name,
+    ceo: d.contactPerson, // 백엔드 contactPerson = 화면의 대표자
+    bizNo: "", // 백엔드 미제공
+    phone: d.phone,
+    address: d.address,
+    status: d.active ? "ACTIVE" : "INACTIVE",
+    startedAt: d.createdAt.slice(0, 10), // 거래 시작일 미제공 → 등록일로 대체
+    activePoCount: 0, // TODO: 통계 API 연결 시 교체
+    revenue30d: 0, // TODO: 통계 API 연결 시 교체
+    createdAt: toDateTime(d.createdAt),
+    updatedAt: toDateTime(d.updatedAt),
+    deactivation: d.active
+      ? null
+      : {
+          reason: d.deactivationReasonCode ?? "ETC",
+          note: d.deactivationReason ?? "",
+          at: toDateTime(d.deactivatedAt),
+          by: d.deactivatedName ?? d.deactivatedBy ?? "",
+        },
+  });
+}
+
+async function fetchVendorDetail(code: string): Promise<{
   vendor: Vendor;
   stats: VendorDetailStats;
   items: SupplyItem[];
   recentPo: RecentPo[];
 }> {
-  await new Promise((r) => setTimeout(r, 300));
-  const found = MOCK_VENDORS.find((v) => v.id === id) ?? MOCK_VENDORS[0];
-  const vendor = vendorSchema.parse(found);
+  // 1단계: 기본 정보만 실제 API 연동
+  const { data } = await api.get<VendorDetailApiResponse>(`/vendors/${code}`);
+  const vendor = toVendor(data);
+
+  // TODO: 아래 3가지는 다음 단계에서 실제 API로 교체 (현재 목업)
+  const mockBase = MOCK_VENDORS[0];
   return {
     vendor,
     stats: {
-      activePo: vendor.activePoCount,
-      tradeAmount30d: vendor.revenue30d,
-      avgLeadTimeDays: Math.round((3 + (Number(vendor.id) % 8) + 0.2) * 10) / 10,
+      activePo: mockBase.activePoCount,
+      tradeAmount30d: mockBase.revenue30d,
+      avgLeadTimeDays: 5,
     },
     items: MOCK_ITEMS,
     recentPo: MOCK_RECENT_PO,
@@ -221,10 +273,10 @@ export function useVendors(params: VendorListParams) {
   });
 }
 
-export function useVendor(id: string) {
+export function useVendor(code: string) {
   return useQuery({
-    queryKey: ["vendors", id],
-    queryFn: () => fetchVendor(id),
-    enabled: Boolean(id),
+    queryKey: ["vendors", "detail", code],
+    queryFn: () => fetchVendorDetail(code),
+    enabled: Boolean(code),
   });
 }
