@@ -94,7 +94,6 @@ export const createVendorSchema = z.object({
   ceo: z.string().min(1, "대표자명을 입력하세요"),
   phone: z.string().min(1, "대표 전화를 입력하세요"),
   address: z.string().min(1, "주소를 입력하세요"),
-  startedAt: z.string().min(1, "거래 시작일을 선택하세요"),
 });
 
 export type Vendor = z.infer<typeof vendorSchema>;

@@ -12,8 +12,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 import { useUpdateVendor } from "../api/vendorMutations";
 import type { CreateVendorInput, Vendor } from "../schemas/vendor";
@@ -28,7 +28,6 @@ export function EditVendorDialog({ vendor }: { vendor: Vendor }) {
     ceo: vendor.ceo,
     phone: vendor.phone,
     address: vendor.address,
-    startedAt: vendor.startedAt,
   };
 
   const {
@@ -70,51 +69,48 @@ export function EditVendorDialog({ vendor }: { vendor: Vendor }) {
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
           <section className="flex flex-col gap-4">
             <p className="text-xs font-medium text-muted-foreground">기본 정보</p>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <Label>
+            <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor="edit-vendor-code">
                   공급사코드
                   <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-normal text-muted-foreground">
                     수정 불가
                   </span>
-                </Label>
-                <Input value={vendor.code} disabled className="bg-muted/50 text-muted-foreground" />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label>공급사명 *</Label>
-                <Input placeholder="(주)OO산업" {...register("name")} />
-                {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label>대표자 *</Label>
-                <Input placeholder="대표자명" {...register("ceo")} />
-                {errors.ceo && <p className="text-xs text-destructive">{errors.ceo.message}</p>}
-              </div>
-            </div>
+                </FieldLabel>
+                <Input
+                  id="edit-vendor-code"
+                  value={vendor.code}
+                  disabled
+                  className="bg-muted/50 text-muted-foreground"
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="edit-vendor-name">공급사명 *</FieldLabel>
+                <Input id="edit-vendor-name" placeholder="(주)OO산업" {...register("name")} />
+                <FieldError errors={[errors.name]} />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="edit-vendor-ceo">대표자 *</FieldLabel>
+                <Input id="edit-vendor-ceo" placeholder="대표자명" {...register("ceo")} />
+                <FieldError errors={[errors.ceo]} />
+              </Field>
+            </FieldGroup>
           </section>
 
           <section className="flex flex-col gap-4">
             <p className="text-xs font-medium text-muted-foreground">연락처</p>
-            <div className="flex flex-col gap-1.5">
-              <Label>대표 전화 *</Label>
-              <Input placeholder="02-0000-0000" {...register("phone")} />
-              {errors.phone && <p className="text-xs text-destructive">{errors.phone.message}</p>}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label>주소 *</Label>
-              <Input placeholder="주소 검색" {...register("address")} />
-              {errors.address && (
-                <p className="text-xs text-destructive">{errors.address.message}</p>
-              )}
-            </div>
-          </section>
-
-          <section className="flex flex-col gap-1.5">
-            <p className="text-xs font-medium text-muted-foreground">거래 시작일</p>
-            <Input type="date" {...register("startedAt")} />
-            {errors.startedAt && (
-              <p className="text-xs text-destructive">{errors.startedAt.message}</p>
-            )}
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="edit-vendor-phone">대표 전화 *</FieldLabel>
+                <Input id="edit-vendor-phone" placeholder="02-0000-0000" {...register("phone")} />
+                <FieldError errors={[errors.phone]} />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="edit-vendor-address">주소 *</FieldLabel>
+                <Input id="edit-vendor-address" placeholder="주소 검색" {...register("address")} />
+                <FieldError errors={[errors.address]} />
+              </Field>
+            </FieldGroup>
           </section>
 
           <DialogFooter>
