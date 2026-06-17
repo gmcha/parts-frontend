@@ -118,6 +118,7 @@ export function OrderFormLines() {
             <button
               type="button"
               onClick={() => remove(index)}
+              aria-label={`라인 ${index + 1} 삭제`}
               className="flex h-9 items-center rounded-md px-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <X className="size-4" />
