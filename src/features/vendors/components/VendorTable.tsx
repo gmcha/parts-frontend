@@ -84,6 +84,14 @@ export function VendorTable({ data }: { data: VendorListItem[] }) {
           <TableRow
             key={row.id}
             onClick={() => navigate(`/vendors/${row.original.code}`)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                navigate(`/vendors/${row.original.code}`);
+              }
+            }}
+            tabIndex={0}
+            role="link"
             className="cursor-pointer"
           >
             {row.getVisibleCells().map((cell) => (
