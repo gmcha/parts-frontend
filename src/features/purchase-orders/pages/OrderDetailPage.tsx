@@ -55,8 +55,16 @@ export function OrderDetailPage() {
   const { mutate: confirmOrder, isPending: isConfirming, error: confirmError } = useConfirmOrder();
   const [cancelOpen, setCancelOpen] = useState(false);
 
-  if (isLoading || !data) {
+  if (isLoading) {
     return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
+  }
+
+  if (!data) {
+    return (
+      <div className="p-10 text-center text-sm text-muted-foreground">
+        발주 정보를 불러오지 못했습니다.
+      </div>
+    );
   }
 
   const orderedTotal = data.lines.reduce((s, l) => s + l.orderedQty, 0);
