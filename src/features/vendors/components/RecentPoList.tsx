@@ -1,5 +1,3 @@
-import { ArrowRight } from "lucide-react";
-
 import type { RecentPo } from "../schemas/vendor";
 import { PoStatusBadge } from "./PoStatusBadge";
 
@@ -8,10 +6,6 @@ export function RecentPoList({ data }: { data: RecentPo[] }) {
     <div className="rounded-xl border bg-card p-5">
       <div className="mb-4 flex items-center justify-between">
         <p className="text-sm font-medium">최근 PO</p>
-        <button className="flex items-center gap-1 text-xs text-primary hover:underline">
-          전체 PO
-          <ArrowRight className="size-3" />
-        </button>
       </div>
       <ul className="flex flex-col divide-y">
         {data.map((po) => (
