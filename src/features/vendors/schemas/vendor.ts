@@ -69,6 +69,20 @@ export const vendorSchema = z.object({
   deactivation: deactivationSchema.nullable(), // 비활성 처리 정보
 });
 
+/** 공급사 목록 행 (GET /api/vendors 응답 content[] 모양) */
+export const vendorListItemSchema = z.object({
+  id: z.number(),
+  code: z.string(), // VD-014
+  name: z.string(),
+  contactPerson: z.string(), // 대표자
+  phone: z.string(),
+  address: z.string(),
+  active: z.boolean(),
+  createdAt: z.string(), // OffsetDateTime
+  activePoCount: z.number(), // 진행중 PO
+  revenue30d: z.number(), // 최근 30일 거래액
+});
+
 /** 비활성화 입력 (사유 + 메모) */
 export const deactivateVendorSchema = z.object({
   reason: deactivationReasonSchema,
@@ -85,6 +99,7 @@ export const createVendorSchema = z.object({
 });
 
 export type Vendor = z.infer<typeof vendorSchema>;
+export type VendorListItem = z.infer<typeof vendorListItemSchema>;
 export type VendorStatus = z.infer<typeof vendorStatusSchema>;
 export type Deactivation = z.infer<typeof deactivationSchema>;
 export type DeactivationReason = z.infer<typeof deactivationReasonSchema>;

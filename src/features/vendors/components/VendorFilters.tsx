@@ -58,10 +58,8 @@ export function VendorFilters({ value, onChange }: Props) {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="REVENUE_DESC">거래액 높은 순</SelectItem>
-            <SelectItem value="REVENUE_ASC">거래액 낮은 순</SelectItem>
-            <SelectItem value="PO_DESC">진행 PO 많은 순</SelectItem>
-            <SelectItem value="NAME_ASC">공급사명 순</SelectItem>
+            <SelectItem value="recentTrade">최근 거래순</SelectItem>
+            <SelectItem value="code">공급사 코드순</SelectItem>
           </SelectContent>
         </Select>
       </div>
