@@ -52,7 +52,8 @@ export function useCreateVendor() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: createVendor,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["vendors"] }),
+    // refetchType: "all" — 비활성(언마운트) 목록·통계 쿼리도 즉시 refetch (PO 패턴과 동일)
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["vendors"], refetchType: "all" }),
   });
 }
 
@@ -60,7 +61,8 @@ export function useUpdateVendor() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: updateVendor,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["vendors"] }),
+    // refetchType: "all" — 비활성(언마운트) 목록·통계 쿼리도 즉시 refetch (PO 패턴과 동일)
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["vendors"], refetchType: "all" }),
   });
 }
 
@@ -68,7 +70,8 @@ export function useDeactivateVendor() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: deactivateVendor,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["vendors"] }),
+    // refetchType: "all" — 비활성(언마운트) 목록·통계 쿼리도 즉시 refetch (PO 패턴과 동일)
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["vendors"], refetchType: "all" }),
   });
 }
 
@@ -76,6 +79,7 @@ export function useActivateVendor() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: activateVendor,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["vendors"] }),
+    // refetchType: "all" — 비활성(언마운트) 목록·통계 쿼리도 즉시 refetch (PO 패턴과 동일)
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["vendors"], refetchType: "all" }),
   });
 }
