@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# 로컬 테스트 전용 vite 프록시 설정 (공유 서버 연동용, 커밋 금지)
+vite.config.local.ts
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
