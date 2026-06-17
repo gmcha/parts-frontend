@@ -8,7 +8,7 @@ export const poStatusSchema = z.enum(["DRAFT", "PENDING", "CONFIRMED", "RECEIVED
 export const vendorDetailStatsSchema = z.object({
   activePo: z.number(), // 진행중 PO
   tradeAmount30d: z.number(), // 최근 30일 거래액
-  avgLeadTimeDays: z.number(), // 평균 리드 타임(일)
+  avgLeadTimeDays: z.number().nullable(), // 평균 리드 타임(일). RECEIVED PO 없으면 null
 });
 
 /** 공급 품목 (공급사가 발주한 적 있는 품목, 최근 발주 스냅샷) */
