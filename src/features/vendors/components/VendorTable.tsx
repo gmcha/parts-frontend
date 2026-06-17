@@ -53,6 +53,8 @@ const columns = [
     id: "actions",
     cell: () => (
       <button
+        type="button"
+        aria-label="공급사 작업 메뉴 열기"
         onClick={(e) => e.stopPropagation()}
         className="rounded-md p-1 text-muted-foreground hover:bg-muted"
       >

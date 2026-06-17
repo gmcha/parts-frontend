@@ -33,7 +33,11 @@ const columns = [
   ch.display({
     id: "actions",
     cell: () => (
-      <button className="rounded-md p-1 text-muted-foreground hover:bg-muted">
+      <button
+        type="button"
+        aria-label="품목 작업 메뉴 열기"
+        className="rounded-md p-1 text-muted-foreground hover:bg-muted"
+      >
         <MoreVertical className="size-4" />
       </button>
     ),
