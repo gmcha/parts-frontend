@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { format } from "date-fns";
 import { Save, X } from "lucide-react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router";
@@ -68,7 +69,7 @@ export function OrderCreatePage() {
     }
   });
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = format(new Date(), "yyyy-MM-dd"); // 로컬 기준(UTC 변환 시 하루 밀림 방지)
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-6">
