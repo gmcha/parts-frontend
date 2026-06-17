@@ -194,14 +194,22 @@ interface VendorSupplyItemsApiResponse {
 async function fetchVendorSupplyItems(
   code: string,
 ): Promise<{ items: SupplyItem[]; total: number }> {
-  // 상세 화면은 페이지네이션 UI 없이 전체를 한 번에 보여주므로 넉넉히 받음
-  const { data } = await api.get<VendorSupplyItemsApiResponse>(`/vendors/${code}/items`, {
-    params: { page: 0, size: 100 },
-  });
-  return {
-    items: data.content.map((it) => supplyItemSchema.parse(it)),
-    total: data.totalElements,
-  };
+  // 상세 화면은 페이지네이션 UI 없이 전체를 보여주므로, 모든 페이지를 순회해 누적한다(백엔드 size 상한 100).
+  const SIZE = 100;
+  const items: SupplyItem[] = [];
+  let page = 0;
+  let totalPages = 1;
+
+  while (page < totalPages) {
+    const { data } = await api.get<VendorSupplyItemsApiResponse>(`/vendors/${code}/items`, {
+      params: { page, size: SIZE },
+    });
+    items.push(...data.content.map((it) => supplyItemSchema.parse(it)));
+    totalPages = data.totalPages;
+    page += 1;
+  }
+
+  return { items, total: items.length };
 }
 
 export function useVendors(params: VendorListParams) {
