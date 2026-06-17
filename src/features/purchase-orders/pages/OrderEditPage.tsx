@@ -88,8 +88,16 @@ export function OrderEditPage() {
     }
   });
 
-  if (isLoading || !order) {
+  if (isLoading) {
     return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
+  }
+
+  if (!order) {
+    return (
+      <div className="p-10 text-center text-sm text-muted-foreground">
+        발주 정보를 불러오지 못했습니다.
+      </div>
+    );
   }
 
   // DRAFT 상태에서만 수정 가능 — 다른 상태로 직접 진입 시 상세로 돌려보냄
