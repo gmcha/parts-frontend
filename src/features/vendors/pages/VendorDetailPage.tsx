@@ -137,8 +137,10 @@ export function VendorDetailPage() {
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Calendar className="size-3.5" /> 거래 시작
               </p>
-              <p className="mt-1 text-sm">{vendor.startedAt}</p>
-              <p className="text-xs text-muted-foreground">{formatDuration(vendor.startedAt)}</p>
+              <p className="mt-1 text-sm">{vendor.startedAt || "—"}</p>
+              {vendor.startedAt && (
+                <p className="text-xs text-muted-foreground">{formatDuration(vendor.startedAt)}</p>
+              )}
             </div>
           </div>
 

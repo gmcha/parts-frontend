@@ -140,7 +140,7 @@ function toVendor(d: VendorDetailApiResponse): Vendor {
     phone: d.phone,
     address: d.address,
     status: d.active ? "ACTIVE" : "INACTIVE",
-    startedAt: d.createdAt.slice(0, 10), // 거래 시작일 미제공 → 등록일로 대체
+    startedAt: "", // 백엔드 미제공 — 합성값 대신 빈 값(화면에서 미표시 처리)
     activePoCount: 0, // TODO: 통계 API 연결 시 교체
     revenue30d: 0, // TODO: 통계 API 연결 시 교체
     createdAt: toDateTime(d.createdAt),
