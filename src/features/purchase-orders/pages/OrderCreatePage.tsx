@@ -5,8 +5,8 @@ import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/Button";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -112,9 +112,9 @@ export function OrderCreatePage() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <Label>공급사 *</Label>
+        <FieldGroup className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
+          <Field>
+            <FieldLabel>공급사 *</FieldLabel>
             <Select
               value={vendorId}
               onValueChange={(v) => setValue("vendorId", v ?? "", { shouldValidate: true })}
@@ -130,21 +130,17 @@ export function OrderCreatePage() {
                 ))}
               </SelectContent>
             </Select>
-            {errors.vendorId && (
-              <p className="text-xs text-destructive">{errors.vendorId.message}</p>
-            )}
-          </div>
+            <FieldError errors={[errors.vendorId]} />
+          </Field>
 
-          <div className="flex flex-col gap-1.5">
-            <Label>도착 예정일 *</Label>
-            <Input type="date" min={todayStr} {...register("expectedAt")} />
-            {errors.expectedAt && (
-              <p className="text-xs text-destructive">{errors.expectedAt.message}</p>
-            )}
-          </div>
+          <Field>
+            <FieldLabel htmlFor="po-expected">도착 예정일 *</FieldLabel>
+            <Input id="po-expected" type="date" min={todayStr} {...register("expectedAt")} />
+            <FieldError errors={[errors.expectedAt]} />
+          </Field>
 
-          <div className="flex flex-col gap-1.5">
-            <Label>납품 창고 *</Label>
+          <Field>
+            <FieldLabel>납품 창고 *</FieldLabel>
             <Select
               value={warehouseId}
               onValueChange={(v) => setValue("warehouseId", v ?? "", { shouldValidate: true })}
@@ -160,23 +156,26 @@ export function OrderCreatePage() {
                 ))}
               </SelectContent>
             </Select>
-            {errors.warehouseId && (
-              <p className="text-xs text-destructive">{errors.warehouseId.message}</p>
-            )}
-          </div>
+            <FieldError errors={[errors.warehouseId]} />
+          </Field>
 
-          <div className="flex flex-col gap-1.5">
-            <Label>메모</Label>
-            <Textarea rows={1} placeholder="배송 요청사항, 인패 주신 등" {...register("memo")} />
-          </div>
-        </div>
+          <Field>
+            <FieldLabel htmlFor="po-memo">메모</FieldLabel>
+            <Textarea
+              id="po-memo"
+              rows={1}
+              placeholder="배송 요청사항, 인패 주신 등"
+              {...register("memo")}
+            />
+          </Field>
+        </FieldGroup>
       </div>
 
       {/* 주문 품목 */}
       <FormProvider {...form}>
         <OrderFormLines />
       </FormProvider>
-      {errors.lines?.message && <p className="text-xs text-destructive">{errors.lines.message}</p>}
+      <FieldError errors={[errors.lines]} />
 
       {/* 합계 */}
       <div className="flex items-end justify-between rounded-xl border bg-card px-5 py-4">
