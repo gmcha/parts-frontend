@@ -30,10 +30,6 @@ const columns = [
     header: "단가",
     cell: (c) => <span className="font-medium">₩ {c.getValue().toLocaleString("ko-KR")}</span>,
   }),
-  ch.accessor("leadTimeDays", {
-    header: "리드타임",
-    cell: (c) => <span className="text-muted-foreground">{c.getValue()}일</span>,
-  }),
   ch.display({
     id: "actions",
     cell: () => (
