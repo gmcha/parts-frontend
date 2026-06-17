@@ -66,7 +66,7 @@ export function VendorDetailPage() {
               variant="outline"
               className="gap-1.5"
               disabled={isActivating}
-              onClick={() => activate(vendor.id)}
+              onClick={() => activate(vendor.code)}
             >
               <Power className="size-4" />
               활성화

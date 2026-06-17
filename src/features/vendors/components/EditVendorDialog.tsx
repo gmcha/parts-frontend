@@ -48,7 +48,7 @@ export function EditVendorDialog({ vendor }: { vendor: Vendor }) {
   }, [open]);
 
   const onSubmit = async (values: CreateVendorInput) => {
-    await mutateAsync({ id: vendor.id, input: values });
+    await mutateAsync({ code: vendor.code, input: values });
     setOpen(false);
   };
 

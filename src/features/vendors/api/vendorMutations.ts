@@ -1,60 +1,52 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import type { CreateVendorInput, DeactivateVendorInput, Vendor } from "../schemas/vendor";
+import { api } from "@/lib/axios";
 
-// ───────── 임시 목업 (백엔드 연동 전까지) ─────────
-async function createVendor(input: CreateVendorInput): Promise<Vendor> {
-  // ▼ 실제 백엔드 연동 시엔 이 두 줄로 교체:
-  //   const { data } = await api.post('/vendors', input)
-  //   return data
-  await new Promise((r) => setTimeout(r, 400)); // 네트워크 흉내
-  return {
-    id: String(Date.now()),
-    code: "VD-NEW",
-    bizNo: "000-00-00000",
-    status: "ACTIVE",
-    activePoCount: 0,
-    revenue30d: 0,
-    createdAt: new Date().toISOString().slice(0, 10),
-    updatedAt: new Date().toISOString().slice(0, 10),
-    deactivation: null,
-    ...input,
-  };
+import type { CreateVendorInput, DeactivateVendorInput } from "../schemas/vendor";
+
+// POST /api/vendors — 화면의 대표자(ceo)는 백엔드 contactPerson으로, startedAt은 백엔드 미수용이라 전송 안 함
+async function createVendor(input: CreateVendorInput): Promise<void> {
+  await api.post("/vendors", {
+    name: input.name,
+    contactPerson: input.ceo,
+    phone: input.phone,
+    address: input.address,
+  });
 }
-// ──────────────────────────────────────────────────
 
-// ───────── 임시 목업 (백엔드 연동 전까지) ─────────
+// PUT /api/vendors/{code}
 interface UpdateVendorArgs {
-  id: string;
+  code: string;
   input: CreateVendorInput;
 }
 
-async function updateVendor({ id }: UpdateVendorArgs): Promise<void> {
-  // ▼ 실제 백엔드 연동 시엔 이 줄로 교체:
-  //   await api.patch(`/vendors/${id}`, input)
-  await new Promise((r) => setTimeout(r, 400)); // 네트워크 흉내
-  void id;
+async function updateVendor({ code, input }: UpdateVendorArgs): Promise<void> {
+  await api.put(`/vendors/${code}`, {
+    name: input.name,
+    contactPerson: input.ceo,
+    phone: input.phone,
+    address: input.address,
+  });
 }
 
+// PATCH /api/vendors/{code}/active — 비활성(active=false) + 사유 카테고리(reasonCode)·메모(reason)
 interface DeactivateArgs {
-  id: string;
+  code: string;
   input: DeactivateVendorInput;
 }
 
-async function deactivateVendor({ id }: DeactivateArgs): Promise<void> {
-  // ▼ 실제 백엔드 연동 시엔 이 줄로 교체:
-  //   await api.patch(`/vendors/${id}/deactivate`, input)
-  await new Promise((r) => setTimeout(r, 400));
-  void id;
+async function deactivateVendor({ code, input }: DeactivateArgs): Promise<void> {
+  await api.patch(`/vendors/${code}/active`, {
+    active: false,
+    reasonCode: input.reason,
+    reason: input.note ?? null,
+  });
 }
 
-async function activateVendor(id: string): Promise<void> {
-  // ▼ 실제 백엔드 연동 시엔 이 줄로 교체:
-  //   await api.patch(`/vendors/${id}/activate`)
-  await new Promise((r) => setTimeout(r, 300));
-  void id;
+// PATCH /api/vendors/{code}/active — 재활성(active=true)
+async function activateVendor(code: string): Promise<void> {
+  await api.patch(`/vendors/${code}/active`, { active: true });
 }
-// ──────────────────────────────────────────────────
 
 export function useCreateVendor() {
   const qc = useQueryClient();

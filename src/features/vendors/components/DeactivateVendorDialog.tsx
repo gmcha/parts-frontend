@@ -40,7 +40,7 @@ export function DeactivateVendorDialog({ vendor }: { vendor: Vendor }) {
 
   const handleDeactivate = async () => {
     if (!reason) return;
-    await mutateAsync({ id: vendor.id, input: { reason, note: note.trim() || undefined } });
+    await mutateAsync({ code: vendor.code, input: { reason, note: note.trim() || undefined } });
     setOpen(false);
   };
 
