@@ -19,7 +19,7 @@ export const router = createBrowserRouter([
       { path: "users", element: <UserListPage /> },
       // [procurement] vendors 추가분 (병합 시 충돌 주의)
       { path: "vendors", element: <VendorListPage /> },
-      { path: "vendors/:id", element: <VendorDetailPage /> },
+      { path: "vendors/:vendorCode", element: <VendorDetailPage /> },
       // [procurement] purchase-orders 추가분 (병합 시 충돌 주의)
       { path: "purchase-orders", element: <OrderListPage /> },
       { path: "purchase-orders/new", element: <OrderCreatePage /> },

@@ -27,8 +27,8 @@ function formatDuration(startedAt: string): string {
 }
 
 export function VendorDetailPage() {
-  const { id = "" } = useParams();
-  const { data, isLoading } = useVendor(id);
+  const { vendorCode = "" } = useParams();
+  const { data, isLoading } = useVendor(vendorCode);
   const { mutate: activate, isPending: isActivating } = useActivateVendor();
 
   if (isLoading || !data) {
