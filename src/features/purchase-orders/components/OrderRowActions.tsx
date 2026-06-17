@@ -107,7 +107,7 @@ export function OrderRowActions({ order }: { order: Order }) {
             <p className="text-sm text-destructive">{getApiErrorMessage(deleteError)}</p>
           )}
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setConfirmOpen(false)}>
+            <Button type="button" variant="outline" onClick={() => handleDeleteOpenChange(false)}>
               취소
             </Button>
             <Button
@@ -124,7 +124,7 @@ export function OrderRowActions({ order }: { order: Order }) {
         </DialogContent>
       </Dialog>
 
-      <CancelOrderDialog poNo={order.id} open={cancelOpen} onOpenChange={setCancelOpen} />
+      <CancelOrderDialog poNo={order.poNo} open={cancelOpen} onOpenChange={setCancelOpen} />
     </>
   );
 }
