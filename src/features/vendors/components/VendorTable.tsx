@@ -83,7 +83,7 @@ export function VendorTable({ data }: { data: VendorListItem[] }) {
         {table.getRowModel().rows.map((row) => (
           <TableRow
             key={row.id}
-            onClick={() => navigate(`/vendors/${row.original.id}`)}
+            onClick={() => navigate(`/vendors/${row.original.code}`)}
             className="cursor-pointer"
           >
             {row.getVisibleCells().map((cell) => (
