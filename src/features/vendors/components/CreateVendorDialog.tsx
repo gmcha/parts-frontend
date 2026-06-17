@@ -20,15 +20,14 @@ import { useCreateVendor } from "../api/vendorMutations";
 import type { CreateVendorInput } from "../schemas/vendor";
 import { createVendorSchema } from "../schemas/vendor";
 
-const TODAY = format(new Date(), "yyyy-MM-dd");
-
-const DEFAULT_VALUES: CreateVendorInput = {
+// 모듈 로드 시점이 아닌 호출 시점의 오늘 날짜로 기본값 생성 (장시간 열려있는 탭에서 stale 방지)
+const getDefaultValues = (): CreateVendorInput => ({
   name: "",
   ceo: "",
   phone: "",
   address: "",
-  startedAt: TODAY,
-};
+  startedAt: format(new Date(), "yyyy-MM-dd"),
+});
 
 export function CreateVendorDialog() {
   const [open, setOpen] = useState(false);
@@ -41,12 +40,12 @@ export function CreateVendorDialog() {
     formState: { errors },
   } = useForm<CreateVendorInput>({
     resolver: zodResolver(createVendorSchema),
-    defaultValues: DEFAULT_VALUES,
+    defaultValues: getDefaultValues(),
   });
 
   // 모달이 닫히면 폼 초기화
   useEffect(() => {
-    if (!open) reset(DEFAULT_VALUES);
+    if (!open) reset(getDefaultValues());
   }, [open, reset]);
 
   const onSubmit = async (values: CreateVendorInput) => {
