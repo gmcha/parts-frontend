@@ -11,61 +11,14 @@ import type {
   VendorListItem,
   VendorStatus,
 } from "../schemas/vendor";
-import { supplyItemSchema, vendorListItemSchema, vendorSchema } from "../schemas/vendor";
+import {
+  supplyItemSchema,
+  vendorDetailStatsSchema,
+  vendorListItemSchema,
+  vendorSchema,
+} from "../schemas/vendor";
 
-// ───────── 임시 목업 데이터 (상세는 백엔드 연동 전까지 유지) ─────────
-const NAMES = [
-  "(주)동성정밀",
-  "한영오토파츠",
-  "(주)경광전자",
-  "대성브레이크",
-  "성신아이텍",
-  "(주)두산시스플랜",
-  "삼정테크",
-  "현대정공",
-  "우신산업",
-  "남양금속",
-  "(주)일진베어링",
-  "코리아씰",
-];
-const CEOS = ["김상호", "이정민", "박세진", "한미영", "윤재호", "최영석", "정다은", "강현우"];
-
-function makeBizNo(n: number): string {
-  const a = String(100 + (n % 800)).padStart(3, "0");
-  const b = String((n * 7) % 100).padStart(2, "0");
-  const c = String((n * 131) % 100000).padStart(5, "0");
-  return `${a}-${b}-${c}`;
-}
-
-const MOCK_VENDORS: Vendor[] = Array.from({ length: 62 }, (_, i) => {
-  const n = i + 1;
-  const status: VendorStatus = i % 4 === 3 ? "INACTIVE" : "ACTIVE";
-  return {
-    id: String(n),
-    code: `VD-${String(n).padStart(3, "0")}`,
-    name: NAMES[i % NAMES.length],
-    ceo: CEOS[i % CEOS.length],
-    bizNo: makeBizNo(n),
-    phone: `02-${String(1000 + (n % 9000)).padStart(4, "0")}-${String((n * 13) % 10000).padStart(4, "0")}`,
-    address: "경기 안산시 단원구 별망로 178",
-    status,
-    startedAt: `20${22 + (i % 4)}-${String((i % 12) + 1).padStart(2, "0")}-${String((i % 27) + 1).padStart(2, "0")}`,
-    activePoCount: status === "INACTIVE" ? 0 : (n * 3) % 11,
-    revenue30d: ((n * 1_240_000) % 95_000_000) + 1_200_000,
-    createdAt: "2024-08-11",
-    updatedAt: "2026-05-20 14:32",
-    deactivation:
-      status === "INACTIVE"
-        ? {
-            reason: "QUALITY_ISSUE",
-            note: "2026·05·18 입고분 (PO-2026-0417) 중 12개 불량 확인. 재발 시 거래 재검토.",
-            at: "2026-05-22 11:18",
-            by: "박지운",
-          }
-        : null,
-  };
-});
-
+// ───────── 임시 목업 데이터 (최근 PO는 백엔드 연동 전까지 유지) ─────────
 const MOCK_RECENT_PO: RecentPo[] = [
   { poNo: "PO-2026-0421", status: "CONFIRMED", amount: 14_820_000, date: "2026-05-20" },
   { poNo: "PO-2026-0417", status: "CONFIRMED", amount: 3_840_000, date: "2026-05-18" },
@@ -203,24 +156,28 @@ function toVendor(d: VendorDetailApiResponse): Vendor {
   });
 }
 
+// 백엔드 공급사 상세 통계 응답 (VendorDetailStatsResponse)
+interface VendorDetailStatsApiResponse {
+  activePo: number;
+  tradeAmount30d: number;
+  avgLeadTimeDays: number | null;
+}
+
 async function fetchVendorDetail(code: string): Promise<{
   vendor: Vendor;
   stats: VendorDetailStats;
   recentPo: RecentPo[];
 }> {
-  // 기본 정보는 실제 API 연동 (공급 품목은 useVendorSupplyItems로 분리)
-  const { data } = await api.get<VendorDetailApiResponse>(`/vendors/${code}`);
-  const vendor = toVendor(data);
+  // 기본 정보 + 통계 실연동 (공급 품목은 useVendorSupplyItems로 분리)
+  const [detailRes, statsRes] = await Promise.all([
+    api.get<VendorDetailApiResponse>(`/vendors/${code}`),
+    api.get<VendorDetailStatsApiResponse>(`/vendors/${code}/stats`),
+  ]);
 
-  // TODO: 아래 2가지는 다음 단계에서 실제 API로 교체 (현재 목업)
-  const mockBase = MOCK_VENDORS[0];
   return {
-    vendor,
-    stats: {
-      activePo: mockBase.activePoCount,
-      tradeAmount30d: mockBase.revenue30d,
-      avgLeadTimeDays: 5,
-    },
+    vendor: toVendor(detailRes.data),
+    stats: vendorDetailStatsSchema.parse(statsRes.data),
+    // TODO: 최근 PO는 다음 단계에서 실제 API로 교체 (현재 목업)
     recentPo: MOCK_RECENT_PO,
   };
 }
