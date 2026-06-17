@@ -170,8 +170,8 @@ async function fetchVendorDetail(code: string): Promise<{
 }> {
   // 기본 정보 + 통계 실연동 (공급 품목은 useVendorSupplyItems로 분리)
   const [detailRes, statsRes] = await Promise.all([
-    api.get<VendorDetailApiResponse>(`/vendors/${code}`),
-    api.get<VendorDetailStatsApiResponse>(`/vendors/${code}/stats`),
+    api.get<VendorDetailApiResponse>(`/vendors/${encodeURIComponent(code)}`),
+    api.get<VendorDetailStatsApiResponse>(`/vendors/${encodeURIComponent(code)}/stats`),
   ]);
 
   return {
@@ -201,9 +201,12 @@ async function fetchVendorSupplyItems(
   let totalPages = 1;
 
   while (page < totalPages) {
-    const { data } = await api.get<VendorSupplyItemsApiResponse>(`/vendors/${code}/items`, {
-      params: { page, size: SIZE },
-    });
+    const { data } = await api.get<VendorSupplyItemsApiResponse>(
+      `/vendors/${encodeURIComponent(code)}/items`,
+      {
+        params: { page, size: SIZE },
+      },
+    );
     items.push(...data.content.map((it) => supplyItemSchema.parse(it)));
     totalPages = data.totalPages;
     page += 1;

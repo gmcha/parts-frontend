@@ -21,7 +21,7 @@ interface UpdateVendorArgs {
 }
 
 async function updateVendor({ code, input }: UpdateVendorArgs): Promise<void> {
-  await api.put(`/vendors/${code}`, {
+  await api.put(`/vendors/${encodeURIComponent(code)}`, {
     name: input.name,
     contactPerson: input.ceo,
     phone: input.phone,
@@ -36,7 +36,7 @@ interface DeactivateArgs {
 }
 
 async function deactivateVendor({ code, input }: DeactivateArgs): Promise<void> {
-  await api.patch(`/vendors/${code}/active`, {
+  await api.patch(`/vendors/${encodeURIComponent(code)}/active`, {
     active: false,
     reasonCode: input.reason,
     reason: input.note ?? null,
@@ -45,7 +45,7 @@ async function deactivateVendor({ code, input }: DeactivateArgs): Promise<void> 
 
 // PATCH /api/vendors/{code}/active — 재활성(active=true)
 async function activateVendor(code: string): Promise<void> {
-  await api.patch(`/vendors/${code}/active`, { active: true });
+  await api.patch(`/vendors/${encodeURIComponent(code)}/active`, { active: true });
 }
 
 export function useCreateVendor() {
