@@ -32,8 +32,16 @@ export function VendorDetailPage() {
   const { data: supplyItems } = useVendorSupplyItems(vendorCode);
   const { mutate: activate, isPending: isActivating } = useActivateVendor();
 
-  if (isLoading || !data) {
+  if (isLoading) {
     return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
+  }
+
+  if (!data) {
+    return (
+      <div className="p-10 text-center text-sm text-muted-foreground">
+        공급사 정보를 불러오지 못했습니다.
+      </div>
+    );
   }
 
   const { vendor, stats, recentPo } = data;
