@@ -5,7 +5,7 @@ import { Link, useParams } from "react-router";
 import { Button } from "@/components/ui/Button";
 
 import { useActivateVendor } from "../api/vendorMutations";
-import { useVendor } from "../api/vendors";
+import { useVendor, useVendorSupplyItems } from "../api/vendors";
 import { DeactivateVendorDialog } from "../components/DeactivateVendorDialog";
 import { EditVendorDialog } from "../components/EditVendorDialog";
 import { RecentPoList } from "../components/RecentPoList";
@@ -29,13 +29,16 @@ function formatDuration(startedAt: string): string {
 export function VendorDetailPage() {
   const { vendorCode = "" } = useParams();
   const { data, isLoading } = useVendor(vendorCode);
+  const { data: supplyItems } = useVendorSupplyItems(vendorCode);
   const { mutate: activate, isPending: isActivating } = useActivateVendor();
 
   if (isLoading || !data) {
     return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
   }
 
-  const { vendor, stats, items, recentPo } = data;
+  const { vendor, stats, recentPo } = data;
+  const items = supplyItems?.items ?? [];
+  const itemCount = supplyItems?.total ?? 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -138,7 +141,7 @@ export function VendorDetailPage() {
             <div className="flex items-center gap-2 px-5 py-4">
               <p className="text-sm font-medium">공급 품목</p>
               <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-                {items.length}종
+                {itemCount}종
               </span>
             </div>
             <VendorItemsTable data={items} />

@@ -11,13 +11,12 @@ export const vendorDetailStatsSchema = z.object({
   avgLeadTimeDays: z.number(), // 평균 리드 타임(일)
 });
 
-/** 공급 품목 */
+/** 공급 품목 (공급사가 발주한 적 있는 품목, 최근 발주 스냅샷) */
 export const supplyItemSchema = z.object({
   partCode: z.string(),
   partName: z.string(),
   unit: z.string(),
   unitPrice: z.number(),
-  leadTimeDays: z.number(),
 });
 
 /** 최근 PO */

@@ -11,7 +11,7 @@ import type {
   VendorListItem,
   VendorStatus,
 } from "../schemas/vendor";
-import { vendorListItemSchema, vendorSchema } from "../schemas/vendor";
+import { supplyItemSchema, vendorListItemSchema, vendorSchema } from "../schemas/vendor";
 
 // ───────── 임시 목업 데이터 (상세는 백엔드 연동 전까지 유지) ─────────
 const NAMES = [
@@ -65,44 +65,6 @@ const MOCK_VENDORS: Vendor[] = Array.from({ length: 62 }, (_, i) => {
         : null,
   };
 });
-
-const MOCK_ITEMS: SupplyItem[] = [
-  {
-    partCode: "HMC-EN-10042",
-    partName: "엔진오일 필터 2.0L gasoline",
-    unit: "EA",
-    unitPrice: 8400,
-    leadTimeDays: 4,
-  },
-  {
-    partCode: "HMC-EN-31531",
-    partName: "에어 클리너 카트리지",
-    unit: "EA",
-    unitPrice: 14500,
-    leadTimeDays: 5,
-  },
-  {
-    partCode: "HMC-IG-30551",
-    partName: "스파크 플러그 (이리듐)",
-    unit: "EA",
-    unitPrice: 6200,
-    leadTimeDays: 7,
-  },
-  {
-    partCode: "HMC-CL-50718",
-    partName: "엔진 쿨런트 1L",
-    unit: "L",
-    unitPrice: 4800,
-    leadTimeDays: 3,
-  },
-  {
-    partCode: "HMC-WP-00229",
-    partName: "워터 펌프 어셈블리",
-    unit: "EA",
-    unitPrice: 48000,
-    leadTimeDays: 10,
-  },
-];
 
 const MOCK_RECENT_PO: RecentPo[] = [
   { poNo: "PO-2026-0421", status: "CONFIRMED", amount: 14_820_000, date: "2026-05-20" },
@@ -244,14 +206,13 @@ function toVendor(d: VendorDetailApiResponse): Vendor {
 async function fetchVendorDetail(code: string): Promise<{
   vendor: Vendor;
   stats: VendorDetailStats;
-  items: SupplyItem[];
   recentPo: RecentPo[];
 }> {
-  // 1단계: 기본 정보만 실제 API 연동
+  // 기본 정보는 실제 API 연동 (공급 품목은 useVendorSupplyItems로 분리)
   const { data } = await api.get<VendorDetailApiResponse>(`/vendors/${code}`);
   const vendor = toVendor(data);
 
-  // TODO: 아래 3가지는 다음 단계에서 실제 API로 교체 (현재 목업)
+  // TODO: 아래 2가지는 다음 단계에서 실제 API로 교체 (현재 목업)
   const mockBase = MOCK_VENDORS[0];
   return {
     vendor,
@@ -260,8 +221,29 @@ async function fetchVendorDetail(code: string): Promise<{
       tradeAmount30d: mockBase.revenue30d,
       avgLeadTimeDays: 5,
     },
-    items: MOCK_ITEMS,
     recentPo: MOCK_RECENT_PO,
+  };
+}
+
+// 백엔드 공급 품목 응답 (CommonResponse.Offset<VendorSupplyItemResponse>)
+interface VendorSupplyItemsApiResponse {
+  content: SupplyItem[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
+async function fetchVendorSupplyItems(
+  code: string,
+): Promise<{ items: SupplyItem[]; total: number }> {
+  // 상세 화면은 페이지네이션 UI 없이 전체를 한 번에 보여주므로 넉넉히 받음
+  const { data } = await api.get<VendorSupplyItemsApiResponse>(`/vendors/${code}/items`, {
+    params: { page: 0, size: 100 },
+  });
+  return {
+    items: data.content.map((it) => supplyItemSchema.parse(it)),
+    total: data.totalElements,
   };
 }
 
@@ -277,6 +259,14 @@ export function useVendor(code: string) {
   return useQuery({
     queryKey: ["vendors", "detail", code],
     queryFn: () => fetchVendorDetail(code),
+    enabled: Boolean(code),
+  });
+}
+
+export function useVendorSupplyItems(code: string) {
+  return useQuery({
+    queryKey: ["vendors", "detail", code, "items"],
+    queryFn: () => fetchVendorSupplyItems(code),
     enabled: Boolean(code),
   });
 }
