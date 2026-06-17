@@ -31,6 +31,12 @@ export function OrderListPage() {
 
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  // 총 건수가 줄어 현재 page가 범위를 벗어나면 마지막 페이지로 보정 (렌더 중 상태 조정)
+  if (page > totalPages) {
+    setPage(totalPages);
+  }
+
   const startIdx = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const endIdx = Math.min(page * PAGE_SIZE, total);
 
