@@ -4,6 +4,7 @@ import {
   getCoreRowModel,
   useReactTable,
 } from "@tanstack/react-table";
+import { format } from "date-fns";
 import { useNavigate } from "react-router";
 
 import {
@@ -21,7 +22,7 @@ import { OrderStatusBadge } from "./OrderStatusBadge";
 
 const ch = createColumnHelper<Order>();
 
-const TODAY = new Date().toISOString().slice(0, 10);
+const TODAY = format(new Date(), "yyyy-MM-dd"); // 로컬 기준(UTC 변환 시 자정 근처 하루 밀림 방지)
 
 /** 미입고 상태인데 도착 예정일이 지난 경우 강조 */
 function isOverdue(order: Order): boolean {
