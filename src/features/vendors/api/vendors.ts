@@ -1,15 +1,18 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
+import { api } from "@/lib/axios";
+
 import type {
   RecentPo,
   SupplyItem,
   Vendor,
   VendorDetailStats,
+  VendorListItem,
   VendorStatus,
 } from "../schemas/vendor";
-import { vendorSchema } from "../schemas/vendor";
+import { vendorListItemSchema, vendorSchema } from "../schemas/vendor";
 
-// ───────── 임시 목업 데이터 (백엔드 연동 전까지) ─────────
+// ───────── 임시 목업 데이터 (상세는 백엔드 연동 전까지 유지) ─────────
 const NAMES = [
   "(주)동성정밀",
   "한영오토파츠",
@@ -110,7 +113,10 @@ const MOCK_RECENT_PO: RecentPo[] = [
 ];
 // ──────────────────────────────────────────────────
 
-export type VendorSort = "REVENUE_DESC" | "REVENUE_ASC" | "PO_DESC" | "NAME_ASC";
+// 백엔드 정렬 옵션과 1:1 (recentTrade=최근 거래순, code=코드순)
+export type VendorSort = "recentTrade" | "code";
+
+export const DEFAULT_VENDOR_SORT: VendorSort = "recentTrade";
 
 export interface VendorListParams {
   keyword?: string;
@@ -128,47 +134,62 @@ export interface VendorStats {
 }
 
 export interface VendorListResult {
-  items: Vendor[];
+  items: VendorListItem[];
   total: number;
   stats: VendorStats;
 }
 
-const SORTERS: Record<VendorSort, (a: Vendor, b: Vendor) => number> = {
-  REVENUE_DESC: (a, b) => b.revenue30d - a.revenue30d,
-  REVENUE_ASC: (a, b) => a.revenue30d - b.revenue30d,
-  PO_DESC: (a, b) => b.activePoCount - a.activePoCount,
-  NAME_ASC: (a, b) => a.name.localeCompare(b.name, "ko"),
-};
+// 백엔드 목록 응답 (CommonResponse.Offset<VendorListResponse>)
+interface VendorListApiResponse {
+  content: VendorListItem[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
+// 백엔드 통계 응답 (VendorStatsResponse)
+interface VendorStatsApiResponse {
+  totalCount: number;
+  activeCount: number;
+  inactiveCount: number;
+  activePoCount: number;
+  activePoAmount: number;
+}
+
+// 상태 필터(ALL/ACTIVE/INACTIVE) → 백엔드 active 파라미터(true/false/미전송)
+function toActiveParam(status?: VendorStatus | "ALL"): boolean | undefined {
+  if (status === "ACTIVE") return true;
+  if (status === "INACTIVE") return false;
+  return undefined;
+}
 
 async function fetchVendors(params: VendorListParams): Promise<VendorListResult> {
-  // ▼ 실제 백엔드 연동 시엔 이 두 줄로 교체:
-  //   const { data } = await api.get('/vendors', { params })
-  //   return data
-  await new Promise((r) => setTimeout(r, 300)); // 네트워크 흉내
+  const [listRes, statsRes] = await Promise.all([
+    api.get<VendorListApiResponse>("/vendors", {
+      params: {
+        search: params.keyword || undefined,
+        active: toActiveParam(params.status),
+        sort: params.sort ?? DEFAULT_VENDOR_SORT,
+        page: params.page - 1, // 프론트 1-base → 백엔드 0-base
+        size: params.pageSize,
+      },
+    }),
+    api.get<VendorStatsApiResponse>("/vendors/stats"),
+  ]);
 
   const stats: VendorStats = {
-    total: MOCK_VENDORS.length,
-    activePoTotal: MOCK_VENDORS.reduce((sum, v) => sum + v.activePoCount, 0),
-    active: MOCK_VENDORS.filter((v) => v.status === "ACTIVE").length,
-    inactive: MOCK_VENDORS.filter((v) => v.status === "INACTIVE").length,
+    total: statsRes.data.totalCount,
+    activePoTotal: statsRes.data.activePoCount,
+    active: statsRes.data.activeCount,
+    inactive: statsRes.data.inactiveCount,
   };
 
-  let rows = MOCK_VENDORS;
-  if (params.keyword) {
-    const kw = params.keyword.toLowerCase();
-    rows = rows.filter(
-      (v) => v.name.toLowerCase().includes(kw) || v.code.toLowerCase().includes(kw),
-    );
-  }
-  if (params.status && params.status !== "ALL")
-    rows = rows.filter((v) => v.status === params.status);
-
-  rows = [...rows].sort(SORTERS[params.sort ?? "REVENUE_DESC"]);
-
-  const total = rows.length;
-  const start = (params.page - 1) * params.pageSize;
-  const items = rows.slice(start, start + params.pageSize).map((v) => vendorSchema.parse(v));
-  return { items, total, stats };
+  return {
+    items: listRes.data.content.map((it) => vendorListItemSchema.parse(it)),
+    total: listRes.data.totalElements,
+    stats,
+  };
 }
 
 async function fetchVendor(id: string): Promise<{

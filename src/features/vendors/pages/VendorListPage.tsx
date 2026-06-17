@@ -10,7 +10,7 @@ import { VendorStatsCards } from "../components/VendorStatsCards";
 import { VendorTable } from "../components/VendorTable";
 
 const PAGE_SIZE = 8;
-const INITIAL: VendorFilterValue = { keyword: "", status: "ALL", sort: "REVENUE_DESC" };
+const INITIAL: VendorFilterValue = { keyword: "", status: "ALL", sort: "recentTrade" };
 
 export function VendorListPage() {
   const [filter, setFilter] = useState<VendorFilterValue>(INITIAL);

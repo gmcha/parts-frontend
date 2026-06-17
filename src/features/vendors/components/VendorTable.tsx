@@ -16,10 +16,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-import type { Vendor } from "../schemas/vendor";
+import type { VendorListItem } from "../schemas/vendor";
 import { VendorStatusBadge } from "./VendorStatusBadge";
 
-const ch = createColumnHelper<Vendor>();
+const ch = createColumnHelper<VendorListItem>();
 
 const columns = [
   ch.accessor("code", {
@@ -31,9 +31,7 @@ const columns = [
     cell: (c) => (
       <div>
         <div className="font-medium">{c.getValue()}</div>
-        <div className="text-xs text-muted-foreground">
-          {c.row.original.bizNo} · 대표 {c.row.original.ceo}
-        </div>
+        <div className="text-xs text-muted-foreground">대표 {c.row.original.contactPerson}</div>
       </div>
     ),
   }),
@@ -47,9 +45,9 @@ const columns = [
     header: "30일 거래액",
     cell: (c) => <span className="font-medium">₩ {c.getValue().toLocaleString("ko-KR")}</span>,
   }),
-  ch.accessor("status", {
+  ch.accessor("active", {
     header: "상태",
-    cell: (c) => <VendorStatusBadge status={c.getValue()} />,
+    cell: (c) => <VendorStatusBadge status={c.getValue() ? "ACTIVE" : "INACTIVE"} />,
   }),
   ch.display({
     id: "actions",
@@ -64,7 +62,7 @@ const columns = [
   }),
 ];
 
-export function VendorTable({ data }: { data: Vendor[] }) {
+export function VendorTable({ data }: { data: VendorListItem[] }) {
   const navigate = useNavigate();
   const table = useReactTable({ data, columns, getCoreRowModel: getCoreRowModel() });
 
