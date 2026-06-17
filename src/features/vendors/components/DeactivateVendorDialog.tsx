@@ -41,7 +41,7 @@ export function DeactivateVendorDialog({ vendor }: { vendor: Vendor }) {
   const handleDeactivate = async () => {
     if (!reason) return;
     await mutateAsync({ code: vendor.code, input: { reason, note: note.trim() || undefined } });
-    setOpen(false);
+    handleOpenChange(false);
   };
 
   return (
@@ -122,7 +122,7 @@ export function DeactivateVendorDialog({ vendor }: { vendor: Vendor }) {
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+          <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
             취소
           </Button>
           <Button
