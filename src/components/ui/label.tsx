@@ -1,4 +1,3 @@
-// [procurement] shadcn으로 추가한 파일 (다른 팀원이 동일 컴포넌트 추가 시 충돌 주의)
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
