@@ -23,10 +23,18 @@ function attachInterceptors(instance: AxiosInstance) {
   return instance;
 }
 
+// [procurement] 필수 환경변수 검증 추가분 (병합 시 충돌 주의)
+// 누락 시 상대경로로 요청이 새어 잘못된 백엔드를 때리는 걸 막기 위해 즉시 실패시킨다.
+function requireEnv(name: string): string {
+  const value = (import.meta.env as Record<string, string | undefined>)[name];
+  if (!value) throw new Error(`필수 환경변수 누락: ${name}`);
+  return value;
+}
+
 // 발주(procurement) 서비스 — hpe-server:8084
 export const api = attachInterceptors(
   axios.create({
-    baseURL: import.meta.env.VITE_API_BASE_URL,
+    baseURL: requireEnv("VITE_API_BASE_URL"),
     timeout: 10000,
     headers: { "Content-Type": "application/json" },
   }),
@@ -36,7 +44,7 @@ export const api = attachInterceptors(
 // 품목(item) 서비스 — hpe-server:8082 (크로스 도메인이라 별도 인스턴스)
 export const itemApi = attachInterceptors(
   axios.create({
-    baseURL: import.meta.env.VITE_ITEM_API_BASE_URL,
+    baseURL: requireEnv("VITE_ITEM_API_BASE_URL"),
     timeout: 10000,
     headers: { "Content-Type": "application/json" },
   }),
