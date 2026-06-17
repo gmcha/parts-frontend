@@ -122,7 +122,7 @@ export function EditVendorDialog({ vendor }: { vendor: Vendor }) {
               취소
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? "저장 중…" : "등록"}
+              {isPending ? "저장 중…" : "저장"}
             </Button>
           </DialogFooter>
         </form>
