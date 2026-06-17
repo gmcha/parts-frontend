@@ -18,7 +18,9 @@ function formatRevenueK(amount: number): string {
 }
 
 function formatDuration(startedAt: string): string {
-  const months = differenceInMonths(new Date(), parseISO(startedAt));
+  const parsed = parseISO(startedAt);
+  if (Number.isNaN(parsed.getTime())) return "약 0개월";
+  const months = Math.max(0, differenceInMonths(new Date(), parsed));
   const y = Math.floor(months / 12);
   const m = months % 12;
   if (y > 0 && m > 0) return `약 ${y}년 ${m}개월`;
