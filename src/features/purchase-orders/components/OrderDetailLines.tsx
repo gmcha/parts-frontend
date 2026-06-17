@@ -25,8 +25,8 @@ export function OrderDetailLines({ lines }: { lines: OrderLine[] }) {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {lines.map((l) => (
-          <TableRow key={l.partCode}>
+        {lines.map((l, index) => (
+          <TableRow key={`${l.partCode}-${index}`}>
             <TableCell>
               <div className="font-medium">{l.partName}</div>
               <div className="text-xs text-muted-foreground">{l.partCode}</div>
