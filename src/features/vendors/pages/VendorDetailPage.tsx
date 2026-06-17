@@ -93,8 +93,14 @@ export function VendorDetailPage() {
             <div className="rounded-xl border bg-card p-5">
               <p className="text-sm text-muted-foreground">평균 리드 타임</p>
               <p className="mt-2 text-3xl font-bold">
-                {stats.avgLeadTimeDays.toLocaleString("ko-KR")}
-                <span className="ml-1 text-base font-medium text-muted-foreground">일</span>
+                {stats.avgLeadTimeDays === null ? (
+                  "—"
+                ) : (
+                  <>
+                    {stats.avgLeadTimeDays.toLocaleString("ko-KR")}
+                    <span className="ml-1 text-base font-medium text-muted-foreground">일</span>
+                  </>
+                )}
               </p>
             </div>
           </div>
