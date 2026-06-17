@@ -18,6 +18,17 @@ export interface VendorFilterValue {
   sort: VendorSort;
 }
 
+const STATUS_LABEL: Record<VendorFilterValue["status"], string> = {
+  ALL: "상태: 전체",
+  ACTIVE: "활성",
+  INACTIVE: "비활성",
+};
+
+const SORT_LABEL: Record<VendorSort, string> = {
+  recentTrade: "최근 거래순",
+  code: "공급사 코드순",
+};
+
 interface Props {
   value: VendorFilterValue;
   onChange: (next: VendorFilterValue) => void;
@@ -40,12 +51,12 @@ export function VendorFilters({ value, onChange }: Props) {
         onValueChange={(v) => onChange({ ...value, status: v as VendorFilterValue["status"] })}
       >
         <SelectTrigger className="w-40">
-          <SelectValue />
+          <SelectValue>{(v: VendorFilterValue["status"]) => STATUS_LABEL[v]}</SelectValue>
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="ALL">상태: 전체</SelectItem>
-          <SelectItem value="ACTIVE">ACTIVE</SelectItem>
-          <SelectItem value="INACTIVE">INACTIVE</SelectItem>
+          <SelectItem value="ALL">{STATUS_LABEL.ALL}</SelectItem>
+          <SelectItem value="ACTIVE">{STATUS_LABEL.ACTIVE}</SelectItem>
+          <SelectItem value="INACTIVE">{STATUS_LABEL.INACTIVE}</SelectItem>
         </SelectContent>
       </Select>
       <div className="flex items-center gap-2">
@@ -55,11 +66,11 @@ export function VendorFilters({ value, onChange }: Props) {
           onValueChange={(v) => onChange({ ...value, sort: v as VendorSort })}
         >
           <SelectTrigger className="w-44">
-            <SelectValue />
+            <SelectValue>{(v: VendorSort) => SORT_LABEL[v]}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="recentTrade">최근 거래순</SelectItem>
-            <SelectItem value="code">공급사 코드순</SelectItem>
+            <SelectItem value="recentTrade">{SORT_LABEL.recentTrade}</SelectItem>
+            <SelectItem value="code">{SORT_LABEL.code}</SelectItem>
           </SelectContent>
         </Select>
       </div>
