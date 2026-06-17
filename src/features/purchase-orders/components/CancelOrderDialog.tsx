@@ -33,7 +33,7 @@ export function CancelOrderDialog({
   const handleCancel = async () => {
     try {
       await mutateAsync(poNo);
-      onOpenChange(false);
+      handleOpenChange(false);
     } catch {
       // 실패 메시지는 아래에서 표시
     }
@@ -50,7 +50,7 @@ export function CancelOrderDialog({
         </DialogHeader>
         {error && <p className="text-sm text-destructive">{getApiErrorMessage(error)}</p>}
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
             닫기
           </Button>
           <Button
