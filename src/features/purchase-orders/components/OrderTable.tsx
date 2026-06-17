@@ -106,6 +106,14 @@ export function OrderTable({ data }: { data: Order[] }) {
           <TableRow
             key={row.id}
             onClick={() => navigate(`/purchase-orders/${row.original.id}`)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                navigate(`/purchase-orders/${row.original.id}`);
+              }
+            }}
+            tabIndex={0}
+            role="link"
             className="cursor-pointer"
           >
             {row.getVisibleCells().map((cell) => (
