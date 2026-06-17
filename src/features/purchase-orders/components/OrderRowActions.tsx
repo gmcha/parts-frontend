@@ -45,6 +45,7 @@ export function OrderRowActions({ order }: { order: Order }) {
     <>
       <Menu.Root>
         <Menu.Trigger
+          aria-label="발주 행 동작 메뉴"
           onClick={(e) => e.stopPropagation()}
           className="rounded-md p-1 text-muted-foreground hover:bg-muted"
         >
