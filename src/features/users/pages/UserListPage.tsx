@@ -1,7 +1,7 @@
 import { Download, Plus, RefreshCw } from "lucide-react";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 
 import { useUsers } from "../api/users";
 import { UserFilters, type UserFilterValue } from "../components/UserFilters";

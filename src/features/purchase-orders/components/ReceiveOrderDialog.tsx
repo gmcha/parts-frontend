@@ -2,7 +2,7 @@ import { format } from "date-fns";
 import { Check } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
