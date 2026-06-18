@@ -8,6 +8,8 @@ COPY . .
 # Vite 는 빌드 타임에 env 를 정적으로 박는다 → build-arg 로 주입
 ARG VITE_API_BASE_URL
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+ARG VITE_ITEM_API_BASE_URL
+ENV VITE_ITEM_API_BASE_URL=$VITE_ITEM_API_BASE_URL
 RUN npm run build
 
 # ──── Runtime stage (nginx) ────
