@@ -26,7 +26,7 @@ export const itemListItemSchema = z.object({
   unit: z.string(), // EA, SET, L …
   safetyStock: z.number(), // 안전재고 기준
   status: itemStatusSchema,
-  createdAt: z.string(), // YYYY-MM-DD
+  createdAt: z.iso.date(), // YYYY-MM-DD
 });
 
 /** 부품 상세 (목록 행 + 재고/단가 집계) */
@@ -36,7 +36,7 @@ export const itemDetailSchema = itemListItemSchema.extend({
   shortageWarehouses: z.number(), // 안전재고 미만 창고 수
   shipped30d: z.number(), // 최근 30일 출고
   unitPrice: z.number(), // 현재 단가
-  updatedAt: z.string(), // YYYY-MM-DD
+  updatedAt: z.iso.date(), // YYYY-MM-DD
 });
 
 /** 부품 등록 입력 (코드·집계·메타 필드 제외) */
