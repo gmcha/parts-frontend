@@ -193,8 +193,7 @@ const MOCK_ITEMS: ItemDetail[] = [
 const wait = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms));
 // ───────────────────────────────────────────────────────────────────────
 
-// UI 정렬 옵션. (recentUpdated는 백엔드에 updatedAt이 없어 제거)
-// TODO(PKM-586): sortBy 허용값 확인되면 fetchItems에 정렬 파라미터 연결
+// UI 정렬 옵션 (recentUpdated는 백엔드 updatedAt 미노출로 제거). 백엔드 매핑은 SORT_BY 참조.
 export type ItemSort = "recentCreated" | "code";
 
 export interface ItemListParams {
@@ -257,12 +256,19 @@ function toListItem(row: ItemListApiRow): ItemListItem {
   });
 }
 
+// UI 정렬 → 백엔드 ItemSortType enum 값 (sku: 코드 ASC, createdAt: 등록일 DESC)
+const SORT_BY: Record<ItemSort, string> = {
+  recentCreated: "createdAt",
+  code: "sku",
+};
+
 async function fetchItems(params: ItemListParams): Promise<ItemListResult> {
   const { data } = await api.get<ItemListApiResponse>("/items", {
     params: {
       search: params.keyword?.trim() || undefined,
       category: params.category && params.category !== "ALL" ? params.category : undefined,
       active: toActiveParam(params.status),
+      sortBy: SORT_BY[params.sort ?? "recentCreated"],
       page: params.page - 1, // 프론트 1-base → 백엔드 0-base
     },
   });
