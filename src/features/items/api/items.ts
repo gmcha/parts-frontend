@@ -280,11 +280,37 @@ async function fetchItems(params: ItemListParams): Promise<ItemListResult> {
   };
 }
 
-async function fetchItemDetail(code: string): Promise<ItemDetail> {
-  await wait();
-  const found = MOCK_ITEMS.find((p) => p.code === code);
-  if (!found) throw new Error(`부품을 찾을 수 없습니다: ${code}`);
-  return itemDetailSchema.parse(found);
+// 백엔드 상세 응답 (ItemDetailResponse) — 목록 행 + 단가, 재고 집계는 미제공
+interface ItemDetailApiResponse {
+  id: number;
+  sku: string;
+  name: string;
+  category: string;
+  unit: string;
+  safetyStock: number;
+  unitPrice: number;
+  active: boolean;
+  createdAt: string; // OffsetDateTime
+}
+
+async function fetchItemDetail(sku: string): Promise<ItemDetail> {
+  const { data } = await api.get<ItemDetailApiResponse>(`/items/${encodeURIComponent(sku)}`);
+  return itemDetailSchema.parse({
+    code: data.sku,
+    name: data.name,
+    category: data.category,
+    unit: data.unit,
+    safetyStock: data.safetyStock,
+    status: data.active ? "ACTIVE" : "INACTIVE",
+    createdAt: toDate(data.createdAt),
+    updatedAt: toDate(data.createdAt), // 백엔드 미제공 — createdAt로 대체(화면 미표시)
+    unitPrice: data.unitPrice,
+    // 재고 집계는 inventory 연동 전까지 placeholder
+    totalStock: null,
+    warehouseCount: null,
+    shortageWarehouses: null,
+    shipped30d: null,
+  });
 }
 
 export function useItems(params: ItemListParams) {
