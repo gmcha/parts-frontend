@@ -37,15 +37,27 @@ function toFormValues(item: ItemDetail): CreateItemInput {
   };
 }
 
-interface Props {
-  mode: "create" | "edit";
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  item?: ItemDetail; // mode === "edit"일 때 필수
-  trigger?: ReactElement; // mode === "create"의 열기 버튼
-}
+// 판별 유니온: edit이면 item 필수·trigger 불가, create이면 trigger만·item 불가
+type Props =
+  | {
+      mode: "create";
+      open: boolean;
+      onOpenChange: (open: boolean) => void;
+      trigger?: ReactElement; // 열기 버튼
+      item?: never;
+    }
+  | {
+      mode: "edit";
+      open: boolean;
+      onOpenChange: (open: boolean) => void;
+      item: ItemDetail; // 수정 대상 (필수)
+      trigger?: never;
+    };
 
-export function ItemFormDialog({ mode, open, onOpenChange, item, trigger }: Props) {
+export function ItemFormDialog(props: Props) {
+  const { mode, open, onOpenChange } = props;
+  const item = props.mode === "edit" ? props.item : undefined;
+  const trigger = props.mode === "create" ? props.trigger : undefined;
   const { mutateAsync: createItem, isPending: isCreating } = useCreateItem();
   const { mutateAsync: updateItem, isPending: isUpdating } = useUpdateItem();
   const isPending = isCreating || isUpdating;
@@ -67,8 +79,8 @@ export function ItemFormDialog({ mode, open, onOpenChange, item, trigger }: Prop
   }, [open, item, reset]);
 
   const onSubmit = async (values: CreateItemInput) => {
-    if (mode === "edit" && item) {
-      await updateItem({ code: item.code, input: values });
+    if (props.mode === "edit") {
+      await updateItem({ code: props.item.code, input: values });
     } else {
       await createItem(values);
     }
@@ -94,7 +106,7 @@ export function ItemFormDialog({ mode, open, onOpenChange, item, trigger }: Prop
               </FieldLabel>
               <Input
                 id="item-code"
-                value={mode === "edit" ? item?.code : "HMC-"}
+                value={item ? item.code : "HMC-"}
                 disabled
                 className="bg-muted/50 text-muted-foreground"
               />
