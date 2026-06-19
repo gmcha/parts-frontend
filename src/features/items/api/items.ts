@@ -92,7 +92,43 @@ async function fetchItems(params: ItemListParams): Promise<ItemListResult> {
   };
 }
 
-// 백엔드 상세 응답 (ItemDetailResponse) — 목록 행 + 단가, 재고 집계는 미제공
+// ───────── inventory(8083) 재고 집계 ─────────
+// 백엔드 재고 행 (StockResponse) — 집계에 필요한 필드만. keyword는 sku/itemName containsIgnoreCase 검색
+interface StockApiRow {
+  sku: string;
+  currentStock: number;
+  status: "NORMAL" | "SHORTAGE";
+}
+
+interface StockApiResponse {
+  content: StockApiRow[];
+}
+
+interface ItemStockSummary {
+  totalStock: number | null;
+  warehouseCount: number | null;
+  shortageWarehouses: number | null;
+}
+
+// sku의 창고별 재고를 모아 총현재고/보유창고/부족창고 집계.
+// 재고 서비스 장애 시에도 상세는 떠야 하므로 실패하면 null(=화면 "—")로 폴백.
+async function fetchStockSummary(sku: string): Promise<ItemStockSummary> {
+  try {
+    const { data } = await api.get<StockApiResponse>("/stocks", {
+      params: { keyword: sku, size: 100 },
+    });
+    const rows = data.content.filter((r) => r.sku === sku); // keyword가 부분일치라 정확 매칭
+    return {
+      totalStock: rows.reduce((sum, r) => sum + r.currentStock, 0),
+      warehouseCount: rows.length,
+      shortageWarehouses: rows.filter((r) => r.status === "SHORTAGE").length,
+    };
+  } catch {
+    return { totalStock: null, warehouseCount: null, shortageWarehouses: null };
+  }
+}
+
+// 백엔드 상세 응답 (ItemDetailResponse) — 목록 행 + 단가, 재고 집계는 별도(GET /api/stocks)
 interface ItemDetailApiResponse {
   id: number;
   sku: string;
@@ -106,7 +142,12 @@ interface ItemDetailApiResponse {
 }
 
 async function fetchItemDetail(sku: string): Promise<ItemDetail> {
-  const { data } = await api.get<ItemDetailApiResponse>(`/items/${encodeURIComponent(sku)}`);
+  // 상세(item) + 재고 집계(inventory) 병렬 조회
+  const [detailRes, stock] = await Promise.all([
+    api.get<ItemDetailApiResponse>(`/items/${encodeURIComponent(sku)}`),
+    fetchStockSummary(sku),
+  ]);
+  const data = detailRes.data;
   return itemDetailSchema.parse({
     code: data.sku,
     name: data.name,
@@ -117,11 +158,10 @@ async function fetchItemDetail(sku: string): Promise<ItemDetail> {
     createdAt: toDate(data.createdAt),
     updatedAt: toDate(data.createdAt), // 백엔드 미제공 — createdAt로 대체(화면 미표시)
     unitPrice: data.unitPrice,
-    // 재고 집계는 inventory(8083) 연동 전까지 placeholder
-    totalStock: null,
-    warehouseCount: null,
-    shortageWarehouses: null,
-    shipped30d: null,
+    totalStock: stock.totalStock,
+    warehouseCount: stock.warehouseCount,
+    shortageWarehouses: stock.shortageWarehouses,
+    shipped30d: null, // 최근 30일 출고는 다음 커밋(stock-movements)
   });
 }
 
