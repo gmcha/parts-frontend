@@ -340,9 +340,8 @@ async function updateItem({
 }): Promise<void> {
   await wait();
   const target = MOCK_ITEMS.find((p) => p.code === code);
-  if (target) {
-    Object.assign(target, input, { updatedAt: today() });
-  }
+  if (!target) throw new Error(`부품을 찾을 수 없습니다: ${code}`);
+  Object.assign(target, input, { updatedAt: today() });
 }
 
 async function setItemStatus({
@@ -354,10 +353,9 @@ async function setItemStatus({
 }): Promise<void> {
   await wait();
   const target = MOCK_ITEMS.find((p) => p.code === code);
-  if (target) {
-    target.status = status;
-    target.updatedAt = today();
-  }
+  if (!target) throw new Error(`부품을 찾을 수 없습니다: ${code}`);
+  target.status = status;
+  target.updatedAt = today();
 }
 
 export function useCreateItem() {
