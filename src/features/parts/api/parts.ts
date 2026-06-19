@@ -326,6 +326,20 @@ async function createPart(input: CreatePartInput): Promise<void> {
   });
 }
 
+async function updatePart({
+  code,
+  input,
+}: {
+  code: string;
+  input: CreatePartInput;
+}): Promise<void> {
+  await wait();
+  const target = MOCK_PARTS.find((p) => p.code === code);
+  if (target) {
+    Object.assign(target, input, { updatedAt: today() });
+  }
+}
+
 async function setPartStatus({
   code,
   status,
@@ -345,6 +359,14 @@ export function useCreatePart() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: createPart,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["parts"], refetchType: "all" }),
+  });
+}
+
+export function useUpdatePart() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: updatePart,
     onSuccess: () => qc.invalidateQueries({ queryKey: ["parts"], refetchType: "all" }),
   });
 }

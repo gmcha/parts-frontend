@@ -44,7 +44,10 @@ export const createPartSchema = z.object({
   name: z.string().min(1, "부품명을 입력하세요"),
   category: partCategorySchema,
   unit: z.string().min(1, "단위를 입력하세요"),
-  safetyStock: z.coerce.number().int("정수로 입력하세요").min(0, "0 이상으로 입력하세요"),
+  safetyStock: z
+    .number({ error: "안전재고 기준을 숫자로 입력하세요" })
+    .int("정수로 입력하세요")
+    .min(0, "0 이상으로 입력하세요"),
 });
 
 export type PartStatus = z.infer<typeof partStatusSchema>;
