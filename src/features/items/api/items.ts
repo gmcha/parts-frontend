@@ -259,7 +259,10 @@ async function fetchItems(params: ItemListParams): Promise<ItemListResult> {
   rows = sortItems(rows, params.sort ?? DEFAULT_ITEM_SORT);
 
   const total = rows.length;
-  const start = (params.page - 1) * params.pageSize;
+  // 요청 page가 범위를 벗어나면 마지막 페이지로 보정(빈 결과 대신 유효한 슬라이스 반환)
+  const totalPages = Math.max(1, Math.ceil(total / params.pageSize));
+  const safePage = Math.min(Math.max(1, params.page), totalPages);
+  const start = (safePage - 1) * params.pageSize;
   const items = rows.slice(start, start + params.pageSize).map(toListItem);
 
   return { items, total };
