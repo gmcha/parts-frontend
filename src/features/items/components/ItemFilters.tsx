@@ -10,36 +10,36 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import type { PartSort } from "../api/parts";
-import type { PartCategory, PartStatus } from "../schemas/part";
-import { PART_CATEGORIES } from "../schemas/part";
+import type { ItemSort } from "../api/items";
+import type { ItemCategory, ItemStatus } from "../schemas/item";
+import { ITEM_CATEGORIES } from "../schemas/item";
 
-export interface PartFilterValue {
+export interface ItemFilterValue {
   keyword: string;
-  category: PartCategory | "ALL";
-  status: PartStatus | "ALL";
-  sort: PartSort;
+  category: ItemCategory | "ALL";
+  status: ItemStatus | "ALL";
+  sort: ItemSort;
 }
 
-const STATUS_LABEL: Record<PartFilterValue["status"], string> = {
+const STATUS_LABEL: Record<ItemFilterValue["status"], string> = {
   ALL: "전체",
   ACTIVE: "활성",
   INACTIVE: "비활성",
 };
 
-const SORT_LABEL: Record<PartSort, string> = {
+const SORT_LABEL: Record<ItemSort, string> = {
   recentCreated: "최근 등록 순",
   recentUpdated: "최근 수정 순",
   code: "부품코드 순",
 };
 
 interface Props {
-  value: PartFilterValue;
-  onChange: (next: PartFilterValue) => void;
+  value: ItemFilterValue;
+  onChange: (next: ItemFilterValue) => void;
   onReset: () => void;
 }
 
-export function PartFilters({ value, onChange, onReset }: Props) {
+export function ItemFilters({ value, onChange, onReset }: Props) {
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
       <div className="relative min-w-64 flex-1">
@@ -54,16 +54,16 @@ export function PartFilters({ value, onChange, onReset }: Props) {
 
       <Select
         value={value.category}
-        onValueChange={(v) => onChange({ ...value, category: v as PartFilterValue["category"] })}
+        onValueChange={(v) => onChange({ ...value, category: v as ItemFilterValue["category"] })}
       >
         <SelectTrigger className="w-48">
           <SelectValue>
-            {(v: PartFilterValue["category"]) => `카테고리: ${v === "ALL" ? "전체" : v}`}
+            {(v: ItemFilterValue["category"]) => `카테고리: ${v === "ALL" ? "전체" : v}`}
           </SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="ALL">전체</SelectItem>
-          {PART_CATEGORIES.map((c) => (
+          {ITEM_CATEGORIES.map((c) => (
             <SelectItem key={c} value={c}>
               {c}
             </SelectItem>
@@ -73,10 +73,10 @@ export function PartFilters({ value, onChange, onReset }: Props) {
 
       <Select
         value={value.status}
-        onValueChange={(v) => onChange({ ...value, status: v as PartFilterValue["status"] })}
+        onValueChange={(v) => onChange({ ...value, status: v as ItemFilterValue["status"] })}
       >
         <SelectTrigger className="w-36">
-          <SelectValue>{(v: PartFilterValue["status"]) => `상태: ${STATUS_LABEL[v]}`}</SelectValue>
+          <SelectValue>{(v: ItemFilterValue["status"]) => `상태: ${STATUS_LABEL[v]}`}</SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="ALL">{STATUS_LABEL.ALL}</SelectItem>
@@ -94,10 +94,10 @@ export function PartFilters({ value, onChange, onReset }: Props) {
         <span className="text-sm text-muted-foreground">정렬</span>
         <Select
           value={value.sort}
-          onValueChange={(v) => onChange({ ...value, sort: v as PartSort })}
+          onValueChange={(v) => onChange({ ...value, sort: v as ItemSort })}
         >
           <SelectTrigger className="w-40">
-            <SelectValue>{(v: PartSort) => SORT_LABEL[v]}</SelectValue>
+            <SelectValue>{(v: ItemSort) => SORT_LABEL[v]}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="recentCreated">{SORT_LABEL.recentCreated}</SelectItem>

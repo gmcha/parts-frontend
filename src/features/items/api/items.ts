@@ -1,17 +1,17 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type {
-  CreatePartInput,
-  PartCategory,
-  PartDetail,
-  PartListItem,
-  PartStatus,
-} from "../schemas/part";
-import { partDetailSchema } from "../schemas/part";
+  CreateItemInput,
+  ItemCategory,
+  ItemDetail,
+  ItemListItem,
+  ItemStatus,
+} from "../schemas/item";
+import { itemDetailSchema } from "../schemas/item";
 
-// ───────── 임시 목업 데이터 (백엔드 GET /api/parts 연동 전까지 유지) ─────────
+// ───────── 임시 목업 데이터 (백엔드 GET /api/items 연동 전까지 유지) ─────────
 // NOTE: 백엔드 연동 시 이 블록과 아래 in-memory 뮤테이션을 axios 호출로 교체한다.
-const MOCK_PARTS: PartDetail[] = [
+const MOCK_ITEMS: ItemDetail[] = [
   {
     code: "ENG-OIL-5W30-1L",
     name: "엔진오일 5W-30 1L",
@@ -198,25 +198,25 @@ const wait = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms));
 // ───────────────────────────────────────────────────────────────────────
 
 // 백엔드 정렬 옵션과 1:1 (등록일/수정일/코드)
-export type PartSort = "recentCreated" | "recentUpdated" | "code";
+export type ItemSort = "recentCreated" | "recentUpdated" | "code";
 
-export const DEFAULT_PART_SORT: PartSort = "recentCreated";
+export const DEFAULT_ITEM_SORT: ItemSort = "recentCreated";
 
-export interface PartListParams {
+export interface ItemListParams {
   keyword?: string;
-  category?: PartCategory | "ALL";
-  status?: PartStatus | "ALL";
-  sort?: PartSort;
+  category?: ItemCategory | "ALL";
+  status?: ItemStatus | "ALL";
+  sort?: ItemSort;
   page: number;
   pageSize: number;
 }
 
-export interface PartListResult {
-  items: PartListItem[];
+export interface ItemListResult {
+  items: ItemListItem[];
   total: number;
 }
 
-function toListItem(p: PartDetail): PartListItem {
+function toListItem(p: ItemDetail): ItemListItem {
   return {
     code: p.code,
     name: p.name,
@@ -228,7 +228,7 @@ function toListItem(p: PartDetail): PartListItem {
   };
 }
 
-function sortParts(rows: PartDetail[], sort: PartSort): PartDetail[] {
+function sortItems(rows: ItemDetail[], sort: ItemSort): ItemDetail[] {
   const sorted = [...rows];
   if (sort === "code") {
     sorted.sort((a, b) => a.code.localeCompare(b.code));
@@ -239,11 +239,11 @@ function sortParts(rows: PartDetail[], sort: PartSort): PartDetail[] {
   return sorted;
 }
 
-async function fetchParts(params: PartListParams): Promise<PartListResult> {
+async function fetchItems(params: ItemListParams): Promise<ItemListResult> {
   await wait();
   const keyword = params.keyword?.trim().toLowerCase() ?? "";
 
-  let rows = MOCK_PARTS.filter((p) => {
+  let rows = MOCK_ITEMS.filter((p) => {
     if (
       keyword &&
       !p.name.toLowerCase().includes(keyword) &&
@@ -256,7 +256,7 @@ async function fetchParts(params: PartListParams): Promise<PartListResult> {
     return true;
   });
 
-  rows = sortParts(rows, params.sort ?? DEFAULT_PART_SORT);
+  rows = sortItems(rows, params.sort ?? DEFAULT_ITEM_SORT);
 
   const total = rows.length;
   const start = (params.page - 1) * params.pageSize;
@@ -265,32 +265,32 @@ async function fetchParts(params: PartListParams): Promise<PartListResult> {
   return { items, total };
 }
 
-async function fetchPartDetail(code: string): Promise<PartDetail> {
+async function fetchItemDetail(code: string): Promise<ItemDetail> {
   await wait();
-  const found = MOCK_PARTS.find((p) => p.code === code);
+  const found = MOCK_ITEMS.find((p) => p.code === code);
   if (!found) throw new Error(`부품을 찾을 수 없습니다: ${code}`);
-  return partDetailSchema.parse(found);
+  return itemDetailSchema.parse(found);
 }
 
-export function useParts(params: PartListParams) {
+export function useItems(params: ItemListParams) {
   return useQuery({
-    queryKey: ["parts", params],
-    queryFn: () => fetchParts(params),
+    queryKey: ["items", params],
+    queryFn: () => fetchItems(params),
     placeholderData: keepPreviousData,
   });
 }
 
-export function usePart(code: string) {
+export function useItem(code: string) {
   return useQuery({
-    queryKey: ["parts", "detail", code],
-    queryFn: () => fetchPartDetail(code),
+    queryKey: ["items", "detail", code],
+    queryFn: () => fetchItemDetail(code),
     enabled: Boolean(code),
   });
 }
 
 // ───────── in-memory 뮤테이션 (목업) — 백엔드 연동 시 axios 호출로 교체 ─────────
 // 분류별 코드 프리픽스 (등록 시 코드 자동 생성용)
-const CATEGORY_PREFIX: Record<PartCategory, string> = {
+const CATEGORY_PREFIX: Record<ItemCategory, string> = {
   "엔진·오일": "EN",
   "엔진·흡배기": "IN",
   "엔진·점화": "SP",
@@ -303,16 +303,16 @@ const CATEGORY_PREFIX: Record<PartCategory, string> = {
   "변속·오일/액": "TR",
 };
 
-function generateCode(category: PartCategory): string {
+function generateCode(category: ItemCategory): string {
   const serial = String(Math.floor(Math.random() * 90_000) + 10_000);
   return `HMC-${CATEGORY_PREFIX[category]}-${serial}`;
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-async function createPart(input: CreatePartInput): Promise<void> {
+async function createItem(input: CreateItemInput): Promise<void> {
   await wait();
-  MOCK_PARTS.unshift({
+  MOCK_ITEMS.unshift({
     ...input,
     code: generateCode(input.category),
     status: "ACTIVE",
@@ -326,55 +326,55 @@ async function createPart(input: CreatePartInput): Promise<void> {
   });
 }
 
-async function updatePart({
+async function updateItem({
   code,
   input,
 }: {
   code: string;
-  input: CreatePartInput;
+  input: CreateItemInput;
 }): Promise<void> {
   await wait();
-  const target = MOCK_PARTS.find((p) => p.code === code);
+  const target = MOCK_ITEMS.find((p) => p.code === code);
   if (target) {
     Object.assign(target, input, { updatedAt: today() });
   }
 }
 
-async function setPartStatus({
+async function setItemStatus({
   code,
   status,
 }: {
   code: string;
-  status: PartStatus;
+  status: ItemStatus;
 }): Promise<void> {
   await wait();
-  const target = MOCK_PARTS.find((p) => p.code === code);
+  const target = MOCK_ITEMS.find((p) => p.code === code);
   if (target) {
     target.status = status;
     target.updatedAt = today();
   }
 }
 
-export function useCreatePart() {
+export function useCreateItem() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: createPart,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["parts"], refetchType: "all" }),
+    mutationFn: createItem,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["items"], refetchType: "all" }),
   });
 }
 
-export function useUpdatePart() {
+export function useUpdateItem() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: updatePart,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["parts"], refetchType: "all" }),
+    mutationFn: updateItem,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["items"], refetchType: "all" }),
   });
 }
 
-export function useSetPartStatus() {
+export function useSetItemStatus() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: setPartStatus,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["parts"], refetchType: "all" }),
+    mutationFn: setItemStatus,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["items"], refetchType: "all" }),
   });
 }

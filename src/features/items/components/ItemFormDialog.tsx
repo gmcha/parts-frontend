@@ -22,18 +22,18 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import { useCreatePart, useUpdatePart } from "../api/parts";
-import type { CreatePartInput, PartDetail } from "../schemas/part";
-import { createPartSchema, PART_CATEGORIES } from "../schemas/part";
+import { useCreateItem, useUpdateItem } from "../api/items";
+import type { CreateItemInput, ItemDetail } from "../schemas/item";
+import { createItemSchema, ITEM_CATEGORIES } from "../schemas/item";
 
-const EMPTY: CreatePartInput = { name: "", category: "엔진·오일", unit: "EA", safetyStock: 0 };
+const EMPTY: CreateItemInput = { name: "", category: "엔진·오일", unit: "EA", safetyStock: 0 };
 
-function toFormValues(part: PartDetail): CreatePartInput {
+function toFormValues(item: ItemDetail): CreateItemInput {
   return {
-    name: part.name,
-    category: part.category,
-    unit: part.unit,
-    safetyStock: part.safetyStock,
+    name: item.name,
+    category: item.category,
+    unit: item.unit,
+    safetyStock: item.safetyStock,
   };
 }
 
@@ -41,13 +41,13 @@ interface Props {
   mode: "create" | "edit";
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  part?: PartDetail; // mode === "edit"일 때 필수
+  item?: ItemDetail; // mode === "edit"일 때 필수
   trigger?: ReactElement; // mode === "create"의 열기 버튼
 }
 
-export function PartFormDialog({ mode, open, onOpenChange, part, trigger }: Props) {
-  const { mutateAsync: createPart, isPending: isCreating } = useCreatePart();
-  const { mutateAsync: updatePart, isPending: isUpdating } = useUpdatePart();
+export function ItemFormDialog({ mode, open, onOpenChange, item, trigger }: Props) {
+  const { mutateAsync: createItem, isPending: isCreating } = useCreateItem();
+  const { mutateAsync: updateItem, isPending: isUpdating } = useUpdateItem();
   const isPending = isCreating || isUpdating;
 
   const {
@@ -56,21 +56,21 @@ export function PartFormDialog({ mode, open, onOpenChange, part, trigger }: Prop
     control,
     reset,
     formState: { errors },
-  } = useForm<CreatePartInput>({
-    resolver: zodResolver(createPartSchema),
+  } = useForm<CreateItemInput>({
+    resolver: zodResolver(createItemSchema),
     defaultValues: EMPTY,
   });
 
   // 열릴 때마다 모드에 맞는 초기값으로 리셋
   useEffect(() => {
-    if (open) reset(part ? toFormValues(part) : EMPTY);
-  }, [open, part, reset]);
+    if (open) reset(item ? toFormValues(item) : EMPTY);
+  }, [open, item, reset]);
 
-  const onSubmit = async (values: CreatePartInput) => {
-    if (mode === "edit" && part) {
-      await updatePart({ code: part.code, input: values });
+  const onSubmit = async (values: CreateItemInput) => {
+    if (mode === "edit" && item) {
+      await updateItem({ code: item.code, input: values });
     } else {
-      await createPart(values);
+      await createItem(values);
     }
     onOpenChange(false);
   };
@@ -86,15 +86,15 @@ export function PartFormDialog({ mode, open, onOpenChange, part, trigger }: Prop
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
           <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field className="sm:col-span-2">
-              <FieldLabel htmlFor="part-code">
+              <FieldLabel htmlFor="item-code">
                 부품코드
                 <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-normal text-muted-foreground">
                   {mode === "edit" ? "변경 불가" : "자동 생성"}
                 </span>
               </FieldLabel>
               <Input
-                id="part-code"
-                value={mode === "edit" ? part?.code : "HMC-"}
+                id="item-code"
+                value={mode === "edit" ? item?.code : "HMC-"}
                 disabled
                 className="bg-muted/50 text-muted-foreground"
               />
@@ -102,8 +102,8 @@ export function PartFormDialog({ mode, open, onOpenChange, part, trigger }: Prop
             </Field>
 
             <Field className="sm:col-span-2">
-              <FieldLabel htmlFor="part-name">부품명 *</FieldLabel>
-              <Input id="part-name" placeholder="예: 엔진오일 필터 (2.0L)" {...register("name")} />
+              <FieldLabel htmlFor="item-name">부품명 *</FieldLabel>
+              <Input id="item-name" placeholder="예: 엔진오일 필터 (2.0L)" {...register("name")} />
               <FieldError errors={[errors.name]} />
             </Field>
 
@@ -118,7 +118,7 @@ export function PartFormDialog({ mode, open, onOpenChange, part, trigger }: Prop
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {PART_CATEGORIES.map((c) => (
+                      {ITEM_CATEGORIES.map((c) => (
                         <SelectItem key={c} value={c}>
                           {c}
                         </SelectItem>
@@ -131,15 +131,15 @@ export function PartFormDialog({ mode, open, onOpenChange, part, trigger }: Prop
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="part-unit">단위 *</FieldLabel>
-              <Input id="part-unit" placeholder="EA, SET, L …" {...register("unit")} />
+              <FieldLabel htmlFor="item-unit">단위 *</FieldLabel>
+              <Input id="item-unit" placeholder="EA, SET, L …" {...register("unit")} />
               <FieldError errors={[errors.unit]} />
             </Field>
 
             <Field className="sm:col-span-2">
-              <FieldLabel htmlFor="part-safety">안전재고 기준 *</FieldLabel>
+              <FieldLabel htmlFor="item-safety">안전재고 기준 *</FieldLabel>
               <Input
-                id="part-safety"
+                id="item-safety"
                 type="number"
                 min={0}
                 placeholder="0"

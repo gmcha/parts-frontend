@@ -1,11 +1,11 @@
-import type { PartStatus } from "../schemas/part";
+import type { ItemStatus } from "../schemas/item";
 
-const STATUS_MAP: Record<PartStatus, { dot: string; text: string; bg: string }> = {
+const STATUS_MAP: Record<ItemStatus, { dot: string; text: string; bg: string }> = {
   ACTIVE: { dot: "bg-emerald-500", text: "text-emerald-700", bg: "bg-emerald-50" },
   INACTIVE: { dot: "bg-muted-foreground", text: "text-muted-foreground", bg: "bg-muted" },
 };
 
-export function PartStatusBadge({ status }: { status: PartStatus }) {
+export function ItemStatusBadge({ status }: { status: ItemStatus }) {
   const s = STATUS_MAP[status];
   return (
     <span

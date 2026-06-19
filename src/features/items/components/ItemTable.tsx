@@ -15,10 +15,10 @@ import {
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 
-import type { PartListItem } from "../schemas/part";
-import { PartStatusBadge } from "./PartStatusBadge";
+import type { ItemListItem } from "../schemas/item";
+import { ItemStatusBadge } from "./ItemStatusBadge";
 
-const ch = createColumnHelper<PartListItem>();
+const ch = createColumnHelper<ItemListItem>();
 
 const codeColumn = ch.accessor("code", {
   header: "부품코드",
@@ -42,7 +42,7 @@ const fullColumns = [
   }),
   ch.accessor("status", {
     header: "상태",
-    cell: (c) => <PartStatusBadge status={c.getValue()} />,
+    cell: (c) => <ItemStatusBadge status={c.getValue()} />,
   }),
   ch.accessor("createdAt", { header: "등록일" }),
 ];
@@ -51,13 +51,13 @@ const fullColumns = [
 const compactColumns = [codeColumn, nameColumn];
 
 interface Props {
-  data: PartListItem[];
+  data: ItemListItem[];
   selectedCode: string | null;
   onSelect: (code: string) => void;
   compact: boolean;
 }
 
-export function PartTable({ data, selectedCode, onSelect, compact }: Props) {
+export function ItemTable({ data, selectedCode, onSelect, compact }: Props) {
   const table = useReactTable({
     data,
     columns: compact ? compactColumns : fullColumns,

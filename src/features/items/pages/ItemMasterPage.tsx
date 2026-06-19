@@ -3,27 +3,27 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
-import { useParts } from "../api/parts";
-import { PartDetailPanel } from "../components/PartDetailPanel";
-import { PartFilters, type PartFilterValue } from "../components/PartFilters";
-import { PartFormDialog } from "../components/PartFormDialog";
-import { PartTable } from "../components/PartTable";
+import { useItems } from "../api/items";
+import { ItemDetailPanel } from "../components/ItemDetailPanel";
+import { ItemFilters, type ItemFilterValue } from "../components/ItemFilters";
+import { ItemFormDialog } from "../components/ItemFormDialog";
+import { ItemTable } from "../components/ItemTable";
 
 const PAGE_SIZE = 10;
-const INITIAL_FILTER: PartFilterValue = {
+const INITIAL_FILTER: ItemFilterValue = {
   keyword: "",
   category: "ALL",
   status: "ALL",
   sort: "recentCreated",
 };
 
-export function PartMasterPage() {
-  const [filter, setFilter] = useState<PartFilterValue>(INITIAL_FILTER);
+export function ItemMasterPage() {
+  const [filter, setFilter] = useState<ItemFilterValue>(INITIAL_FILTER);
   const [page, setPage] = useState(1);
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
 
-  const { data, isLoading, isFetching, refetch } = useParts({
+  const { data, isLoading, isFetching, refetch } = useItems({
     ...filter,
     page,
     pageSize: PAGE_SIZE,
@@ -37,7 +37,7 @@ export function PartMasterPage() {
     setPage(totalPages);
   }
 
-  const changeFilter = (next: PartFilterValue) => {
+  const changeFilter = (next: ItemFilterValue) => {
     setFilter(next);
     setPage(1); // 필터 바뀌면 1페이지로
   };
@@ -51,7 +51,7 @@ export function PartMasterPage() {
           <p className="text-sm text-muted-foreground">마스터 › 부품 마스터</p>
           <h1 className="mt-1 text-2xl font-bold">부품 마스터</h1>
         </div>
-        <PartFormDialog
+        <ItemFormDialog
           mode="create"
           open={createOpen}
           onOpenChange={setCreateOpen}
@@ -64,7 +64,7 @@ export function PartMasterPage() {
         />
       </div>
 
-      <PartFilters
+      <ItemFilters
         value={filter}
         onChange={changeFilter}
         onReset={() => changeFilter(INITIAL_FILTER)}
@@ -98,7 +98,7 @@ export function PartMasterPage() {
               조건에 맞는 부품이 없습니다.
             </div>
           ) : (
-            <PartTable
+            <ItemTable
               data={data.items}
               selectedCode={selectedCode}
               onSelect={setSelectedCode}
@@ -144,7 +144,7 @@ export function PartMasterPage() {
         </div>
 
         {isSplit && selectedCode && (
-          <PartDetailPanel code={selectedCode} onClose={() => setSelectedCode(null)} />
+          <ItemDetailPanel code={selectedCode} onClose={() => setSelectedCode(null)} />
         )}
       </div>
     </div>
