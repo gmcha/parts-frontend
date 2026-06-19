@@ -1,6 +1,6 @@
 import { Ban } from "lucide-react";
 
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 
 import { type Deactivation, DEACTIVATION_REASON_LABEL } from "../schemas/vendor";
 

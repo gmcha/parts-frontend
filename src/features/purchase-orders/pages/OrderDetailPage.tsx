@@ -2,7 +2,7 @@ import { Ban, Check, Pencil } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useConfirmOrder } from "../api/orderMutations";

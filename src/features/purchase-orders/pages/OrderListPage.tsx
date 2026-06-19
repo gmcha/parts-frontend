@@ -2,7 +2,7 @@ import { Plus, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 
 import { DEFAULT_ORDER_SORT, useOrders } from "../api/orders";
 import { OrderFilters, type OrderFilterValue } from "../components/OrderFilters";

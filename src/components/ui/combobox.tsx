@@ -5,7 +5,7 @@ import { ArrowDown01Icon, Cancel01Icon, Tick02Icon } from "@hugeicons/core-free-
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as React from "react";
 
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import {
   InputGroup,
   InputGroupAddon,

@@ -1,5 +1,8 @@
 import { NavLink, Outlet } from "react-router";
 
+import { Button } from "@/components/ui/button";
+import { useLogout } from "@/features/auth/api/logout";
+import { useSession } from "@/features/auth/api/session";
 import { ChatWidget } from "@/features/chat/components/ChatWidget";
 
 const menus = [
@@ -12,9 +15,12 @@ const menus = [
 ];
 
 export function RootLayout() {
+  const { data: user } = useSession();
+  const logout = useLogout();
+
   return (
     <div className="flex min-h-svh">
-      <aside className="w-60 shrink-0 border-r bg-muted/30 p-4">
+      <aside className="flex w-60 shrink-0 flex-col border-r bg-muted/30 p-4">
         <div className="mb-6 px-2 text-lg font-bold">Partsworks</div>
         <nav className="flex flex-col gap-1">
           {menus.map((m) => (
@@ -34,6 +40,26 @@ export function RootLayout() {
             </NavLink>
           ))}
         </nav>
+
+        <div className="mt-auto border-t pt-4">
+          {user && (
+            <div className="mb-2 px-2 text-sm">
+              <div className="font-medium">{user.name}</div>
+              <div className="text-xs text-muted-foreground">
+                {user.position} · {user.role}
+              </div>
+            </div>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full"
+            onClick={() => logout.mutate()}
+            disabled={logout.isPending}
+          >
+            {logout.isPending ? "로그아웃 중…" : "로그아웃"}
+          </Button>
+        </div>
       </aside>
       <main className="flex-1 p-8">
         <Outlet />
