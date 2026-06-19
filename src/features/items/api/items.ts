@@ -304,8 +304,13 @@ const CATEGORY_PREFIX: Record<ItemCategory, string> = {
 };
 
 function generateCode(category: ItemCategory): string {
-  const serial = String(Math.floor(Math.random() * 90_000) + 10_000);
-  return `HMC-${CATEGORY_PREFIX[category]}-${serial}`;
+  const prefix = `HMC-${CATEGORY_PREFIX[category]}-`;
+  let code = "";
+  do {
+    const serial = String(Math.floor(Math.random() * 90_000) + 10_000);
+    code = `${prefix}${serial}`;
+  } while (MOCK_ITEMS.some((item) => item.code === code));
+  return code;
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
