@@ -30,9 +30,13 @@ export function ItemMasterPage() {
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
-  // 총 건수가 줄어 page가 범위를 벗어나도 상태를 고치지 않고, 사용 시점에 clamp한다.
-  // (렌더/이펙트 중 setState를 피해 cascading 렌더 방지 — 목업도 범위 초과 시 마지막 페이지 반환)
-  const currentPage = Math.min(page, totalPages);
+  // 총 건수가 줄어 현재 page가 범위를 벗어나면 마지막 페이지로 보정한다.
+  // 조회 파라미터(page)와 UI를 같은 값으로 일치시키려면 page 자체가 유효해야 한다.
+  // React 공식 "렌더 중 파생 상태 보정" 패턴 — 조건부라 수렴(무한 루프 아님).
+  // (useEffect 동기화는 프로젝트 eslint react-hooks/set-state-in-effect 에 막혀 사용 불가)
+  if (page > totalPages) {
+    setPage(totalPages);
+  }
 
   const changeFilter = (next: ItemFilterValue) => {
     setFilter(next);
@@ -101,20 +105,20 @@ export function ItemMasterPage() {
             <Button
               variant="ghost"
               size="sm"
-              disabled={currentPage <= 1}
-              onClick={() => setPage(currentPage - 1)}
+              disabled={page <= 1}
+              onClick={() => setPage((p) => p - 1)}
             >
               이전
             </Button>
             {Array.from({ length: totalPages }, (_, i) => i + 1)
-              .filter((p) => p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1)
+              .filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1)
               .map((p, idx, arr) => (
                 <span key={p} className="flex items-center">
                   {idx > 0 && p - arr[idx - 1] > 1 && (
                     <span className="px-1 text-muted-foreground">…</span>
                   )}
                   <Button
-                    variant={p === currentPage ? "default" : "ghost"}
+                    variant={p === page ? "default" : "ghost"}
                     size="sm"
                     className="min-w-9"
                     onClick={() => setPage(p)}
@@ -126,8 +130,8 @@ export function ItemMasterPage() {
             <Button
               variant="ghost"
               size="sm"
-              disabled={currentPage >= totalPages}
-              onClick={() => setPage(currentPage + 1)}
+              disabled={page >= totalPages}
+              onClick={() => setPage((p) => p + 1)}
             >
               다음
             </Button>
