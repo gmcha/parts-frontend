@@ -5,6 +5,9 @@ import { Button } from "@/components/ui/button";
 import { useItem, useSetItemStatus } from "../api/items";
 import { ItemStatusBadge } from "./ItemStatusBadge";
 
+// 재고 집계가 inventory(8083) 연동 전이면 null → "—"
+const fmt = (n: number | null) => (n != null ? n.toLocaleString("ko-KR") : "—");
+
 interface StatProps {
   label: string;
   value: string;
@@ -74,15 +77,11 @@ export function ItemDetailPanel({ code, onClose }: Props) {
       <div className="grid grid-cols-2 gap-3">
         <Stat
           label="총 현재고"
-          value={item.totalStock.toLocaleString("ko-KR")}
-          hint={`${item.warehouseCount}개 창고`}
+          value={fmt(item.totalStock)}
+          hint={item.warehouseCount != null ? `${item.warehouseCount}개 창고` : "재고 연동 예정"}
         />
-        <Stat
-          label="부족 창고"
-          value={item.shortageWarehouses.toLocaleString("ko-KR")}
-          hint="안전 재고 미만 운영"
-        />
-        <Stat label="최근 30일 출고" value={item.shipped30d.toLocaleString("ko-KR")} />
+        <Stat label="부족 창고" value={fmt(item.shortageWarehouses)} hint="안전 재고 미만 운영" />
+        <Stat label="최근 30일 출고" value={fmt(item.shipped30d)} />
         <Stat label="현재 단가" value={`₩ ${item.unitPrice.toLocaleString("ko-KR")}`} />
       </div>
 
