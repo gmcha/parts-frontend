@@ -1,12 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type {
-  CreateItemInput,
-  ItemCategory,
-  ItemDetail,
-  ItemListItem,
-  ItemStatus,
-} from "../schemas/item";
+import type { ItemCategory, ItemDetail, ItemListItem, ItemStatus } from "../schemas/item";
 import { itemDetailSchema } from "../schemas/item";
 
 // ───────── 임시 목업 데이터 (백엔드 GET /api/items 연동 전까지 유지) ─────────
@@ -292,60 +286,7 @@ export function useItem(code: string) {
 }
 
 // ───────── in-memory 뮤테이션 (목업) — 백엔드 연동 시 axios 호출로 교체 ─────────
-// 분류별 코드 프리픽스 (등록 시 코드 자동 생성용)
-const CATEGORY_PREFIX: Record<ItemCategory, string> = {
-  "엔진·오일": "EN",
-  "엔진·흡배기": "IN",
-  "엔진·점화": "SP",
-  "엔진·냉각": "WP",
-  "제동·마모/소모": "BR",
-  "전장·전원": "EL",
-  "현가·댐퍼": "SU",
-  "램프·외장": "LT",
-  "공조·컴프레서": "AC",
-  "변속·오일/액": "TR",
-};
-
-function generateCode(category: ItemCategory): string {
-  const prefix = `HMC-${CATEGORY_PREFIX[category]}-`;
-  let code = "";
-  do {
-    const serial = String(Math.floor(Math.random() * 90_000) + 10_000);
-    code = `${prefix}${serial}`;
-  } while (MOCK_ITEMS.some((item) => item.code === code));
-  return code;
-}
-
 const today = () => new Date().toISOString().slice(0, 10);
-
-async function createItem(input: CreateItemInput): Promise<void> {
-  await wait();
-  MOCK_ITEMS.unshift({
-    ...input,
-    code: generateCode(input.category),
-    status: "ACTIVE",
-    createdAt: today(),
-    updatedAt: today(),
-    totalStock: 0,
-    warehouseCount: 0,
-    shortageWarehouses: 0,
-    shipped30d: 0,
-    unitPrice: 0,
-  });
-}
-
-async function updateItem({
-  code,
-  input,
-}: {
-  code: string;
-  input: CreateItemInput;
-}): Promise<void> {
-  await wait();
-  const target = MOCK_ITEMS.find((p) => p.code === code);
-  if (!target) throw new Error(`부품을 찾을 수 없습니다: ${code}`);
-  Object.assign(target, input, { updatedAt: today() });
-}
 
 async function setItemStatus({
   code,
@@ -359,22 +300,6 @@ async function setItemStatus({
   if (!target) throw new Error(`부품을 찾을 수 없습니다: ${code}`);
   target.status = status;
   target.updatedAt = today();
-}
-
-export function useCreateItem() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: createItem,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["items"], refetchType: "all" }),
-  });
-}
-
-export function useUpdateItem() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: updateItem,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["items"], refetchType: "all" }),
-  });
 }
 
 export function useSetItemStatus() {
