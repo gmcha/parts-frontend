@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { useItems } from "../api/items";
 import { ItemDetailPanel } from "../components/ItemDetailPanel";
 import { ItemFilters, type ItemFilterValue } from "../components/ItemFilters";
-import { ItemFormDialog } from "../components/ItemFormDialog";
 import { ItemTable } from "../components/ItemTable";
 
 const PAGE_SIZE = 10;
@@ -21,7 +20,6 @@ export function ItemMasterPage() {
   const [filter, setFilter] = useState<ItemFilterValue>(INITIAL_FILTER);
   const [page, setPage] = useState(1);
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
-  const [createOpen, setCreateOpen] = useState(false);
 
   const { data, isLoading, isFetching, refetch } = useItems({
     ...filter,
@@ -50,17 +48,11 @@ export function ItemMasterPage() {
           <p className="text-sm text-muted-foreground">마스터 › 부품 마스터</p>
           <h1 className="mt-1 text-2xl font-bold">부품 마스터</h1>
         </div>
-        <ItemFormDialog
-          mode="create"
-          open={createOpen}
-          onOpenChange={setCreateOpen}
-          trigger={
-            <Button className="gap-1.5">
-              <Plus className="size-4" />
-              부품 추가
-            </Button>
-          }
-        />
+        {/* 부품 추가 모달은 별도 담당 — 버튼 placeholder만 유지 (disabled) */}
+        <Button className="gap-1.5" disabled>
+          <Plus className="size-4" />
+          부품 추가
+        </Button>
       </div>
 
       <ItemFilters

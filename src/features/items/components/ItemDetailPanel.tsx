@@ -1,10 +1,8 @@
 import { Pencil, Power, X } from "lucide-react";
-import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
 import { useItem, useSetItemStatus } from "../api/items";
-import { ItemFormDialog } from "./ItemFormDialog";
 import { ItemStatusBadge } from "./ItemStatusBadge";
 
 interface StatProps {
@@ -40,7 +38,6 @@ interface Props {
 export function ItemDetailPanel({ code, onClose }: Props) {
   const { data: item, isLoading } = useItem(code);
   const { mutate: setStatus, isPending: isToggling } = useSetItemStatus();
-  const [editOpen, setEditOpen] = useState(false);
 
   if (isLoading || !item) {
     return (
@@ -99,7 +96,8 @@ export function ItemDetailPanel({ code, onClose }: Props) {
 
       {/* 액션 */}
       <div className="flex justify-end gap-2 border-t pt-5">
-        <Button variant="outline" className="gap-1.5" onClick={() => setEditOpen(true)}>
+        {/* 부품 수정 모달은 별도 담당 — 버튼 placeholder만 유지 (disabled) */}
+        <Button variant="outline" className="gap-1.5" disabled>
           <Pencil className="size-4" />
           수정
         </Button>
@@ -113,8 +111,6 @@ export function ItemDetailPanel({ code, onClose }: Props) {
           {isActive ? "비활성화" : "활성화"}
         </Button>
       </div>
-
-      <ItemFormDialog mode="edit" item={item} open={editOpen} onOpenChange={setEditOpen} />
     </div>
   );
 }
