@@ -4,6 +4,7 @@ import {
   getCoreRowModel,
   useReactTable,
 } from "@tanstack/react-table";
+import { useMemo } from "react";
 
 import {
   Table,
@@ -20,20 +21,13 @@ import { ItemStatusBadge } from "./ItemStatusBadge";
 
 const ch = createColumnHelper<ItemListItem>();
 
-const codeColumn = ch.accessor("code", {
-  header: "부품코드",
-  cell: (c) => <span className="font-semibold">{c.getValue()}</span>,
-});
-
 const nameColumn = ch.accessor("name", {
   header: "부품명",
   cell: (c) => <span className="font-medium">{c.getValue()}</span>,
 });
 
-// 선택 전(전체 폭): 모든 컬럼
-const fullColumns = [
-  codeColumn,
-  nameColumn,
+// 코드 외 상세 컬럼 (선택 전 전체 폭에서만 노출)
+const detailColumns = [
   ch.accessor("category", { header: "분류" }),
   ch.accessor("unit", { header: "단위" }),
   ch.accessor("safetyStock", {
@@ -47,9 +41,6 @@ const fullColumns = [
   ch.accessor("createdAt", { header: "등록일" }),
 ];
 
-// 선택 후(상세 패널과 분할): 코드 · 부품명만
-const compactColumns = [codeColumn, nameColumn];
-
 interface Props {
   data: ItemListItem[];
   selectedCode: string | null;
@@ -58,9 +49,29 @@ interface Props {
 }
 
 export function ItemTable({ data, selectedCode, onSelect, compact }: Props) {
+  // 선택 액션은 행(tr)이 아니라 코드 셀의 실제 <button>이 담당 (테이블 탐색 시맨틱 보존)
+  const columns = useMemo(() => {
+    const codeColumn = ch.accessor("code", {
+      header: "부품코드",
+      cell: (c) => (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelect(c.row.original.code);
+          }}
+          className="text-left font-semibold hover:underline"
+        >
+          {c.getValue()}
+        </button>
+      ),
+    });
+    return compact ? [codeColumn, nameColumn] : [codeColumn, nameColumn, ...detailColumns];
+  }, [compact, onSelect]);
+
   const table = useReactTable({
     data,
-    columns: compact ? compactColumns : fullColumns,
+    columns,
     getCoreRowModel: getCoreRowModel(),
   });
 
@@ -83,16 +94,8 @@ export function ItemTable({ data, selectedCode, onSelect, compact }: Props) {
           return (
             <TableRow
               key={row.id}
+              aria-selected={isSelected}
               onClick={() => onSelect(row.original.code)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onSelect(row.original.code);
-                }
-              }}
-              tabIndex={0}
-              role="button"
-              aria-pressed={isSelected}
               className={cn("cursor-pointer", isSelected && "bg-primary/5 hover:bg-primary/5")}
             >
               {row.getVisibleCells().map((cell) => (
