@@ -123,7 +123,18 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+    min-height: 100svh;
+    background:
+      radial-gradient(60% 60% at 0% 0%, rgba(59, 84, 196, 0.15) 0%, rgba(59, 84, 196, 0) 70%),
+      /* 우측 상단 */
+        radial-gradient(60% 60% at 100% 0%, rgba(59, 84, 196, 0.12) 0%, rgba(59, 84, 196, 0) 70%),
+      /* 우측 하단 */
+        radial-gradient(60% 60% at 100% 100%, rgba(59, 84, 196, 0.14) 0%, rgba(59, 84, 196, 0) 70%),
+      /* 좌측 하단 */
+        radial-gradient(60% 60% at 0% 100%, rgba(59, 84, 196, 0.08) 0%, rgba(59, 84, 196, 0) 70%),
+      linear-gradient(180deg, #fbfaf7 0%, #f4f4f1 100%);
+    background-attachment: fixed;
   }
   html {
     @apply font-sans;

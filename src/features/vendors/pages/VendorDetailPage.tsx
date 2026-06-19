@@ -2,7 +2,7 @@ import { differenceInMonths, parseISO } from "date-fns";
 import { Calendar, MapPin, Phone, Power, User } from "lucide-react";
 import { Link, useParams } from "react-router";
 
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 
 import { useActivateVendor } from "../api/vendorMutations";
 import { useVendor, useVendorSupplyItems } from "../api/vendors";

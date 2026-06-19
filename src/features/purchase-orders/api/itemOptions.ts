@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { itemApi } from "@/lib/axios";
+import { api } from "@/lib/axios";
 
 // 발주 라인에서 고르는 품목 1건 (item 서비스 응답에서 필요한 필드만 추림)
 export interface ItemOption {
@@ -36,7 +36,7 @@ export function useItemCategories() {
   return useQuery({
     queryKey: ["item-categories"],
     queryFn: async (): Promise<string[]> => {
-      const { data } = await itemApi.get<CategoriesApiResponse>("/items/categories");
+      const { data } = await api.get<CategoriesApiResponse>("/items/categories");
       return data.categories;
     },
     staleTime: 5 * 60 * 1000,
@@ -50,7 +50,7 @@ export function useItemsByCategory(category: string, search: string) {
     queryKey: ["items", category, search],
     enabled: !!(category || search),
     queryFn: async (): Promise<ItemOption[]> => {
-      const { data } = await itemApi.get<ItemListApiResponse>("/items", {
+      const { data } = await api.get<ItemListApiResponse>("/items", {
         params: {
           active: true,
           page: 0,
