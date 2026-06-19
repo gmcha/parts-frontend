@@ -1,7 +1,9 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { api } from "@/lib/axios";
+
 import type { ItemCategory, ItemDetail, ItemListItem, ItemStatus } from "../schemas/item";
-import { itemDetailSchema } from "../schemas/item";
+import { itemDetailSchema, itemListItemSchema } from "../schemas/item";
 
 // ───────── 임시 목업 데이터 (백엔드 GET /api/items 연동 전까지 유지) ─────────
 // NOTE: 백엔드 연동 시 이 블록과 아래 in-memory 뮤테이션을 axios 호출로 교체한다.
@@ -191,10 +193,9 @@ const MOCK_ITEMS: ItemDetail[] = [
 const wait = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms));
 // ───────────────────────────────────────────────────────────────────────
 
-// 백엔드 정렬 옵션과 1:1 (등록일/수정일/코드)
-export type ItemSort = "recentCreated" | "recentUpdated" | "code";
-
-export const DEFAULT_ITEM_SORT: ItemSort = "recentCreated";
+// UI 정렬 옵션. (recentUpdated는 백엔드에 updatedAt이 없어 제거)
+// TODO(PKM-586): sortBy 허용값 확인되면 fetchItems에 정렬 파라미터 연결
+export type ItemSort = "recentCreated" | "code";
 
 export interface ItemListParams {
   keyword?: string;
@@ -208,55 +209,69 @@ export interface ItemListParams {
 export interface ItemListResult {
   items: ItemListItem[];
   total: number;
+  totalPages: number;
 }
 
-function toListItem(p: ItemDetail): ItemListItem {
-  return {
-    code: p.code,
-    name: p.name,
-    category: p.category,
-    unit: p.unit,
-    safetyStock: p.safetyStock,
-    status: p.status,
-    createdAt: p.createdAt,
-  };
+// 백엔드 목록 행 (ItemListResponse)
+interface ItemListApiRow {
+  id: number;
+  sku: string;
+  name: string;
+  category: string;
+  unit: string;
+  safetyStock: number;
+  unitPrice: number;
+  active: boolean;
+  createdAt: string; // OffsetDateTime
 }
 
-function sortItems(rows: ItemDetail[], sort: ItemSort): ItemDetail[] {
-  const sorted = [...rows];
-  if (sort === "code") {
-    sorted.sort((a, b) => a.code.localeCompare(b.code));
-  } else {
-    const key = sort === "recentUpdated" ? "updatedAt" : "createdAt";
-    sorted.sort((a, b) => b[key].localeCompare(a[key]));
-  }
-  return sorted;
+// 백엔드 목록 응답 (PageResponseItemListResponse)
+interface ItemListApiResponse {
+  content: ItemListApiRow[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
+// 상태 필터(ALL/ACTIVE/INACTIVE) → 백엔드 active 파라미터(true/false/미전송)
+function toActiveParam(status?: ItemStatus | "ALL"): boolean | undefined {
+  if (status === "ACTIVE") return true;
+  if (status === "INACTIVE") return false;
+  return undefined;
+}
+
+// OffsetDateTime("2026-05-20T14:32:00+09:00") → "2026-05-20"
+const toDate = (v: string): string => v.slice(0, 10);
+
+// 백엔드 목록 행 → 화면이 쓰는 ItemListItem (sku→code, active→status)
+function toListItem(row: ItemListApiRow): ItemListItem {
+  return itemListItemSchema.parse({
+    code: row.sku,
+    name: row.name,
+    category: row.category,
+    unit: row.unit,
+    safetyStock: row.safetyStock,
+    status: row.active ? "ACTIVE" : "INACTIVE",
+    createdAt: toDate(row.createdAt),
+  });
 }
 
 async function fetchItems(params: ItemListParams): Promise<ItemListResult> {
-  await wait();
-  const keyword = params.keyword?.trim().toLowerCase() ?? "";
-
-  let rows = MOCK_ITEMS.filter((p) => {
-    if (
-      keyword &&
-      !p.name.toLowerCase().includes(keyword) &&
-      !p.code.toLowerCase().includes(keyword)
-    )
-      return false;
-    if (params.category && params.category !== "ALL" && p.category !== params.category)
-      return false;
-    if (params.status && params.status !== "ALL" && p.status !== params.status) return false;
-    return true;
+  const { data } = await api.get<ItemListApiResponse>("/items", {
+    params: {
+      search: params.keyword?.trim() || undefined,
+      category: params.category && params.category !== "ALL" ? params.category : undefined,
+      active: toActiveParam(params.status),
+      page: params.page - 1, // 프론트 1-base → 백엔드 0-base
+    },
   });
 
-  rows = sortItems(rows, params.sort ?? DEFAULT_ITEM_SORT);
-
-  const total = rows.length;
-  const start = (params.page - 1) * params.pageSize;
-  const items = rows.slice(start, start + params.pageSize).map(toListItem);
-
-  return { items, total };
+  return {
+    items: data.content.map(toListItem),
+    total: data.totalElements,
+    totalPages: data.totalPages,
+  };
 }
 
 async function fetchItemDetail(code: string): Promise<ItemDetail> {

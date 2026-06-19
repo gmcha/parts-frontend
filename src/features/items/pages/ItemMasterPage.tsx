@@ -28,7 +28,7 @@ export function ItemMasterPage() {
   });
 
   const total = data?.total ?? 0;
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const totalPages = data?.totalPages ?? 1;
 
   // 총 건수가 줄어 현재 page가 범위를 벗어나면 마지막 페이지로 보정한다.
   // 조회 파라미터(page)와 UI를 같은 값으로 일치시키려면 page 자체가 유효해야 한다.
