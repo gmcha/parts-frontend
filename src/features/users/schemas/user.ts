@@ -35,10 +35,11 @@ const PASSWORD_RE = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/; // 8자+ 영문+숫자 (백
 /** 사용자 추가 모달 폼. password는 직접 입력(pwMode="manual") 시에만 필수·정책 검증. */
 export const createUserSchema = z
   .object({
-    employeeNumber: z.string().min(1, "사번을 입력하세요"),
-    name: z.string().min(1, "이름을 입력하세요"),
+    employeeNumber: z.string().trim().min(1, "사번을 입력하세요"),
+    name: z.string().trim().min(1, "이름을 입력하세요"),
     email: z
       .string()
+      .trim()
       .min(1, "이메일을 입력하세요")
       .refine((v) => EMAIL_RE.test(v), "올바른 이메일 형식이 아닙니다"),
     tenancyCode: z.string().min(1, "소속을 선택하세요"),
@@ -61,7 +62,7 @@ export type CreateUserInput = z.infer<typeof createUserSchema>;
 
 /** 사용자 정보 수정 폼 (ADMIN). 이메일·사번은 불변이라 폼에 없음. */
 export const editUserSchema = z.object({
-  name: z.string().min(1, "이름을 입력하세요"),
+  name: z.string().trim().min(1, "이름을 입력하세요"),
   position: z.string().optional(),
   role: userRoleSchema,
   status: userStatusSchema,

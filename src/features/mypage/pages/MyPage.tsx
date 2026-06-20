@@ -27,7 +27,7 @@ function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
 
 export function MyPage() {
   const { data: user, isLoading } = useSession();
-  const { data: activities } = useMyActivities(5);
+  const { data: activities, isLoading: actLoading } = useMyActivities(5);
 
   const goChangePassword = () => {
     if (KC_ACCOUNT_URL) window.location.href = KC_ACCOUNT_URL;
@@ -97,7 +97,9 @@ export function MyPage() {
           <span className="text-xs text-muted-foreground">최근 5건</span>
         </div>
         <div className="divide-y">
-          {activities && activities.content.length > 0 ? (
+          {actLoading ? (
+            <div className="px-6 py-10 text-center text-sm text-muted-foreground">불러오는 중…</div>
+          ) : activities && activities.content.length > 0 ? (
             activities.content.map((a) => (
               <div key={a.id} className="flex items-center gap-4 px-6 py-3">
                 <span className="w-36 shrink-0 text-sm text-muted-foreground">
