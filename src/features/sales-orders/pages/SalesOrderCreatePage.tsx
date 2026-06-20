@@ -49,7 +49,10 @@ export function SalesOrderCreatePage() {
   } = form;
 
   const lines = useWatch({ control, name: "lines" });
+  const note = useWatch({ control, name: "note" });
   const totalQty = lines.reduce((sum, l) => sum + (Number(l.qty) || 0), 0);
+  // 부품 선택도 메모 입력도 없으면 "기입한 정보 없음" → 임시저장 비활성(hover 색 변화 없음)
+  const hasInput = lines.some((l) => l.sku.trim()) || Boolean(note?.trim());
 
   // 등록은 항상 DRAFT(임시저장). 제출은 수정 화면의 "요청 제출"에서 수행.
   const submit = handleSubmit(async (values: SalesOrderInput) => {
@@ -97,7 +100,7 @@ export function SalesOrderCreatePage() {
             <X className="size-4" />
             취소
           </Button>
-          <Button type="submit" className="gap-1.5" disabled={isPending || !warehouse}>
+          <Button type="submit" className="gap-1.5" disabled={isPending || !warehouse || !hasInput}>
             <Save className="size-4" />
             {isPending ? "저장 중…" : "임시저장"}
           </Button>
