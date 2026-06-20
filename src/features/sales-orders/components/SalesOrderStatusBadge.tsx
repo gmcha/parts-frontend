@@ -12,13 +12,13 @@ const STATUS_MAP: Record<SalesOrderStatus, { text: string; bg: string; icon: typ
   CANCELED: { text: "text-muted-foreground", bg: "bg-muted", icon: Ban },
 };
 
-// code=true면 한글 라벨 대신 상태 enum 코드(DRAFT/REQUESTED…)를 그대로 표시한다(목록 전용).
+// showCode=true면 한글 라벨 대신 상태 enum 코드(DRAFT/REQUESTED…)를 그대로 표시한다(목록 전용).
 export function SalesOrderStatusBadge({
   status,
-  code = false,
+  showCode = false,
 }: {
   status: SalesOrderStatus;
-  code?: boolean;
+  showCode?: boolean;
 }) {
   const s = STATUS_MAP[status];
   const Icon = s.icon;
@@ -27,7 +27,7 @@ export function SalesOrderStatusBadge({
       className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium ${s.bg} ${s.text}`}
     >
       <Icon className="size-3" />
-      {code ? status : SALES_ORDER_STATUS_LABEL[status]}
+      {showCode ? status : SALES_ORDER_STATUS_LABEL[status]}
     </span>
   );
 }

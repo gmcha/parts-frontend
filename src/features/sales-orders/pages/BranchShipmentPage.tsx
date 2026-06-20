@@ -1,7 +1,9 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Check } from "lucide-react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
 import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useCreateForm } from "../api/salesOrders";
@@ -9,6 +11,7 @@ import { useConsumeStock } from "../api/stockConsume";
 import { MAX_LINES, ShipmentFormLines } from "../components/ShipmentFormLines";
 import { useSalesUser } from "../hooks/useSalesUser";
 import type { SalesOrderInput } from "../schemas/salesOrder";
+import { salesOrderInputSchema } from "../schemas/salesOrder";
 
 const DEFAULT_VALUES: SalesOrderInput = {
   note: "",
@@ -42,35 +45,31 @@ export function BranchShipmentPage() {
   const { data: warehouse, isLoading: formLoading } = useCreateForm(isBranch);
   const consume = useConsumeStock();
 
-  const form = useForm<SalesOrderInput>({ defaultValues: DEFAULT_VALUES });
-  const { control, handleSubmit, reset } = form;
+  const form = useForm<SalesOrderInput>({
+    resolver: zodResolver(salesOrderInputSchema),
+    defaultValues: DEFAULT_VALUES,
+  });
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = form;
 
   const lines = useWatch({ control, name: "lines" });
   const filled = (lines ?? []).filter((l) => l.sku.trim());
   const totalQty = filled.reduce((sum, l) => sum + (Number(l.qty) || 0), 0);
 
+  // zod 검증 통과 후 — 모든 라인이 유효하므로 같은 sku만 합산해 전송한다.
   const submit = handleSubmit(async (values) => {
     if (!warehouse) return;
-    const items = mergeBySku(values.lines);
-    if (items.length === 0) {
-      consume.reset();
-      form.setError("lines", { message: "부품을 한 개 이상 선택하세요." });
-      return;
-    }
-    if (items.some((it) => it.quantity < 1)) {
-      consume.reset();
-      form.setError("lines", { message: "요청 수량은 1 이상이어야 합니다." });
-      return;
-    }
     try {
-      await consume.mutateAsync({ warehouseCode: warehouse.code, items });
+      await consume.mutateAsync({ warehouseCode: warehouse.code, items: mergeBySku(values.lines) });
       reset(DEFAULT_VALUES); // 성공 시 폼 초기화
     } catch {
       // 실패 메시지는 아래 에러 배너에서 표시
     }
   });
-
-  const linesError = form.formState.errors.lines?.message;
 
   if (!sessionLoading && !isBranch) {
     return (
@@ -120,7 +119,7 @@ export function BranchShipmentPage() {
       <FormProvider {...form}>
         <ShipmentFormLines warehouseCode={warehouse?.code ?? ""} />
       </FormProvider>
-      {linesError && <p className="text-sm text-destructive">{linesError}</p>}
+      <FieldError errors={[errors.lines]} />
 
       {/* 합계 */}
       <div className="flex items-center justify-between rounded-xl border bg-card px-5 py-4">
