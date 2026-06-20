@@ -84,7 +84,7 @@ export function BranchOrderListView() {
 
       <SalesOrderFilters value={filter} onChange={changeFilter} />
 
-      <div className="rounded-xl border bg-card">
+      <div className="rounded-lg border border-border/40">
         <div className="flex items-center justify-between px-4 py-3">
           <span className="text-sm text-muted-foreground">
             전체 {total}건 중 {startIdx}-{endIdx}

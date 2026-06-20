@@ -30,7 +30,7 @@ export function RootLayout() {
 
   return (
     <div className="flex h-svh gap-4 p-4">
-      <aside className="flex w-60 shrink-0 flex-col overflow-y-auto rounded-2xl border border-border/40 bg-card/70 p-4 backdrop-blur-xl">
+      <aside className="flex w-60 shrink-0 flex-col overflow-y-auto rounded-xl border border-border/40 bg-card/55 p-4 backdrop-blur-xl">
         <div className="mb-6 px-2 text-lg font-bold">Partsworks</div>
         <nav className="flex flex-col gap-1">
           {visibleMenus.map((m) => (
@@ -78,7 +78,7 @@ export function RootLayout() {
           </Button>
         </div>
       </aside>
-      <main className="flex-1 overflow-y-auto rounded-2xl border border-border/40 bg-card/70 p-8 backdrop-blur-xl">
+      <main className="flex-1 overflow-y-auto rounded-xl border border-border/40 bg-card/55 p-8 backdrop-blur-xl">
         <Outlet />
       </main>
       <ChatWidget />

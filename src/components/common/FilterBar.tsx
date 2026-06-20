@@ -6,7 +6,10 @@ import { cn } from "@/lib/utils";
 export function FilterBar({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={cn("flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4", className)}
+      className={cn(
+        "flex flex-wrap items-center gap-3 rounded-lg border border-border/40 bg-card/50 p-4",
+        className,
+      )}
     >
       {children}
     </div>
