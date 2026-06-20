@@ -1,8 +1,10 @@
 import { Plus, RefreshCw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router";
 
+import { Pagination } from "@/components/common/Pagination";
 import { Button } from "@/components/ui/button";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useBranchKpis, useCreateForm, useSalesOrders } from "../api/salesOrders";
@@ -23,13 +25,10 @@ const INITIAL: SalesOrderFilterValue = {
 export function BranchOrderListView() {
   const navigate = useNavigate();
   const [filter, setFilter] = useState<SalesOrderFilterValue>(INITIAL);
-  const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(1);
 
-  useEffect(() => {
-    const t = setTimeout(() => setKeyword(filter.keyword.trim()), 300);
-    return () => clearTimeout(t);
-  }, [filter.keyword]);
+  // 키워드는 타이핑마다 요청 나가지 않게 디바운스. 나머지(상태/기간)는 즉시 반영.
+  const keyword = useDebouncedValue(filter.keyword, 300).trim();
 
   const changeFilter = (next: SalesOrderFilterValue) => {
     setFilter(next);
@@ -49,7 +48,8 @@ export function BranchOrderListView() {
 
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  if (page > totalPages) setPage(totalPages);
+  // data 도착 후에만 보정 — 로딩 중 total=0(→totalPages=1)에 page가 잘못 리셋되는 것 방지.
+  if (data && page > totalPages) setPage(totalPages);
 
   const startIdx = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const endIdx = Math.min(page * PAGE_SIZE, total);
@@ -108,41 +108,7 @@ export function BranchOrderListView() {
           <SalesOrderTable data={data?.items ?? []} />
         )}
 
-        <div className="flex items-center justify-center gap-1 px-4 py-4">
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => p - 1)}
-          >
-            이전
-          </Button>
-          {Array.from({ length: totalPages }, (_, i) => i + 1)
-            .filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1)
-            .map((p, idx, arr) => (
-              <span key={p} className="flex items-center">
-                {idx > 0 && p - arr[idx - 1] > 1 && (
-                  <span className="px-1 text-muted-foreground">…</span>
-                )}
-                <Button
-                  variant={p === page ? "default" : "ghost"}
-                  size="sm"
-                  className="min-w-9"
-                  onClick={() => setPage(p)}
-                >
-                  {p}
-                </Button>
-              </span>
-            ))}
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={page >= totalPages}
-            onClick={() => setPage((p) => p + 1)}
-          >
-            다음
-          </Button>
-        </div>
+        <Pagination page={page} totalPages={totalPages} onChange={setPage} />
       </div>
     </div>
   );

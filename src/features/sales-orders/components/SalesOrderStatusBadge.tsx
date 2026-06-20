@@ -1,6 +1,6 @@
 import { Ban, Check, CheckCheck, Clock, FileText, Truck, X } from "lucide-react";
 
-import type { SalesOrderStatus } from "../schemas/salesOrder";
+import { SALES_ORDER_STATUS_LABEL, type SalesOrderStatus } from "../schemas/salesOrder";
 
 const STATUS_MAP: Record<SalesOrderStatus, { text: string; bg: string; icon: typeof Check }> = {
   DRAFT: { text: "text-muted-foreground", bg: "bg-muted", icon: FileText },
@@ -20,7 +20,7 @@ export function SalesOrderStatusBadge({ status }: { status: SalesOrderStatus }) 
       className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium ${s.bg} ${s.text}`}
     >
       <Icon className="size-3" />
-      {status}
+      {SALES_ORDER_STATUS_LABEL[status]}
     </span>
   );
 }
