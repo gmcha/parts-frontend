@@ -4,6 +4,7 @@ import { Outlet } from "react-router";
 import { LOGIN_URL } from "@/lib/axios";
 
 import { useSession } from "../api/session";
+import { ForcedPasswordChange } from "./ForcedPasswordChange";
 
 /**
  * 인증 가드. 로그인 안 된 유저는 보호 라우트에 못 들어온다.
@@ -38,6 +39,11 @@ export function RequireAuth() {
         로그인 페이지로 이동 중…
       </div>
     );
+  }
+
+  // PENDING(첫 로그인) → 강제 비밀번호 변경. 다른 보호 라우트 전부 차단(AU-02 강제모드).
+  if (user.status === "PENDING") {
+    return <ForcedPasswordChange />;
   }
 
   return <Outlet />;
