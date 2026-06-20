@@ -3,6 +3,7 @@ import { useParams } from "react-router";
 import { useSalesOrder } from "../api/salesOrders";
 import { useSalesUser } from "../hooks/useSalesUser";
 import { ApprovalView } from "./ApprovalView";
+import { ClosedDetailView } from "./ClosedDetailView";
 import { DraftDetailView } from "./DraftDetailView";
 import { RequestedDetailView } from "./RequestedDetailView";
 
@@ -10,6 +11,7 @@ import { RequestedDetailView } from "./RequestedDetailView";
 //  - DRAFT(지점)                → 임시저장 상세 (수정/제출/삭제)
 //  - REQUESTED + ADMIN/HQ_MANAGER → 승인 화면 (수신창고/가용성/승인·거절)
 //  - REQUESTED + 그 외(HQ_STAFF, BRANCH_*) → REQUESTED 상세 (BRANCH_MANAGER는 취소)
+//  - CANCELED/REJECTED(지점)     → 종료 상세 (DRAFT 레이아웃의 읽기 전용)
 //  - 그 외 상태                  → 읽기 전용 상세
 export function SalesOrderDetailPage() {
   const { soNumber = "" } = useParams();
@@ -40,5 +42,7 @@ export function SalesOrderDetailPage() {
   // DRAFT 편집 동선(수정/삭제/제출)은 지점 사용자에게만. 그 외(HQ 등)는 읽기 전용.
   if (order.status === "DRAFT" && isBranch) return <DraftDetailView order={order} />;
   if (order.status === "REQUESTED" && isHqApprover) return <ApprovalView order={order} />;
+  if ((order.status === "CANCELED" || order.status === "REJECTED") && isBranch)
+    return <ClosedDetailView order={order} />;
   return <RequestedDetailView order={order} />;
 }

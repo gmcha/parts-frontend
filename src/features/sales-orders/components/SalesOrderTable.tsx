@@ -54,8 +54,12 @@ export function SalesOrderTable({ data }: { data: SalesOrder[] }) {
   const navigate = useNavigate();
   const table = useReactTable({ data, columns, getCoreRowModel: getCoreRowModel() });
 
-  // DRAFT·REQUESTED 행은 상세로 이동 (상세에서 상태/권한별로 분기)
-  const canOpen = (order: SalesOrder) => order.status === "DRAFT" || order.status === "REQUESTED";
+  // DRAFT·REQUESTED·CANCELED·REJECTED 행은 상세로 이동 (상세에서 상태/권한별로 분기)
+  const canOpen = (order: SalesOrder) =>
+    order.status === "DRAFT" ||
+    order.status === "REQUESTED" ||
+    order.status === "CANCELED" ||
+    order.status === "REJECTED";
   const handleRowOpen = (order: SalesOrder) => {
     if (canOpen(order)) navigate(`/sales-orders/${order.soNumber}`);
   };
