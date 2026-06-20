@@ -22,23 +22,17 @@ export interface SessionUser {
 export const SESSION_QUERY_KEY = ["session"] as const;
 
 /**
- * 세션 조회. 200(JSON) → 로그인, 그 외 → 비로그인.
+ * 세션 조회. 200(JSON) → 로그인, 401 → 비로그인.
  *
- * ⚠️ 게이트웨이가 비로그인 요청에 401이 아니라 302 → 로그인 페이지(HTML)로 응답한다.
- * axios(XHR)는 리다이렉트를 자동 추종하므로 401을 볼 수 없고, 200 + HTML을 받는다.
- * 따라서 content-type이 JSON인지로 로그인 여부를 판별한다.
- * (정석 해결은 백엔드가 /api/** 에 대해 401을 반환하는 것 — BACKEND 참고)
+ * 게이트웨이가 /api/** 비로그인 요청에 401을 반환한다(apiAwareAuthEntryPoint).
+ * → 쿼리가 거절되고, axios 인터셉터(axios.ts)가 401을 받아 Keycloak으로 리다이렉트한다.
+ * RequireAuth 가드도 isError를 보고 같은 곳으로 보낸다.
  */
 export function useSession() {
   return useQuery({
     queryKey: SESSION_QUERY_KEY,
     queryFn: async (): Promise<SessionUser> => {
       const res = await api.get<SessionUser>("/users/me");
-      const contentType = String(res.headers["content-type"] ?? "");
-      if (!contentType.includes("application/json")) {
-        // 로그인 페이지로 리다이렉트당함 = 비로그인
-        throw new Error("UNAUTHENTICATED");
-      }
       return res.data;
     },
     retry: false,
