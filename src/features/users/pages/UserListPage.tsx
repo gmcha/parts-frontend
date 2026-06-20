@@ -3,19 +3,24 @@ import { useState } from "react";
 
 import { Pagination } from "@/components/common/Pagination";
 import { Button } from "@/components/ui/button";
+import { useRole } from "@/features/auth/hooks/useRole";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 
 import { useTenancyOptions, useUsers } from "../api/users";
 import { UserCreateModal } from "../components/UserCreateModal";
+import { UserEditModal } from "../components/UserEditModal";
 import { UserFilters } from "../components/UserFilters";
 import { UserTable } from "../components/UserTable";
 import { INITIAL_USER_FILTER, type UserFilterValue } from "../filters";
+import type { User } from "../schemas/user";
 
 const PAGE_SIZE = 10;
 
 export function UserListPage() {
+  const { isAdmin } = useRole();
   const [filter, setFilter] = useState<UserFilterValue>(INITIAL_USER_FILTER);
   const [page, setPage] = useState(1);
+  const [editing, setEditing] = useState<User | null>(null);
 
   // 키워드는 타이핑마다 요청 나가지 않게 디바운스. 나머지(role/소속/상태/정렬)는 즉시 반영.
   const debouncedKeyword = useDebouncedValue(filter.keyword, 300);
@@ -76,11 +81,19 @@ export function UserListPage() {
         {isLoading ? (
           <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>
         ) : (
-          <UserTable data={pageItems} />
+          <UserTable data={pageItems} onRowClick={isAdmin ? setEditing : undefined} />
         )}
 
         <Pagination page={page} totalPages={totalPages} onChange={setPage} />
       </div>
+
+      {editing && (
+        <UserEditModal
+          user={editing}
+          tenancyOptions={tenancyOptions}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </div>
   );
 }

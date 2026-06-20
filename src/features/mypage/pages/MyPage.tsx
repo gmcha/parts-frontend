@@ -1,0 +1,128 @@
+import { Lock } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { useSession } from "@/features/auth/api/session";
+
+import { ACTION_LABEL, CATEGORY_BADGE, useMyActivities } from "../api/activities";
+
+const KC_ACCOUNT_URL = import.meta.env.VITE_KC_ACCOUNT_URL as string | undefined;
+
+const DASH = "—";
+
+function fmtDate(iso: string) {
+  return iso.slice(0, 10);
+}
+function fmtDateTime(iso: string) {
+  return iso.slice(0, 16).replace("T", " ");
+}
+
+function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div>
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="mt-0.5 text-sm font-medium">{value || DASH}</p>
+    </div>
+  );
+}
+
+export function MyPage() {
+  const { data: user, isLoading } = useSession();
+  const { data: activities } = useMyActivities(5);
+
+  const goChangePassword = () => {
+    if (KC_ACCOUNT_URL) window.location.href = KC_ACCOUNT_URL;
+  };
+
+  if (isLoading || !user) {
+    return (
+      <div className="flex min-h-svh items-center justify-center text-sm text-muted-foreground">
+        불러오는 중…
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <p className="text-sm text-muted-foreground">설정 › 마이페이지</p>
+        <h1 className="mt-1 text-2xl font-bold">마이페이지</h1>
+      </div>
+
+      {/* 본인 정보 */}
+      <section className="rounded-xl border bg-card p-6">
+        <div className="mb-5 flex items-center justify-between">
+          <p className="text-sm font-medium text-muted-foreground">본인 정보</p>
+          <span className="text-xs text-muted-foreground">본인 정보 수정은 관리자에게 문의</span>
+        </div>
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-4">
+            <span className="flex size-16 items-center justify-center rounded-full bg-primary/10 text-xl font-bold text-primary">
+              {user.name.charAt(0)}
+            </span>
+            <div>
+              <p className="text-lg font-bold">{user.name}</p>
+              <p className="text-sm text-muted-foreground">{user.employeeNumber}</p>
+            </div>
+          </div>
+          <div className="grid flex-1 grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-3">
+            <InfoRow label="이메일" value={user.email} />
+            <InfoRow label="소속" value={`${user.tenancyType} · ${user.tenancyCode}`} />
+            <InfoRow label="ROLE" value={user.role} />
+            <InfoRow label="직급" value={user.position} />
+            <InfoRow label="가입일" value={fmtDate(user.createdAt)} />
+            <InfoRow label="마지막 로그인" value={DASH} />
+          </div>
+        </div>
+      </section>
+
+      {/* 보안 */}
+      <section className="flex items-center justify-between rounded-xl border bg-card p-6">
+        <div className="flex items-center gap-4">
+          <span className="text-sm text-muted-foreground">보안</span>
+          <div>
+            <p className="text-sm font-medium">비밀번호</p>
+            <p className="text-xs text-muted-foreground">마지막 변경일 {DASH}</p>
+          </div>
+        </div>
+        <Button onClick={goChangePassword} disabled={!KC_ACCOUNT_URL} className="gap-1.5">
+          <Lock className="size-4" />
+          비밀번호 변경
+        </Button>
+      </section>
+
+      {/* 작업 이력 */}
+      <section className="rounded-xl border bg-card">
+        <div className="flex items-center justify-between px-6 py-4">
+          <p className="text-sm font-medium text-muted-foreground">작업 이력</p>
+          <span className="text-xs text-muted-foreground">최근 5건</span>
+        </div>
+        <div className="divide-y">
+          {activities && activities.content.length > 0 ? (
+            activities.content.map((a) => (
+              <div key={a.id} className="flex items-center gap-4 px-6 py-3">
+                <span className="w-36 shrink-0 text-sm text-muted-foreground">
+                  {fmtDateTime(a.createdAt)}
+                </span>
+                <span
+                  className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-medium ${CATEGORY_BADGE[a.category] ?? "bg-muted text-muted-foreground"}`}
+                >
+                  {ACTION_LABEL[a.action] ?? a.action}
+                </span>
+                <span className="truncate text-sm">
+                  {a.itemName ?? a.targetCode ?? DASH}
+                  {a.quantity != null && (
+                    <span className="text-muted-foreground"> · {a.quantity}</span>
+                  )}
+                </span>
+              </div>
+            ))
+          ) : (
+            <div className="px-6 py-10 text-center text-sm text-muted-foreground">
+              작업 이력이 없습니다.
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

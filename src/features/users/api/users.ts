@@ -4,7 +4,7 @@ import z from "zod";
 import { api } from "@/lib/axios";
 
 import type { UserFilterValue, UserSort } from "../filters";
-import type { CreateUserInput } from "../schemas/user";
+import type { CreateUserInput, EditUserInput } from "../schemas/user";
 import { userSchema } from "../schemas/user";
 
 const userPageSchema = z.object({
@@ -86,6 +86,36 @@ export function useCreateUser() {
         password: input.pwMode === "manual" ? input.password : undefined,
       });
       return createUserResponseSchema.parse(data);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["users"], refetchType: "all" }),
+  });
+}
+
+/** 사용자 정보 수정 (PUT /users/{id}, ADMIN). */
+export function useUpdateUser() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, input }: { id: string; input: EditUserInput }) => {
+      await api.put(`/users/${id}`, {
+        name: input.name.trim(),
+        position: input.position?.trim() || null,
+        role: input.role,
+        status: input.status,
+        tenancyType: inferTenancyType(input.tenancyCode),
+        tenancyCode: input.tenancyCode,
+      });
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["users"], refetchType: "all" }),
+  });
+}
+
+/** 비밀번호 초기화 (POST /users/{id}/password-reset, ADMIN). 임시비번 반환, 계정 PENDING 전환. */
+export function useResetUserPassword() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string): Promise<string> => {
+      const { data } = await api.post(`/users/${id}/password-reset`);
+      return z.object({ tempPassword: z.string() }).parse(data).tempPassword;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["users"], refetchType: "all" }),
   });
