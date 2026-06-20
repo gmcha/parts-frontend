@@ -81,7 +81,11 @@ export function ItemDetailPanel({ code, onClose }: Props) {
           hint={item.warehouseCount != null ? `${item.warehouseCount}개 창고` : "재고 연동 예정"}
         />
         <Stat label="부족 창고" value={fmt(item.shortageWarehouses)} hint="안전 재고 미만 운영" />
-        <Stat label="최근 30일 출고" value={fmt(item.shipped30d)} />
+        <Stat
+          label="최근 30일 출고"
+          value={item.shipped30d != null ? `${item.shipped30d.toLocaleString("ko-KR")}건` : "—"}
+          hint="출고 건수"
+        />
         <Stat label="현재 단가" value={`₩ ${item.unitPrice.toLocaleString("ko-KR")}`} />
       </div>
 
