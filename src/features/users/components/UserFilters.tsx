@@ -45,7 +45,10 @@ export function UserFilters({ value, tenancyOptions, onChange, onReset }: Props)
           <SelectItem value="BRANCH_STAFF">BRANCH_STAFF</SelectItem>
         </SelectContent>
       </Select>
-      <Select value={value.tenancy} onValueChange={(v) => onChange({ ...value, tenancy: v })}>
+      <Select
+        value={value.tenancy}
+        onValueChange={(v) => onChange({ ...value, tenancy: v ?? "ALL" })}
+      >
         <SelectTrigger className="w-44">
           <SelectValue />
         </SelectTrigger>
