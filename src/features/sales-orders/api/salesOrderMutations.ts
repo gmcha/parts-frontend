@@ -131,6 +131,24 @@ export function useRejectSalesOrder() {
   });
 }
 
+// 입고 확인 — SHIPPED → DELIVERED (지점). 위험 명령이라 Idempotency-Key(UUIDv4) 필수.
+// 내부적으로 지점창고 입고(인벤토리)가 일어나므로 전량 입고만 지원(body 없음).
+export function useDeliverSalesOrder() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (soNumber: string): Promise<{ soNumber: string }> => {
+      await api.patch(`/sales-orders/${encodeURIComponent(soNumber)}/deliver`, undefined, {
+        headers: { "Idempotency-Key": crypto.randomUUID() },
+      });
+      return { soNumber };
+    },
+    onSuccess: ({ soNumber }) => {
+      qc.invalidateQueries({ queryKey: ["sales-orders"], refetchType: "all" });
+      qc.invalidateQueries({ queryKey: ["sales-orders", "detail", soNumber] });
+    },
+  });
+}
+
 // 요청 취소 — DRAFT·REQUESTED → CANCELED (지점 매니저)
 export function useCancelSalesOrder() {
   const qc = useQueryClient();
