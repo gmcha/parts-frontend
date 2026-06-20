@@ -23,9 +23,11 @@ import {
 } from "@/components/ui/select";
 
 import { type CreateUserResult, useCreateUser, useTenancyOptions } from "../api/users";
-import { type CreateUserInput, createUserSchema } from "../schemas/user";
+import { type CreateUserInput, createUserSchema, userRoleSchema } from "../schemas/user";
 
-const ROLES = ["ADMIN", "HQ_MANAGER", "HQ_STAFF", "BRANCH_MANAGER", "BRANCH_STAFF"] as const;
+// Role은 백엔드 enum과 중복하지 않도록 스키마에서 파생(단일 소스).
+const ROLES = userRoleSchema.options;
+// 직급은 백엔드에서 free-form 문자열이라 검증 enum이 없다. 입력 편의용 UI 목록.
 const POSITIONS = ["사원", "주임", "대리", "과장", "차장", "부장", "이사"] as const;
 
 const DEFAULT: CreateUserInput = {
@@ -51,6 +53,7 @@ export function UserCreateModal() {
   const [open, setOpen] = useState(false);
   const [result, setResult] = useState<CreateUserResult | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const { mutateAsync, isPending } = useCreateUser();
   const { data: tenancyOptions = [] } = useTenancyOptions();
 
@@ -79,6 +82,7 @@ export function UserCreateModal() {
       reset(DEFAULT);
       setResult(null);
       setCopied(false);
+      setCopyFailed(false);
     }
   };
 
@@ -104,8 +108,14 @@ export function UserCreateModal() {
 
   const copyTemp = async () => {
     if (!result?.tempPassword) return;
-    await navigator.clipboard.writeText(result.tempPassword);
-    setCopied(true);
+    try {
+      await navigator.clipboard.writeText(result.tempPassword);
+      setCopied(true);
+      setCopyFailed(false);
+    } catch {
+      // 비보안 컨텍스트/미지원 브라우저 — 비번은 화면에 그대로 보이므로 수동 복사 가능.
+      setCopyFailed(true);
+    }
   };
 
   return (
@@ -145,6 +155,11 @@ export function UserCreateModal() {
                 </Button>
               </div>
             </div>
+            {copyFailed && (
+              <p className="text-xs text-destructive">
+                자동 복사에 실패했습니다. 위 비밀번호를 직접 복사하세요.
+              </p>
+            )}
             <p className="text-xs text-muted-foreground">
               이 비밀번호는 지금만 확인할 수 있습니다. 사용자에게 안전하게 전달하세요.
             </p>
