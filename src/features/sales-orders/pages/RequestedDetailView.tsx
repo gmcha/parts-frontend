@@ -81,6 +81,11 @@ export function RequestedDetailView({ order }: { order: SalesOrderDetail }) {
   const canCancel = order.status === "REQUESTED" && isBranchManager && isOwner;
   const listLabel = isBranch ? "내 지점 발주 요청" : "발주 요청";
 
+  const handleCancelOpenChange = (next: boolean) => {
+    if (!next) cancel.reset(); // 닫을 때 이전 에러 초기화
+    setCancelOpen(next);
+  };
+
   const handleCancel = async () => {
     try {
       await cancel.mutateAsync(order.soNumber);
@@ -174,7 +179,7 @@ export function RequestedDetailView({ order }: { order: SalesOrderDetail }) {
       </div>
 
       {/* 취소 확인 */}
-      <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
+      <Dialog open={cancelOpen} onOpenChange={handleCancelOpenChange}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>발주 요청 취소</DialogTitle>

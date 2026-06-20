@@ -114,6 +114,22 @@ export function levelFromStock(
   return "NORMAL";
 }
 
+// 백엔드 재고 status → 화면 StockLevel. 인식 불가 값은 null(→ levelFromStock으로 폴백).
+function statusToLevel(status: string | null | undefined): StockLevel | null {
+  switch (status) {
+    case "SHORTAGE":
+    case "OUT_OF_STOCK":
+      return "SHORTAGE";
+    case "LOW":
+      return "LOW";
+    case "NORMAL":
+    case "SUFFICIENT":
+      return "NORMAL";
+    default:
+      return null;
+  }
+}
+
 // ───────── 목록 ─────────
 export interface SalesOrderListParams {
   keyword?: string;
@@ -260,7 +276,7 @@ export function useAvailability(soNumber: string, warehouseCode: string) {
     enabled: Boolean(soNumber && warehouseCode),
     queryFn: async (): Promise<AvailabilityResult> => {
       const { data } = await api.get<AvailabilityApiResponse>(
-        `/sales-orders/${soNumber}/availability`,
+        `/sales-orders/${encodeURIComponent(soNumber)}/availability`,
         { params: { warehouseCode } },
       );
       const bySku: Record<string, AvailabilityLine> = {};
@@ -418,7 +434,8 @@ function toDetail(d: SoDetailApiResponse): SalesOrderDetail {
       qty: l.quantity,
       currentStock,
       safetyStock,
-      stockLevel: levelFromStock(currentStock, safetyStock),
+      // 백엔드 status 우선, 없으면 현재고/안전재고로 산출
+      stockLevel: statusToLevel(l.stock?.status) ?? levelFromStock(currentStock, safetyStock),
     };
   });
   const history = buildHistory(d);
@@ -446,16 +463,19 @@ function toDetail(d: SoDetailApiResponse): SalesOrderDetail {
   };
 }
 
-export function useSalesOrder(soNumber: string) {
+export function useSalesOrder(soNumber: string, enabled = true) {
   return useQuery({
     queryKey: ["sales-orders", "detail", soNumber],
     queryFn: async (): Promise<SalesOrderDetail> => {
-      const { data } = await api.get<SoDetailApiResponse>(`/sales-orders/${soNumber}`, {
-        params: { includeStock: true },
-      });
+      const { data } = await api.get<SoDetailApiResponse>(
+        `/sales-orders/${encodeURIComponent(soNumber)}`,
+        {
+          params: { includeStock: true },
+        },
+      );
       return toDetail(data);
     },
-    enabled: Boolean(soNumber),
+    enabled: enabled && Boolean(soNumber),
   });
 }
 

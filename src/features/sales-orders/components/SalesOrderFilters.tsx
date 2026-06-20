@@ -105,6 +105,7 @@ export function SalesOrderFilters({ value, onChange, keywordPlaceholder, branche
         <Input
           type="date"
           value={value.startDate}
+          max={value.endDate || undefined}
           onChange={(e) => onChange({ ...value, startDate: e.target.value })}
           className="w-40"
         />
@@ -112,6 +113,7 @@ export function SalesOrderFilters({ value, onChange, keywordPlaceholder, branche
         <Input
           type="date"
           value={value.endDate}
+          min={value.startDate || undefined}
           onChange={(e) => onChange({ ...value, endDate: e.target.value })}
           className="w-40"
         />

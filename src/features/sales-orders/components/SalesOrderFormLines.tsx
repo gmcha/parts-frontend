@@ -25,7 +25,7 @@ const COLS = "grid-cols-[1fr_90px_110px_120px_120px_auto]";
 
 // 출고창고 코드를 받아, 부품 선택 시 그 창고 기준 재고를 폼 BFF로 보강한다.
 export function SalesOrderFormLines({ warehouseCode }: { warehouseCode: string }) {
-  const { control, register, setValue } = useFormContext<SalesOrderInput>();
+  const { control, register, setValue, getValues } = useFormContext<SalesOrderInput>();
   const { fields, append, remove } = useFieldArray({ control, name: "lines" });
   const lines = useWatch({ control, name: "lines" });
 
@@ -41,6 +41,8 @@ export function SalesOrderFormLines({ warehouseCode }: { warehouseCode: string }
     if (!warehouseCode) return;
     try {
       const r = await fetchFormItem(item.sku, warehouseCode);
+      // 응답이 늦게 도착한 사이 라인이 바뀌었으면(재선택·삭제) 덮어쓰지 않는다.
+      if (getValues(`lines.${index}.sku`) !== item.sku) return;
       setValue(`lines.${index}.name`, r.name);
       setValue(`lines.${index}.unit`, r.unit);
       setValue(`lines.${index}.currentStock`, r.currentStock);

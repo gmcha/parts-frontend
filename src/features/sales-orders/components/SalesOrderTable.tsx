@@ -81,7 +81,12 @@ export function SalesOrderTable({ data }: { data: SalesOrder[] }) {
               key={row.id}
               onClick={() => handleRowOpen(row.original)}
               onKeyDown={(e) => {
-                if (clickable && (e.key === "Enter" || e.key === " ")) {
+                // 행 자체에 포커스됐을 때만 — 내부 버튼(⋮)의 Enter/Space는 무시
+                if (
+                  clickable &&
+                  e.target === e.currentTarget &&
+                  (e.key === "Enter" || e.key === " ")
+                ) {
                   e.preventDefault();
                   handleRowOpen(row.original);
                 }

@@ -14,7 +14,8 @@ import { RequestedDetailView } from "./RequestedDetailView";
 export function SalesOrderDetailPage() {
   const { soNumber = "" } = useParams();
   const { isBranch, isHq, isHqApprover, isLoading: sessionLoading } = useSalesUser();
-  const { data: order, isLoading } = useSalesOrder(soNumber);
+  // 권한/세션 확정 후에만 상세 조회 (비권한 사용자의 불필요한 요청 차단)
+  const { data: order, isLoading } = useSalesOrder(soNumber, !sessionLoading && (isBranch || isHq));
 
   if (sessionLoading || isLoading) {
     return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
@@ -36,7 +37,8 @@ export function SalesOrderDetailPage() {
     );
   }
 
-  if (order.status === "DRAFT") return <DraftDetailView order={order} />;
+  // DRAFT 편집 동선(수정/삭제/제출)은 지점 사용자에게만. 그 외(HQ 등)는 읽기 전용.
+  if (order.status === "DRAFT" && isBranch) return <DraftDetailView order={order} />;
   if (order.status === "REQUESTED" && isHqApprover) return <ApprovalView order={order} />;
   return <RequestedDetailView order={order} />;
 }

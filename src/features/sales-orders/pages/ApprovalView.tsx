@@ -77,6 +77,7 @@ export function ApprovalView({ order }: { order: SalesOrderDetail }) {
             type="button"
             variant="outline"
             className="gap-1.5"
+            disabled={approve.isPending}
             onClick={() => setRejectOpen(true)}
           >
             <X className="size-4" />

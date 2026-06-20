@@ -32,7 +32,8 @@ export function SalesOrderEditPage() {
   const { soNumber = "" } = useParams();
   const navigate = useNavigate();
   const { isBranch, isBranchManager, isLoading: sessionLoading } = useSalesUser();
-  const { data: order, isLoading } = useSalesOrder(soNumber);
+  // 지점 사용자에게만 상세 조회 (수정은 지점 전용)
+  const { data: order, isLoading } = useSalesOrder(soNumber, !sessionLoading && isBranch);
 
   const update = useUpdateSalesOrder();
   const submitReq = useSubmitSalesOrder();

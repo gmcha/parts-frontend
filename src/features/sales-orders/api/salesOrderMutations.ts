@@ -47,7 +47,7 @@ export function useUpdateSalesOrder() {
       soNumber,
       input,
     }: UpdateSalesOrderArgs): Promise<{ soNumber: string }> => {
-      await api.put(`/sales-orders/${soNumber}`, toBody(input));
+      await api.put(`/sales-orders/${encodeURIComponent(soNumber)}`, toBody(input));
       return { soNumber };
     },
     onSuccess: ({ soNumber }) => {
@@ -62,7 +62,7 @@ export function useSubmitSalesOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (soNumber: string): Promise<{ soNumber: string }> => {
-      await api.patch(`/sales-orders/${soNumber}/submit`);
+      await api.patch(`/sales-orders/${encodeURIComponent(soNumber)}/submit`);
       return { soNumber };
     },
     onSuccess: ({ soNumber }) => {
@@ -77,7 +77,7 @@ export function useDeleteSalesOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (soNumber: string): Promise<void> => {
-      await api.delete(`/sales-orders/${soNumber}`);
+      await api.delete(`/sales-orders/${encodeURIComponent(soNumber)}`);
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["sales-orders"], refetchType: "all" }),
   });
@@ -94,7 +94,7 @@ export function useApproveSalesOrder() {
   return useMutation({
     mutationFn: async ({ soNumber, toWarehouseCode }: ApproveSalesOrderArgs) => {
       await api.patch(
-        `/sales-orders/${soNumber}/approve`,
+        `/sales-orders/${encodeURIComponent(soNumber)}/approve`,
         { toWarehouseCode },
         { headers: { "Idempotency-Key": crypto.randomUUID() } },
       );
@@ -118,7 +118,10 @@ export function useRejectSalesOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ soNumber, rejectCause, rejectNote }: RejectSalesOrderArgs) => {
-      await api.patch(`/sales-orders/${soNumber}/reject`, { rejectCause, rejectNote });
+      await api.patch(`/sales-orders/${encodeURIComponent(soNumber)}/reject`, {
+        rejectCause,
+        rejectNote,
+      });
       return { soNumber };
     },
     onSuccess: ({ soNumber }) => {
@@ -133,7 +136,7 @@ export function useCancelSalesOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (soNumber: string): Promise<{ soNumber: string }> => {
-      await api.patch(`/sales-orders/${soNumber}/cancel`);
+      await api.patch(`/sales-orders/${encodeURIComponent(soNumber)}/cancel`);
       return { soNumber };
     },
     onSuccess: ({ soNumber }) => {

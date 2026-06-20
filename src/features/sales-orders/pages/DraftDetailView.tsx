@@ -38,6 +38,11 @@ export function DraftDetailView({ order }: { order: SalesOrderDetail }) {
     }
   };
 
+  const handleDeleteOpenChange = (next: boolean) => {
+    if (!next) del.reset(); // 닫을 때 이전 에러 초기화
+    setDeleteOpen(next);
+  };
+
   const handleDelete = async () => {
     try {
       await del.mutateAsync(order.soNumber);
@@ -147,7 +152,7 @@ export function DraftDetailView({ order }: { order: SalesOrderDetail }) {
       </div>
 
       {/* 삭제 확인 */}
-      <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+      <Dialog open={deleteOpen} onOpenChange={handleDeleteOpenChange}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>발주 요청 삭제</DialogTitle>
