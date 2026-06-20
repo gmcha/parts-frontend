@@ -47,6 +47,13 @@ export function BranchDashboardPage() {
   const [tab, setTab] = useState<"PENDING_APPROVAL" | "DELAYED_ARRIVAL">("PENDING_APPROVAL");
   const { data: so } = useSoKpis();
 
+  // 탭 기준 필터 (DELAYED_ARRIVAL = 지연분, PENDING_APPROVAL = 그 외).
+  const pendingCount = MOCK_BRANCH_TODOS.filter((t) => !t.isDelayed).length;
+  const delayedCount = MOCK_BRANCH_TODOS.filter((t) => t.isDelayed).length;
+  const items = MOCK_BRANCH_TODOS.filter((t) =>
+    tab === "DELAYED_ARRIVAL" ? t.isDelayed : !t.isDelayed,
+  );
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -64,11 +71,11 @@ export function BranchDashboardPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <TodoList
           totalCount={MOCK_BRANCH_TODOS.length}
-          pendingCount={2}
-          delayedCount={2}
+          pendingCount={pendingCount}
+          delayedCount={delayedCount}
           tab={tab}
           onTab={setTab}
-          items={MOCK_BRANCH_TODOS}
+          items={items}
           showBranch={false}
         />
         {/* 지점은 전사 활동 집계 접근 제한 → 블러 처리(목업) */}
