@@ -1,9 +1,10 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import z from "zod";
 
 import { api } from "@/lib/axios";
 
 import type { UserFilterValue, UserSort } from "../filters";
+import type { CreateUserInput } from "../schemas/user";
 import { userSchema } from "../schemas/user";
 
 const userPageSchema = z.object({
@@ -49,6 +50,44 @@ export function useUsers(filter: UserFilterValue, page: number, size = 10) {
     },
     placeholderData: keepPreviousData, // 페이지/필터 전환 시 이전 결과 유지(깜빡임 방지)
     staleTime: 60 * 1000,
+  });
+}
+
+const createUserResponseSchema = z.object({
+  id: z.string(),
+  employeeNumber: z.string(),
+  name: z.string(),
+  email: z.string(),
+  // 자동 발급 시에만 채워짐. 직접 입력이면 null.
+  tempPassword: z.string().nullable(),
+});
+
+export type CreateUserResult = z.infer<typeof createUserResponseSchema>;
+
+/** tenancyCode에서 tenancyType 유추 (소속 select 단일값 → 백엔드 2필드 보정). */
+function inferTenancyType(tenancyCode: string): "HQ" | "BRANCH" {
+  return /HQ/i.test(tenancyCode) ? "HQ" : "BRANCH";
+}
+
+/** 사용자 등록 (POST /users). 성공 시 목록 무효화. tempPassword 포함 응답 반환. */
+export function useCreateUser() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: CreateUserInput): Promise<CreateUserResult> => {
+      const { data } = await api.post("/users", {
+        employeeNumber: input.employeeNumber.trim(),
+        name: input.name.trim(),
+        email: input.email.trim(),
+        position: input.position?.trim() || null,
+        role: input.role,
+        tenancyType: inferTenancyType(input.tenancyCode),
+        tenancyCode: input.tenancyCode,
+        // 직접 입력일 때만 비번 전송, 자동이면 생략 → 백엔드가 임시비번 발급.
+        password: input.pwMode === "manual" ? input.password : undefined,
+      });
+      return createUserResponseSchema.parse(data);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["users"], refetchType: "all" }),
   });
 }
 

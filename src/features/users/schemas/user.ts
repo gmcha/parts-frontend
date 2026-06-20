@@ -10,10 +10,13 @@ export const userRoleSchema = z.enum([
 
 export const userStatusSchema = z.enum(["ACTIVE", "PENDING", "SUSPENDED"]);
 
+export const tenancyTypeSchema = z.enum(["HQ", "BRANCH"]);
+
 export const userSchema = z.object({
   id: z.string(),
   employeeNumber: z.string(), // 사번
   name: z.string(),
+  email: z.string(),
   position: z.string().nullable(), // 직급 (null 가능)
   role: userRoleSchema,
   tenancyType: z.string(), // "HQ" | "BRANCH"
@@ -25,3 +28,33 @@ export const userSchema = z.object({
 export type User = z.infer<typeof userSchema>;
 export type UserRole = z.infer<typeof userRoleSchema>;
 export type UserStatus = z.infer<typeof userStatusSchema>;
+
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const PASSWORD_RE = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/; // 8자+ 영문+숫자 (백엔드 정책과 동일)
+
+/** 사용자 추가 모달 폼. password는 직접 입력(pwMode="manual") 시에만 필수·정책 검증. */
+export const createUserSchema = z
+  .object({
+    employeeNumber: z.string().min(1, "사번을 입력하세요"),
+    name: z.string().min(1, "이름을 입력하세요"),
+    email: z
+      .string()
+      .min(1, "이메일을 입력하세요")
+      .refine((v) => EMAIL_RE.test(v), "올바른 이메일 형식이 아닙니다"),
+    tenancyCode: z.string().min(1, "소속을 선택하세요"),
+    role: userRoleSchema,
+    position: z.string().optional(),
+    pwMode: z.enum(["auto", "manual"]),
+    password: z.string().optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.pwMode === "manual" && !PASSWORD_RE.test(v.password ?? "")) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["password"],
+        message: "8자 이상이며 영문과 숫자를 포함해야 합니다",
+      });
+    }
+  });
+
+export type CreateUserInput = z.infer<typeof createUserSchema>;
