@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Save, X } from "lucide-react";
+import { ChevronLeft, Save, X } from "lucide-react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router";
 
@@ -75,7 +75,17 @@ export function SalesOrderCreatePage() {
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm text-muted-foreground">발주 › 내 지점 발주 요청 › 신규 등록</p>
-          <h1 className="mt-1 text-2xl font-bold">발주 요청 등록</h1>
+          <div className="mt-1 flex items-center gap-3">
+            <button
+              type="button"
+              aria-label="뒤로가기"
+              onClick={() => navigate(-1)}
+              className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <ChevronLeft className="size-5" />
+            </button>
+            <h1 className="text-2xl font-bold">발주 요청 등록</h1>
+          </div>
         </div>
         <div className="flex gap-2">
           <Button

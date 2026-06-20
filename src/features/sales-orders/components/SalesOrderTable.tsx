@@ -54,9 +54,9 @@ export function SalesOrderTable({ data }: { data: SalesOrder[] }) {
   const navigate = useNavigate();
   const table = useReactTable({ data, columns, getCoreRowModel: getCoreRowModel() });
 
-  // DRAFT 행만 수정 화면으로 이동 (그 외 상태는 상세 화면이 아직 없어 비활성)
+  // DRAFT 행만 상세 화면으로 이동 (그 외 상태는 상세 화면이 아직 없어 비활성)
   const handleRowOpen = (order: SalesOrder) => {
-    if (order.status === "DRAFT") navigate(`/sales-orders/${order.soNumber}/edit`);
+    if (order.status === "DRAFT") navigate(`/sales-orders/${order.soNumber}`);
   };
 
   return (

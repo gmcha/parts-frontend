@@ -54,7 +54,31 @@ interface SoDetailApiResponse {
   fromWarehouseName: string;
   status: SalesOrderStatus;
   note: string | null;
+  totalLineCount?: number | null;
+  totalItemQuantity?: number | null;
   lines: SoDetailApiLine[];
+  // 변경 이력은 별도 엔드포인트가 없어, 상태 전이 타임스탬프 필드들에서 파생한다.
+  draftAt?: string | null;
+  draftName?: string | null;
+  draftBy?: string | null;
+  requestedAt?: string | null;
+  requestedName?: string | null;
+  requestedBy?: string | null;
+  approvedAt?: string | null;
+  approvedName?: string | null;
+  approvedBy?: string | null;
+  canceledAt?: string | null;
+  canceledName?: string | null;
+  canceledBy?: string | null;
+  rejectedAt?: string | null;
+  rejectedName?: string | null;
+  rejectedBy?: string | null;
+  rejectCause?: string | null;
+  rejectNote?: string | null;
+  shippedAt?: string | null;
+  receivedAt?: string | null;
+  receivedName?: string | null;
+  receivedBy?: string | null;
 }
 // 등록 폼 컨텍스트 (GET /sales-orders/form) — 서버가 내 소속 창고를 내려줌
 interface CreateFormApiResponse {
@@ -70,6 +94,16 @@ interface FormItemApiResponse {
 
 // OffsetDateTime("2026-05-20T14:32:00+09:00") → "2026-05-20"
 const toDate = (v: string | null): string => (v ? v.slice(0, 10) : "");
+// OffsetDateTime → "2026-05-20 14:32"
+const toDateTime = (v: string | null): string => (v ? v.slice(0, 16).replace("T", " ") : "");
+
+// 거절 사유 코드 → 라벨 (백엔드 RejectCause enum)
+const REJECT_CAUSE_LABEL: Record<string, string> = {
+  INSUFFICIENT_STOCK: "재고 부족",
+  POLICY_VIOLATION: "정책 위반",
+  DUPLICATE_REQUEST: "중복 요청",
+  OTHER: "기타",
+};
 
 // 현재고/안전재고로 재고 수준 산출 (인벤토리 status가 없을 때의 표시용 기준).
 export function levelFromStock(
@@ -172,34 +206,138 @@ export function useCreateForm(enabled = true) {
   });
 }
 
-// ───────── 상세 (수정 프리필) ─────────
+// ───────── 상세 (수정 프리필 + 상세 화면) ─────────
+export interface SalesOrderHistoryEvent {
+  key: string;
+  status: SalesOrderStatus;
+  label: string;
+  at: string; // "2026-06-20 12:01"
+  actorName: string | null;
+  actorBy: string | null; // 사번/지점 등 보조 식별자
+  note?: string;
+}
+
 export interface SalesOrderDetail {
   soNumber: string;
   status: SalesOrderStatus;
   warehouse: MyWarehouse;
   note: string | null;
+  totalLineCount: number;
+  totalItemQuantity: number;
   lines: SalesOrderLineInput[];
+  history: SalesOrderHistoryEvent[];
+}
+
+// 상태 전이 타임스탬프 필드들로 변경 이력 타임라인을 만든다(최신순).
+function buildHistory(d: SoDetailApiResponse): SalesOrderHistoryEvent[] {
+  const rejectNote =
+    [d.rejectCause ? (REJECT_CAUSE_LABEL[d.rejectCause] ?? d.rejectCause) : null, d.rejectNote]
+      .filter(Boolean)
+      .join(" · ") || undefined;
+  const raw = [
+    {
+      key: "draft",
+      order: 0,
+      at: d.draftAt,
+      name: d.draftName,
+      by: d.draftBy,
+      status: "DRAFT",
+      label: "임시저장",
+    },
+    {
+      key: "requested",
+      order: 1,
+      at: d.requestedAt,
+      name: d.requestedName,
+      by: d.requestedBy,
+      status: "REQUESTED",
+      label: "요청",
+    },
+    {
+      key: "canceled",
+      order: 2,
+      at: d.canceledAt,
+      name: d.canceledName,
+      by: d.canceledBy,
+      status: "CANCELED",
+      label: "취소",
+    },
+    {
+      key: "approved",
+      order: 2,
+      at: d.approvedAt,
+      name: d.approvedName,
+      by: d.approvedBy,
+      status: "APPROVED",
+      label: "승인",
+    },
+    {
+      key: "rejected",
+      order: 2,
+      at: d.rejectedAt,
+      name: d.rejectedName,
+      by: d.rejectedBy,
+      status: "REJECTED",
+      label: "거절",
+      note: rejectNote,
+    },
+    {
+      key: "shipped",
+      order: 3,
+      at: d.shippedAt,
+      name: null,
+      by: null,
+      status: "SHIPPED",
+      label: "배송 시작",
+    },
+    {
+      key: "received",
+      order: 4,
+      at: d.receivedAt,
+      name: d.receivedName,
+      by: d.receivedBy,
+      status: "DELIVERED",
+      label: "입고 완료",
+    },
+  ] as const;
+
+  return raw
+    .filter((e) => e.at)
+    .sort((a, b) => b.at!.localeCompare(a.at!) || b.order - a.order)
+    .map((e) => ({
+      key: e.key,
+      status: e.status,
+      label: e.label,
+      at: toDateTime(e.at!),
+      actorName: e.name ?? null,
+      actorBy: e.by ?? null,
+      note: "note" in e ? e.note : undefined,
+    }));
 }
 
 function toDetail(d: SoDetailApiResponse): SalesOrderDetail {
+  const lines = d.lines.map((l) => {
+    const currentStock = l.stock?.currentStock ?? null;
+    const safetyStock = l.stock?.safetyStock ?? null;
+    return {
+      sku: l.sku,
+      name: l.nameSnapshot,
+      unit: l.unitSnapshot,
+      qty: l.quantity,
+      currentStock,
+      safetyStock,
+      stockLevel: levelFromStock(currentStock, safetyStock),
+    };
+  });
   return {
     soNumber: d.soNumber,
     status: d.status,
     warehouse: { code: d.fromWarehouseCode, name: d.fromWarehouseName },
     note: d.note,
-    lines: d.lines.map((l) => {
-      const currentStock = l.stock?.currentStock ?? null;
-      const safetyStock = l.stock?.safetyStock ?? null;
-      return {
-        sku: l.sku,
-        name: l.nameSnapshot,
-        unit: l.unitSnapshot,
-        qty: l.quantity,
-        currentStock,
-        safetyStock,
-        stockLevel: levelFromStock(currentStock, safetyStock),
-      };
-    }),
+    totalLineCount: d.totalLineCount ?? lines.length,
+    totalItemQuantity: d.totalItemQuantity ?? lines.reduce((s, l) => s + l.qty, 0),
+    lines,
+    history: buildHistory(d),
   };
 }
 
