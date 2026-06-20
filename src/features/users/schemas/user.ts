@@ -58,3 +58,14 @@ export const createUserSchema = z
   });
 
 export type CreateUserInput = z.infer<typeof createUserSchema>;
+
+/** 사용자 정보 수정 폼 (ADMIN). 이메일·사번은 불변이라 폼에 없음. */
+export const editUserSchema = z.object({
+  name: z.string().min(1, "이름을 입력하세요"),
+  position: z.string().optional(),
+  role: userRoleSchema,
+  status: userStatusSchema,
+  tenancyCode: z.string().min(1, "소속을 선택하세요"),
+});
+
+export type EditUserInput = z.infer<typeof editUserSchema>;

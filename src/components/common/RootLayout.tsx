@@ -47,12 +47,19 @@ export function RootLayout() {
 
         <div className="mt-auto border-t pt-4">
           {user && (
-            <div className="mb-2 px-2 text-sm">
+            <NavLink
+              to="/mypage"
+              className={({ isActive }) =>
+                `mb-2 block rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-muted ${
+                  isActive ? "bg-primary/10" : ""
+                }`
+              }
+            >
               <div className="font-medium">{user.name}</div>
               <div className="text-xs text-muted-foreground">
-                {user.position} · {user.role}
+                {user.position ?? "-"} · {user.role}
               </div>
-            </div>
+            </NavLink>
           )}
           <Button
             variant="outline"
