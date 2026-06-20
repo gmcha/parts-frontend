@@ -24,14 +24,14 @@ import {
 } from "../api/salesOrderMutations";
 import { useSalesOrder } from "../api/salesOrders";
 import { SalesOrderFormLines } from "../components/SalesOrderFormLines";
-import { useBranchUser } from "../hooks/useBranchUser";
+import { useSalesUser } from "../hooks/useSalesUser";
 import type { SalesOrderInput } from "../schemas/salesOrder";
 import { salesOrderInputSchema } from "../schemas/salesOrder";
 
 export function SalesOrderEditPage() {
   const { soNumber = "" } = useParams();
   const navigate = useNavigate();
-  const { isBranch, isBranchManager, isLoading: sessionLoading } = useBranchUser();
+  const { isBranch, isBranchManager, isLoading: sessionLoading } = useSalesUser();
   const { data: order, isLoading } = useSalesOrder(soNumber);
 
   const update = useUpdateSalesOrder();

@@ -3,12 +3,13 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/axios";
 
 import type {
+  RejectCause,
   SalesOrder,
   SalesOrderLineInput,
   SalesOrderStatus,
   StockLevel,
 } from "../schemas/salesOrder";
-import { salesOrderSchema } from "../schemas/salesOrder";
+import { REJECT_CAUSE_LABEL, salesOrderSchema } from "../schemas/salesOrder";
 
 // ───────── 백엔드 응답 타입 (Sales 8085, 게이트웨이 /api 경유) ─────────
 interface SoListApiItem {
@@ -92,18 +93,8 @@ interface FormItemApiResponse {
   stock?: { currentStock?: number | null; safetyStock?: number | null } | null;
 }
 
-// OffsetDateTime("2026-05-20T14:32:00+09:00") → "2026-05-20"
-const toDate = (v: string | null): string => (v ? v.slice(0, 10) : "");
 // OffsetDateTime → "2026-05-20 14:32"
 const toDateTime = (v: string | null): string => (v ? v.slice(0, 16).replace("T", " ") : "");
-
-// 거절 사유 코드 → 라벨 (백엔드 RejectCause enum)
-const REJECT_CAUSE_LABEL: Record<string, string> = {
-  INSUFFICIENT_STOCK: "재고 부족",
-  POLICY_VIOLATION: "정책 위반",
-  DUPLICATE_REQUEST: "중복 요청",
-  OTHER: "기타",
-};
 
 // 현재고/안전재고로 재고 수준 산출 (인벤토리 status가 없을 때의 표시용 기준).
 export function levelFromStock(
@@ -122,6 +113,7 @@ export function levelFromStock(
 export interface SalesOrderListParams {
   keyword?: string;
   status?: SalesOrderStatus | "ALL";
+  branchCode?: string; // 본사 전용 — 지점 필터 (지점 사용자면 무시됨)
   startDate?: string;
   endDate?: string;
   page: number; // 1-base (프론트)
@@ -142,7 +134,10 @@ export interface SalesOrderListResult {
 function toRow(it: SoListApiItem): SalesOrder {
   return salesOrderSchema.parse({
     soNumber: it.soNumber,
-    requestedAt: toDate(it.requestedAt),
+    warehouseName: it.fromWarehouseName,
+    warehouseCode: it.fromWarehouseCode,
+    requesterName: it.requesterName,
+    requestedAt: toDateTime(it.requestedAt),
     lineCount: it.itemCount,
     totalQty: it.totalQuantity,
     status: it.status,
@@ -154,6 +149,7 @@ async function fetchSalesOrders(params: SalesOrderListParams): Promise<SalesOrde
     params: {
       keyword: params.keyword || undefined,
       statuses: params.status && params.status !== "ALL" ? params.status : undefined,
+      branchCode: params.branchCode || undefined,
       startDate: params.startDate || undefined,
       endDate: params.endDate || undefined,
       page: params.page - 1, // 프론트 1-base → 백엔드 0-base
@@ -185,6 +181,87 @@ export function useBranchKpis(enabled = true) {
       };
     },
     enabled,
+  });
+}
+
+// ───────── 본사 KPI ─────────
+interface HqKpiApiResponse {
+  totalActiveCount: number;
+  pendingApprovalCount: number;
+}
+export interface HqStats {
+  total: number; // 전체 진행중
+  requested: number; // 승인 대기
+}
+
+export function useHqKpis(enabled = true) {
+  return useQuery({
+    queryKey: ["sales-orders", "kpis", "hq"],
+    queryFn: async (): Promise<HqStats> => {
+      const { data } = await api.get<HqKpiApiResponse>("/sales-orders/kpis/hq");
+      return { total: data.totalActiveCount, requested: data.pendingApprovalCount };
+    },
+    enabled,
+  });
+}
+
+// ───────── 수신(출고) 창고 옵션 (본사 승인 화면) ─────────
+export interface WarehouseOption {
+  code: string;
+  name: string;
+}
+interface WarehouseOptionsApiResponse {
+  content: { id: number; code: string; name: string }[];
+}
+
+export function useWarehouseOptions(enabled = true) {
+  return useQuery({
+    queryKey: ["warehouse-options", "OUTBOUND"],
+    queryFn: async (): Promise<WarehouseOption[]> => {
+      const { data } = await api.get<WarehouseOptionsApiResponse>("/warehouses/options", {
+        params: { operation: "OUTBOUND" },
+      });
+      return data.content.map((w) => ({ code: w.code, name: w.name }));
+    },
+    staleTime: 5 * 60 * 1000,
+    enabled,
+  });
+}
+
+// ───────── 승인용 가용성 점검 (수신 창고 기준) ─────────
+export type Availability = "APPROVABLE" | "SHORTAGE";
+
+export interface AvailabilityLine {
+  sku: string;
+  requestedQuantity: number;
+  availableStock: number;
+  availability: Availability;
+  shortageQuantity: number;
+}
+export interface AvailabilityResult {
+  warehouseCode: string;
+  bySku: Record<string, AvailabilityLine>;
+  summary: { shortageLineCount: number; totalShortageQuantity: number; approvable: boolean };
+}
+interface AvailabilityApiResponse {
+  warehouseCode: string;
+  content: AvailabilityLine[];
+  summary: { shortageLineCount: number; totalShortageQuantity: number; approvable: boolean };
+}
+
+export function useAvailability(soNumber: string, warehouseCode: string) {
+  return useQuery({
+    queryKey: ["sales-orders", "availability", soNumber, warehouseCode],
+    enabled: Boolean(soNumber && warehouseCode),
+    queryFn: async (): Promise<AvailabilityResult> => {
+      const { data } = await api.get<AvailabilityApiResponse>(
+        `/sales-orders/${soNumber}/availability`,
+        { params: { warehouseCode } },
+      );
+      const bySku: Record<string, AvailabilityLine> = {};
+      for (const l of data.content) bySku[l.sku] = l;
+      return { warehouseCode: data.warehouseCode, bySku, summary: data.summary };
+    },
   });
 }
 
@@ -222,6 +299,9 @@ export interface SalesOrderDetail {
   status: SalesOrderStatus;
   warehouse: MyWarehouse;
   note: string | null;
+  requesterName: string | null; // 요청자 (REQUESTED 이후 표시)
+  requestedAt: string | null; // 요청일시
+  lastModifiedAt: string | null; // 최종 수정 (가장 최근 이력 시각)
   totalLineCount: number;
   totalItemQuantity: number;
   lines: SalesOrderLineInput[];
@@ -230,10 +310,10 @@ export interface SalesOrderDetail {
 
 // 상태 전이 타임스탬프 필드들로 변경 이력 타임라인을 만든다(최신순).
 function buildHistory(d: SoDetailApiResponse): SalesOrderHistoryEvent[] {
-  const rejectNote =
-    [d.rejectCause ? (REJECT_CAUSE_LABEL[d.rejectCause] ?? d.rejectCause) : null, d.rejectNote]
-      .filter(Boolean)
-      .join(" · ") || undefined;
+  const rejectCauseLabel = d.rejectCause
+    ? (REJECT_CAUSE_LABEL[d.rejectCause as RejectCause] ?? d.rejectCause)
+    : null;
+  const rejectNote = [rejectCauseLabel, d.rejectNote].filter(Boolean).join(" · ") || undefined;
   const raw = [
     {
       key: "draft",
@@ -329,15 +409,19 @@ function toDetail(d: SoDetailApiResponse): SalesOrderDetail {
       stockLevel: levelFromStock(currentStock, safetyStock),
     };
   });
+  const history = buildHistory(d);
   return {
     soNumber: d.soNumber,
     status: d.status,
     warehouse: { code: d.fromWarehouseCode, name: d.fromWarehouseName },
     note: d.note,
+    requesterName: d.requestedName ?? null,
+    requestedAt: toDateTime(d.requestedAt ?? null) || null,
+    lastModifiedAt: history[0]?.at ?? null,
     totalLineCount: d.totalLineCount ?? lines.length,
     totalItemQuantity: d.totalItemQuantity ?? lines.reduce((s, l) => s + l.qty, 0),
     lines,
-    history: buildHistory(d),
+    history,
   };
 }
 

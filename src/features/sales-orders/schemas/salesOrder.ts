@@ -25,9 +25,27 @@ export const SALES_ORDER_STATUS_LABEL: Record<z.infer<typeof salesOrderStatusSch
 /** 현재고 수준 — 현재고 vs 안전재고 표시용 (현재고/안전재고로 산출) */
 export const stockLevelSchema = z.enum(["SHORTAGE", "LOW", "NORMAL"]);
 
+/** 거절 사유 (백엔드 RejectCause enum) */
+export const rejectCauseSchema = z.enum([
+  "INSUFFICIENT_STOCK",
+  "POLICY_VIOLATION",
+  "DUPLICATE_REQUEST",
+  "OTHER",
+]);
+
+export const REJECT_CAUSE_LABEL: Record<z.infer<typeof rejectCauseSchema>, string> = {
+  INSUFFICIENT_STOCK: "재고 부족",
+  POLICY_VIOLATION: "정책 위반",
+  DUPLICATE_REQUEST: "중복 요청",
+  OTHER: "기타",
+};
+
 /** 발주 요청 목록 행 (GET /sales-orders content[] 에서 화면이 쓰는 필드) */
 export const salesOrderSchema = z.object({
   soNumber: z.string(), // 발주번호
+  warehouseName: z.string().nullable().default(null), // 요청 지점명 (본사 목록 표시용)
+  warehouseCode: z.string().nullable().default(null), // 요청 지점 코드
+  requesterName: z.string().nullable().default(null), // 요청자 (본사 목록 표시용)
   requestedAt: z.string(), // 요청일 (YYYY-MM-DD)
   lineCount: z.number(), // 품목 수
   totalQty: z.number(), // 총 요청 수량
@@ -53,6 +71,7 @@ export const salesOrderInputSchema = z.object({
 
 export type SalesOrderStatus = z.infer<typeof salesOrderStatusSchema>;
 export type StockLevel = z.infer<typeof stockLevelSchema>;
+export type RejectCause = z.infer<typeof rejectCauseSchema>;
 export type SalesOrder = z.infer<typeof salesOrderSchema>;
 export type SalesOrderLineInput = z.infer<typeof salesOrderLineInputSchema>;
 export type SalesOrderInput = z.infer<typeof salesOrderInputSchema>;

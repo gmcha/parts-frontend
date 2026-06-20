@@ -82,3 +82,63 @@ export function useDeleteSalesOrder() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["sales-orders"], refetchType: "all" }),
   });
 }
+
+export interface ApproveSalesOrderArgs {
+  soNumber: string;
+  toWarehouseCode: string; // 수신(출고) 창고
+}
+
+// 승인 — REQUESTED → SHIPPED (본사). 위험 명령이라 Idempotency-Key(UUIDv4) 필수.
+export function useApproveSalesOrder() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ soNumber, toWarehouseCode }: ApproveSalesOrderArgs) => {
+      await api.patch(
+        `/sales-orders/${soNumber}/approve`,
+        { toWarehouseCode },
+        { headers: { "Idempotency-Key": crypto.randomUUID() } },
+      );
+      return { soNumber };
+    },
+    onSuccess: ({ soNumber }) => {
+      qc.invalidateQueries({ queryKey: ["sales-orders"], refetchType: "all" });
+      qc.invalidateQueries({ queryKey: ["sales-orders", "detail", soNumber] });
+    },
+  });
+}
+
+export interface RejectSalesOrderArgs {
+  soNumber: string;
+  rejectCause: string;
+  rejectNote?: string;
+}
+
+// 거절 — REQUESTED → REJECTED (본사)
+export function useRejectSalesOrder() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ soNumber, rejectCause, rejectNote }: RejectSalesOrderArgs) => {
+      await api.patch(`/sales-orders/${soNumber}/reject`, { rejectCause, rejectNote });
+      return { soNumber };
+    },
+    onSuccess: ({ soNumber }) => {
+      qc.invalidateQueries({ queryKey: ["sales-orders"], refetchType: "all" });
+      qc.invalidateQueries({ queryKey: ["sales-orders", "detail", soNumber] });
+    },
+  });
+}
+
+// 요청 취소 — DRAFT·REQUESTED → CANCELED (지점 매니저)
+export function useCancelSalesOrder() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (soNumber: string): Promise<{ soNumber: string }> => {
+      await api.patch(`/sales-orders/${soNumber}/cancel`);
+      return { soNumber };
+    },
+    onSuccess: ({ soNumber }) => {
+      qc.invalidateQueries({ queryKey: ["sales-orders"], refetchType: "all" });
+      qc.invalidateQueries({ queryKey: ["sales-orders", "detail", soNumber] });
+    },
+  });
+}

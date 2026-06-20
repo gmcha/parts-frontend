@@ -11,7 +11,7 @@ import { getApiErrorMessage } from "@/lib/apiError";
 import { useCreateSalesOrder } from "../api/salesOrderMutations";
 import { useCreateForm } from "../api/salesOrders";
 import { SalesOrderFormLines } from "../components/SalesOrderFormLines";
-import { useBranchUser } from "../hooks/useBranchUser";
+import { useSalesUser } from "../hooks/useSalesUser";
 import type { SalesOrderInput } from "../schemas/salesOrder";
 import { salesOrderInputSchema } from "../schemas/salesOrder";
 
@@ -32,7 +32,7 @@ const DEFAULT_VALUES: SalesOrderInput = {
 
 export function SalesOrderCreatePage() {
   const navigate = useNavigate();
-  const { isBranch, isLoading: sessionLoading } = useBranchUser();
+  const { isBranch, isLoading: sessionLoading } = useSalesUser();
   const { data: warehouse, isLoading: formLoading } = useCreateForm(isBranch);
   const { mutateAsync, isPending, error } = useCreateSalesOrder();
 

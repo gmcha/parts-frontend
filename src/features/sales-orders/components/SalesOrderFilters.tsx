@@ -24,23 +24,31 @@ const FILTER_STATUSES: SalesOrderStatus[] = [
 export interface SalesOrderFilterValue {
   keyword: string;
   status: SalesOrderStatus | "ALL";
+  branchCode: string; // "" = 전체 (본사 전용 필터)
   startDate: string;
   endDate: string;
+}
+
+export interface BranchOption {
+  code: string;
+  name: string;
 }
 
 interface Props {
   value: SalesOrderFilterValue;
   onChange: (next: SalesOrderFilterValue) => void;
+  keywordPlaceholder?: string;
+  branches?: BranchOption[]; // 주어지면 본사용 지점 필터를 노출
 }
 
 // 정렬 없음. 각 칸을 바꾸면 호출 측 쿼리(queryKey)가 바뀌어 자동 재조회된다.
-export function SalesOrderFilters({ value, onChange }: Props) {
+export function SalesOrderFilters({ value, onChange, keywordPlaceholder, branches }: Props) {
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
       <div className="relative w-72">
         <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
-          placeholder="요청번호 또는 부품명·코드"
+          placeholder={keywordPlaceholder ?? "요청번호 또는 부품명·코드"}
           value={value.keyword}
           onChange={(e) => onChange({ ...value, keyword: e.target.value })}
           className="pl-9"
@@ -67,6 +75,31 @@ export function SalesOrderFilters({ value, onChange }: Props) {
           ))}
         </SelectContent>
       </Select>
+
+      {branches && (
+        <Select
+          value={value.branchCode || "ALL"}
+          onValueChange={(v) => onChange({ ...value, branchCode: v && v !== "ALL" ? v : "" })}
+        >
+          <SelectTrigger className="w-44">
+            <SelectValue>
+              {(v: string | null) =>
+                !v || v === "ALL"
+                  ? "지점: 전체"
+                  : (branches.find((b) => b.code === v)?.name ?? v ?? "")
+              }
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">지점: 전체</SelectItem>
+            {branches.map((b) => (
+              <SelectItem key={b.code} value={b.code}>
+                {b.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
 
       <div className="flex items-center gap-2">
         <Input

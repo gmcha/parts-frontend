@@ -54,9 +54,10 @@ export function SalesOrderTable({ data }: { data: SalesOrder[] }) {
   const navigate = useNavigate();
   const table = useReactTable({ data, columns, getCoreRowModel: getCoreRowModel() });
 
-  // DRAFT 행만 상세 화면으로 이동 (그 외 상태는 상세 화면이 아직 없어 비활성)
+  // DRAFT·REQUESTED 행은 상세로 이동 (상세에서 상태/권한별로 분기)
+  const canOpen = (order: SalesOrder) => order.status === "DRAFT" || order.status === "REQUESTED";
   const handleRowOpen = (order: SalesOrder) => {
-    if (order.status === "DRAFT") navigate(`/sales-orders/${order.soNumber}`);
+    if (canOpen(order)) navigate(`/sales-orders/${order.soNumber}`);
   };
 
   return (
@@ -74,20 +75,20 @@ export function SalesOrderTable({ data }: { data: SalesOrder[] }) {
       </TableHeader>
       <TableBody>
         {table.getRowModel().rows.map((row) => {
-          const isDraft = row.original.status === "DRAFT";
+          const clickable = canOpen(row.original);
           return (
             <TableRow
               key={row.id}
               onClick={() => handleRowOpen(row.original)}
               onKeyDown={(e) => {
-                if (isDraft && (e.key === "Enter" || e.key === " ")) {
+                if (clickable && (e.key === "Enter" || e.key === " ")) {
                   e.preventDefault();
                   handleRowOpen(row.original);
                 }
               }}
-              tabIndex={isDraft ? 0 : undefined}
-              role={isDraft ? "link" : undefined}
-              className={isDraft ? "cursor-pointer" : ""}
+              tabIndex={clickable ? 0 : undefined}
+              role={clickable ? "link" : undefined}
+              className={clickable ? "cursor-pointer" : ""}
             >
               {row.getVisibleCells().map((cell) => (
                 <TableCell key={cell.id}>
