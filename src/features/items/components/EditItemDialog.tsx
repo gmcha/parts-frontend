@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { NotebookPen } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -56,17 +56,23 @@ export function EditItemDialog({ sku, open, onOpenChange }: Props) {
   const category = useWatch({ control, name: "category" });
   const unit = useWatch({ control, name: "unit" });
 
-  // 조회 데이터 도착 시 폼을 기존 값으로 채운다
+  // 열린 세션당 1회만 prefill — 편집 중 백그라운드 재조회가 사용자 입력을 덮어쓰지 않게 한다
+  const hasPrefilledRef = useRef(false);
   useEffect(() => {
-    if (item) {
+    if (!open) {
+      hasPrefilledRef.current = false; // 닫히면 다음 열기 때 다시 채우도록 초기화
+      return;
+    }
+    if (item && !hasPrefilledRef.current) {
       reset({
         category: item.category,
         unit: item.unit,
         safetyStock: item.safetyStock,
         unitPrice: item.unitPrice,
       });
+      hasPrefilledRef.current = true;
     }
-  }, [item, reset]);
+  }, [open, item, reset]);
 
   const handleOpenChange = (next: boolean) => {
     if (!next) update.reset(); // 닫을 때 이전 에러 초기화
