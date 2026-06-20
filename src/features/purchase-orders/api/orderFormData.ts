@@ -7,16 +7,11 @@ export interface VendorOption {
   label: string; // (주)동성정밀 VD-014
 }
 
-// ───────── 임시 목업 참조 데이터 (창고는 크로스 도메인이라 목업 유지) ─────────
+// 창고 옵션 — id는 발주 요청의 targetWarehouseCode로 쓰이므로 백엔드 warehouse code를 담는다
 export interface WarehouseOption {
-  id: string;
-  label: string; // 본사 중앙창고 #1 · 01 · 엔진
+  id: string; // 창고 코드 (WH-...)
+  label: string; // 창고명
 }
-
-// 임시: GET /api/warehouses(inventory 8083) 나오기 전까지 실제 백엔드 코드로 맞춰둠.
-// 본사 중앙창고(WH-HQ-001)만 사용. id는 발주 요청의 targetWarehouseCode로 전송됨.
-const MOCK_WAREHOUSE_OPTIONS: WarehouseOption[] = [{ id: "WH-HQ-001", label: "본사 중앙창고" }];
-// ──────────────────────────────────────────────────
 
 // 공급사 목록 응답 (CommonResponse.Offset<VendorResponse>)
 interface VendorApiItem {
@@ -35,17 +30,27 @@ export function useVendorOptions() {
       const { data } = await api.get<VendorListApiResponse>("/vendors", {
         params: { active: true, size: 100, sort: "code" },
       });
-      return data.content.map((v) => ({ id: v.code, label: `${v.name} ${v.code}` }));
+      return data.content.map((v) => ({ id: v.code, label: v.name }));
     },
   });
+}
+
+// 창고 옵션 응답 (WarehouseOptionListResponse) — inventory(8083), 게이트웨이 경유
+interface WarehouseOptionApiItem {
+  id: number;
+  code: string;
+  name: string;
+}
+interface WarehouseOptionListApiResponse {
+  content: WarehouseOptionApiItem[];
 }
 
 export function useWarehouseOptions() {
   return useQuery({
     queryKey: ["warehouse-options"],
-    queryFn: async () => {
-      await new Promise((r) => setTimeout(r, 150));
-      return MOCK_WAREHOUSE_OPTIONS;
+    queryFn: async (): Promise<WarehouseOption[]> => {
+      const { data } = await api.get<WarehouseOptionListApiResponse>("/warehouses/options");
+      return data.content.map((w) => ({ id: w.code, label: w.name }));
     },
   });
 }
