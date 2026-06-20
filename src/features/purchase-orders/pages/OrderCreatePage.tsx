@@ -120,12 +120,24 @@ export function OrderCreatePage() {
               onValueChange={(v) => setValue("vendorId", v ?? "", { shouldValidate: true })}
             >
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="공급사 선택" />
+                <SelectValue>
+                  {(value: string) => {
+                    const vendor = vendors.find((x) => x.id === value);
+                    if (!vendor) return <span className="text-muted-foreground">공급사 선택</span>;
+                    return (
+                      <span className="flex items-center gap-1.5">
+                        {vendor.label}
+                        <span className="text-xs text-muted-foreground">{vendor.id}</span>
+                      </span>
+                    );
+                  }}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {vendors.map((v) => (
                   <SelectItem key={v.id} value={v.id}>
                     {v.label}
+                    <span className="ml-1.5 text-xs text-muted-foreground">{v.id}</span>
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -146,12 +158,24 @@ export function OrderCreatePage() {
               onValueChange={(v) => setValue("warehouseId", v ?? "", { shouldValidate: true })}
             >
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="납품 창고 선택" />
+                <SelectValue>
+                  {(value: string) => {
+                    const w = warehouses.find((x) => x.id === value);
+                    if (!w) return <span className="text-muted-foreground">납품 창고 선택</span>;
+                    return (
+                      <span className="flex items-center gap-1.5">
+                        {w.label}
+                        <span className="text-xs text-muted-foreground">{w.id}</span>
+                      </span>
+                    );
+                  }}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {warehouses.map((w) => (
                   <SelectItem key={w.id} value={w.id}>
                     {w.label}
+                    <span className="ml-1.5 text-xs text-muted-foreground">{w.id}</span>
                   </SelectItem>
                 ))}
               </SelectContent>
