@@ -1,5 +1,5 @@
-import { Search } from "lucide-react";
-
+import { FilterBar } from "@/components/common/FilterBar";
+import { SearchInput } from "@/components/common/SearchInput";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -44,16 +44,13 @@ interface Props {
 // 정렬 없음. 각 칸을 바꾸면 호출 측 쿼리(queryKey)가 바뀌어 자동 재조회된다.
 export function SalesOrderFilters({ value, onChange, keywordPlaceholder, branches }: Props) {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
-      <div className="relative w-72">
-        <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          placeholder={keywordPlaceholder ?? "요청번호 또는 부품명·코드"}
-          value={value.keyword}
-          onChange={(e) => onChange({ ...value, keyword: e.target.value })}
-          className="pl-9"
-        />
-      </div>
+    <FilterBar>
+      <SearchInput
+        placeholder={keywordPlaceholder ?? "요청번호 또는 부품명·코드"}
+        value={value.keyword}
+        onChange={(keyword) => onChange({ ...value, keyword })}
+        className="w-72"
+      />
 
       <Select
         value={value.status}
@@ -116,6 +113,6 @@ export function SalesOrderFilters({ value, onChange, keywordPlaceholder, branche
           className="w-40"
         />
       </div>
-    </div>
+    </FilterBar>
   );
 }
