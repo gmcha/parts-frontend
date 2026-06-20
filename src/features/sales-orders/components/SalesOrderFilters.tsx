@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import { SALES_ORDER_STATUS_LABEL, type SalesOrderStatus } from "../schemas/salesOrder";
+import type { SalesOrderStatus } from "../schemas/salesOrder";
 
 // 필터로 노출할 상태 (APPROVED는 제거 예정이라 제외)
 const FILTER_STATUSES: SalesOrderStatus[] = [
@@ -61,16 +61,14 @@ export function SalesOrderFilters({ value, onChange, keywordPlaceholder, branche
       >
         <SelectTrigger className="w-40">
           <SelectValue>
-            {(v: SalesOrderFilterValue["status"]) =>
-              v === "ALL" ? "상태: 전체" : SALES_ORDER_STATUS_LABEL[v]
-            }
+            {(v: SalesOrderFilterValue["status"]) => (v === "ALL" ? "상태: 전체" : v)}
           </SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="ALL">상태: 전체</SelectItem>
           {FILTER_STATUSES.map((status) => (
             <SelectItem key={status} value={status}>
-              {SALES_ORDER_STATUS_LABEL[status]}
+              {status}
             </SelectItem>
           ))}
         </SelectContent>

@@ -138,8 +138,8 @@ export function SalesOrderEditPage() {
           <div className="mt-1 flex items-center gap-3">
             <button
               type="button"
-              aria-label="뒤로가기"
-              onClick={() => navigate(-1)}
+              aria-label="목록으로"
+              onClick={() => navigate("/sales-orders")}
               className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <ChevronLeft className="size-5" />
