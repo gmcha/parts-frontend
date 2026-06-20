@@ -10,21 +10,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import type { UserRole, UserStatus } from "../schemas/user";
-
-export interface UserFilterValue {
-  keyword: string;
-  role: UserRole | "ALL";
-  status: UserStatus | "ALL";
-}
+import { SORT_LABEL, type UserFilterValue, type UserSort } from "../filters";
 
 interface Props {
   value: UserFilterValue;
+  /** 소속(tenancyCode) 드롭다운 옵션. 목록 데이터에서 동적으로 추출해 주입한다. */
+  tenancyOptions: string[];
   onChange: (next: UserFilterValue) => void;
   onReset: () => void;
 }
 
-export function UserFilters({ value, onChange, onReset }: Props) {
+export function UserFilters({ value, tenancyOptions, onChange, onReset }: Props) {
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
       <Input
@@ -49,6 +45,19 @@ export function UserFilters({ value, onChange, onReset }: Props) {
           <SelectItem value="BRANCH_STAFF">BRANCH_STAFF</SelectItem>
         </SelectContent>
       </Select>
+      <Select value={value.tenancy} onValueChange={(v) => onChange({ ...value, tenancy: v })}>
+        <SelectTrigger className="w-44">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="ALL">소속: 전체</SelectItem>
+          {tenancyOptions.map((t) => (
+            <SelectItem key={t} value={t}>
+              {t}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       <Select
         value={value.status}
         onValueChange={(v) => onChange({ ...value, status: v as UserFilterValue["status"] })}
@@ -61,6 +70,18 @@ export function UserFilters({ value, onChange, onReset }: Props) {
           <SelectItem value="ACTIVE">ACTIVE</SelectItem>
           <SelectItem value="PENDING">PENDING</SelectItem>
           <SelectItem value="SUSPENDED">SUSPENDED</SelectItem>
+        </SelectContent>
+      </Select>
+      <Select value={value.sort} onValueChange={(v) => onChange({ ...value, sort: v as UserSort })}>
+        <SelectTrigger className="w-40">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {(Object.keys(SORT_LABEL) as UserSort[]).map((s) => (
+            <SelectItem key={s} value={s}>
+              정렬: {SORT_LABEL[s]}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
       <Button variant="outline" onClick={onReset} className="ml-auto gap-1.5">
