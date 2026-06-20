@@ -1,7 +1,15 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { ItemCategory, ItemDetail, ItemListItem, ItemStatus } from "../schemas/item";
-import { itemDetailSchema } from "../schemas/item";
+import { api } from "@/lib/axios";
+
+import type {
+  CreatedItem,
+  ItemCategory,
+  ItemDetail,
+  ItemListItem,
+  ItemStatus,
+} from "../schemas/item";
+import { createdItemSchema, itemDetailSchema } from "../schemas/item";
 
 // ───────── 임시 목업 데이터 (백엔드 GET /api/items 연동 전까지 유지) ─────────
 // NOTE: 백엔드 연동 시 이 블록과 아래 in-memory 뮤테이션을 axios 호출로 교체한다.
@@ -279,6 +287,20 @@ export function useItem(code: string) {
     queryKey: ["items", "detail", code],
     queryFn: () => fetchItemDetail(code),
     enabled: Boolean(code),
+  });
+}
+
+// GET /api/items/{sku} — 실제 백엔드 단건 조회 (수정 모달 prefill용). 위의 mock useItem과 별개의 키.
+async function fetchItemBySku(sku: string): Promise<CreatedItem> {
+  const { data } = await api.get(`/items/${encodeURIComponent(sku)}`);
+  return createdItemSchema.parse(data);
+}
+
+export function useItemBySku(sku: string | null) {
+  return useQuery({
+    queryKey: ["items", "single", sku],
+    queryFn: () => fetchItemBySku(sku as string),
+    enabled: Boolean(sku),
   });
 }
 

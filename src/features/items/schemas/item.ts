@@ -56,7 +56,15 @@ export const createItemSchema = z.object({
     .positive("0보다 커야 합니다."),
 });
 
-/** 부품 추가 응답 (POST /api/items data) */
+/** 부품 수정 입력 (PUT /api/items/{sku} 요청 본문) — sku·name은 수정 불가라 생성 입력에서 제외 */
+export const editItemSchema = createItemSchema.pick({
+  category: true,
+  unit: true,
+  safetyStock: true,
+  unitPrice: true,
+});
+
+/** 부품 단건 응답 (POST/PUT/GET /api/items[/{sku}] data — 모양 동일) */
 export const createdItemSchema = z.object({
   id: z.number(),
   sku: z.string(),
@@ -75,4 +83,5 @@ export type ItemCategory = z.infer<typeof itemCategorySchema>;
 export type ItemListItem = z.infer<typeof itemListItemSchema>;
 export type ItemDetail = z.infer<typeof itemDetailSchema>;
 export type CreateItemInput = z.infer<typeof createItemSchema>;
+export type EditItemInput = z.infer<typeof editItemSchema>;
 export type CreatedItem = z.infer<typeof createdItemSchema>;
