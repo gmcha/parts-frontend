@@ -11,7 +11,8 @@ export interface SessionUser {
   id: string;
   employeeNumber: string;
   name: string;
-  position: string;
+  email: string;
+  position: string | null;
   role: UserRole;
   tenancyType: TenancyType;
   tenancyCode: string;
