@@ -1,29 +1,29 @@
 import { Download, Plus, RefreshCw } from "lucide-react";
 import { useState } from "react";
 
+import { Pagination } from "@/components/common/Pagination";
 import { Button } from "@/components/ui/button";
 
-import { useUsers } from "../api/users";
-import { UserFilters, type UserFilterValue } from "../components/UserFilters";
+import { useTenancyOptions, useUsers } from "../api/users";
+import { UserFilters } from "../components/UserFilters";
 import { UserTable } from "../components/UserTable";
+import { INITIAL_USER_FILTER, type UserFilterValue } from "../filters";
 
 const PAGE_SIZE = 10;
-const INITIAL: UserFilterValue = { keyword: "", role: "ALL", status: "ALL" };
 
 export function UserListPage() {
-  const [filter, setFilter] = useState<UserFilterValue>(INITIAL);
+  const [filter, setFilter] = useState<UserFilterValue>(INITIAL_USER_FILTER);
   const [page, setPage] = useState(1);
 
-  const { data, isLoading, isFetching, refetch } = useUsers({
-    ...filter,
-    page,
-    pageSize: PAGE_SIZE,
-  });
+  // server-side: 필터·정렬·페이징을 백엔드에 위임.
+  const { data, isLoading, isFetching, refetch } = useUsers(filter, page, PAGE_SIZE);
+  const { data: tenancyOptions = [] } = useTenancyOptions();
 
-  const total = data?.total ?? 0;
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const total = data?.totalElements ?? 0;
+  const totalPages = Math.max(1, data?.totalPages ?? 1);
   const startIdx = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const endIdx = Math.min(page * PAGE_SIZE, total);
+  const pageItems = data?.content ?? [];
 
   const changeFilter = (next: UserFilterValue) => {
     setFilter(next);
@@ -49,7 +49,12 @@ export function UserListPage() {
         </div>
       </div>
 
-      <UserFilters value={filter} onChange={changeFilter} onReset={() => changeFilter(INITIAL)} />
+      <UserFilters
+        value={filter}
+        tenancyOptions={tenancyOptions}
+        onChange={changeFilter}
+        onReset={() => changeFilter(INITIAL_USER_FILTER)}
+      />
 
       <div className="rounded-xl border bg-card">
         <div className="flex items-center justify-between px-4 py-3">
@@ -68,44 +73,10 @@ export function UserListPage() {
         {isLoading ? (
           <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>
         ) : (
-          <UserTable data={data?.items ?? []} />
+          <UserTable data={pageItems} />
         )}
 
-        <div className="flex items-center justify-center gap-1 px-4 py-4">
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => p - 1)}
-          >
-            이전
-          </Button>
-          {Array.from({ length: totalPages }, (_, i) => i + 1)
-            .filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1)
-            .map((p, idx, arr) => (
-              <span key={p} className="flex items-center">
-                {idx > 0 && p - arr[idx - 1] > 1 && (
-                  <span className="px-1 text-muted-foreground">…</span>
-                )}
-                <Button
-                  variant={p === page ? "default" : "ghost"}
-                  size="sm"
-                  className="min-w-9"
-                  onClick={() => setPage(p)}
-                >
-                  {p}
-                </Button>
-              </span>
-            ))}
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={page >= totalPages}
-            onClick={() => setPage((p) => p + 1)}
-          >
-            다음
-          </Button>
-        </div>
+        <Pagination page={page} totalPages={totalPages} onChange={setPage} />
       </div>
     </div>
   );
