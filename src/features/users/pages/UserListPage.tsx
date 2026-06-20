@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { Pagination } from "@/components/common/Pagination";
 import { Button } from "@/components/ui/button";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 
 import { useTenancyOptions, useUsers } from "../api/users";
 import { UserFilters } from "../components/UserFilters";
@@ -15,8 +16,12 @@ export function UserListPage() {
   const [filter, setFilter] = useState<UserFilterValue>(INITIAL_USER_FILTER);
   const [page, setPage] = useState(1);
 
+  // 키워드는 타이핑마다 요청 나가지 않게 디바운스. 나머지(role/소속/상태/정렬)는 즉시 반영.
+  const debouncedKeyword = useDebouncedValue(filter.keyword, 300);
+  const queryFilter = { ...filter, keyword: debouncedKeyword };
+
   // server-side: 필터·정렬·페이징을 백엔드에 위임.
-  const { data, isLoading, isFetching, refetch } = useUsers(filter, page, PAGE_SIZE);
+  const { data, isLoading, isFetching, refetch } = useUsers(queryFilter, page, PAGE_SIZE);
   const { data: tenancyOptions = [] } = useTenancyOptions();
 
   const total = data?.totalElements ?? 0;
