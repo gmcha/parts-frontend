@@ -114,7 +114,7 @@ export function SalesOrderCreatePage() {
       <div className="rounded-xl border bg-card p-5">
         <div className="grid grid-cols-1 gap-5">
           <Field>
-            <FieldLabel>요청 지점 (출고창고)</FieldLabel>
+            <FieldLabel>요청 지점</FieldLabel>
             <p className="flex items-center gap-2 text-sm">
               <span className="text-muted-foreground">◇</span>
               {formLoading ? (

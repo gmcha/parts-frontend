@@ -53,6 +53,8 @@ interface SoDetailApiResponse {
   soNumber: string;
   fromWarehouseCode: string;
   fromWarehouseName: string;
+  toWarehouseCode?: string | null; // 본사(수신) 창고 — 승인 시 결정
+  toWarehouseName?: string | null;
   status: SalesOrderStatus;
   note: string | null;
   totalLineCount?: number | null;
@@ -80,6 +82,9 @@ interface SoDetailApiResponse {
   receivedAt?: string | null;
   receivedName?: string | null;
   receivedBy?: string | null;
+  deliveredAt?: string | null;
+  deliveredName?: string | null;
+  deliveredBy?: string | null;
 }
 // 등록 폼 컨텍스트 (GET /sales-orders/form) — 서버가 내 소속 창고를 내려줌
 interface CreateFormApiResponse {
@@ -301,6 +306,13 @@ export interface SalesOrderDetail {
   note: string | null;
   requesterName: string | null; // 요청자 (REQUESTED 이후 표시)
   requestedAt: string | null; // 요청일시
+  approverName: string | null; // 승인자 (SHIPPED 등에서 표시)
+  hqWarehouse: MyWarehouse | null; // 본사(수신) 창고 — 승인 시 결정
+  shippedAt: string | null; // 배송 시작일 (SHIPPED)
+  rejectedAt: string | null; // 반려일 (REJECTED)
+  rejectedName: string | null; // 반려자
+  deliveredAt: string | null; // 배송 완료일 (DELIVERED)
+  deliveredName: string | null; // 입고 등록자
   lastModifiedAt: string | null; // 최종 수정 (가장 최근 이력 시각)
   totalLineCount: number;
   totalItemQuantity: number;
@@ -373,9 +385,9 @@ function buildHistory(d: SoDetailApiResponse): SalesOrderHistoryEvent[] {
     {
       key: "received",
       order: 4,
-      at: d.receivedAt,
-      name: d.receivedName,
-      by: d.receivedBy,
+      at: d.deliveredAt ?? d.receivedAt,
+      name: d.deliveredName ?? d.receivedName,
+      by: d.deliveredBy ?? d.receivedBy,
       status: "DELIVERED",
       label: "입고 완료",
     },
@@ -417,6 +429,15 @@ function toDetail(d: SoDetailApiResponse): SalesOrderDetail {
     note: d.note,
     requesterName: d.requestedName ?? null,
     requestedAt: toDateTime(d.requestedAt ?? null) || null,
+    approverName: d.approvedName ?? null,
+    hqWarehouse: d.toWarehouseCode
+      ? { code: d.toWarehouseCode, name: d.toWarehouseName ?? d.toWarehouseCode }
+      : null,
+    shippedAt: toDateTime(d.shippedAt ?? null) || null,
+    rejectedAt: toDateTime(d.rejectedAt ?? null) || null,
+    rejectedName: d.rejectedName ?? null,
+    deliveredAt: toDateTime(d.deliveredAt ?? d.receivedAt ?? null) || null,
+    deliveredName: d.deliveredName ?? d.receivedName ?? null,
     lastModifiedAt: history[0]?.at ?? null,
     totalLineCount: d.totalLineCount ?? lines.length,
     totalItemQuantity: d.totalItemQuantity ?? lines.reduce((s, l) => s + l.qty, 0),

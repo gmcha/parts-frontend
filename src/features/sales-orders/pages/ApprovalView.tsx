@@ -104,10 +104,14 @@ export function ApprovalView({ order }: { order: SalesOrderDetail }) {
         <div className="flex min-w-0 flex-1 flex-col gap-6">
           <RequestInfoCard
             order={order}
-            recvWarehouse={
+            dateLabel="요청일"
+            dateValue={order.requestedAt}
+            actorLabel="승인자"
+            actorValue="미정"
+            hqWarehouse={
               <Select value={recvWarehouse} onValueChange={(v) => setRecvWarehouse(v ?? "")}>
                 <SelectTrigger className="w-full max-w-xs">
-                  <SelectValue placeholder="수신 창고 선택" />
+                  <SelectValue placeholder="본사 창고 선택" />
                 </SelectTrigger>
                 <SelectContent>
                   {warehouses.map((w) => (

@@ -12,15 +12,24 @@ function InfoItem({ label, main, sub }: { label: string; main: string; sub?: str
   );
 }
 
-// REQUESTED 요청 정보 카드 — 요청 지점/요청자/요청일 + 승인자/수신 창고.
-// recvWarehouse 슬롯으로 승인 화면(드롭다운) / 상세(미정 텍스트)를 모두 처리한다.
+interface Props {
+  order: SalesOrderDetail;
+  dateLabel: string; // 요청일 / 배송 시작일 / 반려일 / 배송 완료일
+  dateValue: string | null;
+  actorLabel: string; // 승인자 / 반려자 / 입고 등록자
+  actorValue: string; // "미정" 또는 이름
+  hqWarehouse?: ReactNode; // "본사 창고" 슬롯 (드롭다운/미정). undefined면 행 숨김(REJECTED)
+}
+
+// 요청 정보 카드 — 상태별로 날짜/담당자 라벨과 본사 창고 노출 여부가 달라진다.
 export function RequestInfoCard({
   order,
-  recvWarehouse,
-}: {
-  order: SalesOrderDetail;
-  recvWarehouse: ReactNode;
-}) {
+  dateLabel,
+  dateValue,
+  actorLabel,
+  actorValue,
+  hqWarehouse,
+}: Props) {
   return (
     <div className="rounded-xl border bg-card p-5">
       <div className="mb-4 flex items-center justify-between">
@@ -33,17 +42,19 @@ export function RequestInfoCard({
       <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-3">
         <InfoItem label="◇ 요청 지점" main={order.warehouse.name} sub={order.warehouse.code} />
         <InfoItem label="○ 요청자" main={order.requesterName ?? "—"} />
-        <InfoItem label="📅 요청일" main={order.requestedAt ?? "—"} />
+        <InfoItem label={`📅 ${dateLabel}`} main={dateValue ?? "—"} />
       </div>
 
       <div className="my-4 border-t" />
 
       <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-3">
-        <InfoItem label="○ 승인자" main="미승인" />
-        <div className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">◇ 수신 창고</span>
-          {recvWarehouse}
-        </div>
+        <InfoItem label={`○ ${actorLabel}`} main={actorValue} />
+        {hqWarehouse !== undefined && (
+          <div className="flex flex-col gap-1">
+            <span className="text-xs text-muted-foreground">◇ 본사 창고</span>
+            {hqWarehouse}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -21,16 +21,64 @@ import { SalesOrderLinesReadonly } from "../components/SalesOrderLinesReadonly";
 import { SalesOrderStatusBadge } from "../components/SalesOrderStatusBadge";
 import { useSalesUser } from "../hooks/useSalesUser";
 
-// REQUESTED 상세 (HQ_STAFF, BRANCH_*) — 읽기 전용. 수신 창고 "미정".
-// BRANCH_MANAGER(본인 지점)에게만 우측 상단 취소 버튼을 노출한다.
+interface InfoConfig {
+  dateLabel: string;
+  dateValue: string | null;
+  actorLabel: string;
+  actorValue: string;
+  // "hidden"(미표시) | "tbd"(미정) | "named"(본사 창고 이름·코드)
+  hqWarehouse: "hidden" | "tbd" | "named";
+}
+
+// 상태별 요청 정보 카드 구성 (REQUESTED 상세 기준 + SHIPPED/REJECTED/DELIVERED 차이점).
+function infoConfig(order: SalesOrderDetail): InfoConfig {
+  switch (order.status) {
+    case "SHIPPED":
+      return {
+        dateLabel: "배송 시작일",
+        dateValue: order.shippedAt,
+        actorLabel: "승인자",
+        actorValue: order.approverName ?? "—",
+        hqWarehouse: "named",
+      };
+    case "REJECTED":
+      return {
+        dateLabel: "반려일",
+        dateValue: order.rejectedAt,
+        actorLabel: "반려자",
+        actorValue: order.rejectedName ?? "—",
+        hqWarehouse: "hidden",
+      };
+    case "DELIVERED":
+      return {
+        dateLabel: "배송 완료일",
+        dateValue: order.deliveredAt,
+        actorLabel: "입고 등록자",
+        actorValue: order.deliveredName ?? "—",
+        hqWarehouse: "named",
+      };
+    default: // REQUESTED
+      return {
+        dateLabel: "요청일",
+        dateValue: order.requestedAt,
+        actorLabel: "승인자",
+        actorValue: "미정",
+        hqWarehouse: "tbd",
+      };
+  }
+}
+
+// 읽기 전용 상세 (REQUESTED/SHIPPED/REJECTED/DELIVERED).
+// REQUESTED + BRANCH_MANAGER(본인 지점)에게만 우측 상단 취소 버튼을 노출한다.
 export function RequestedDetailView({ order }: { order: SalesOrderDetail }) {
   const navigate = useNavigate();
   const { user, isBranch, isBranchManager } = useSalesUser();
   const cancel = useCancelSalesOrder();
   const [cancelOpen, setCancelOpen] = useState(false);
 
+  const cfg = infoConfig(order);
   const isOwner = user?.tenancyCode === order.warehouse.code;
-  const canCancel = isBranchManager && isOwner;
+  const canCancel = order.status === "REQUESTED" && isBranchManager && isOwner;
   const listLabel = isBranch ? "내 지점 발주 요청" : "발주 요청";
 
   const handleCancel = async () => {
@@ -88,7 +136,21 @@ export function RequestedDetailView({ order }: { order: SalesOrderDetail }) {
         <div className="flex min-w-0 flex-1 flex-col gap-6">
           <RequestInfoCard
             order={order}
-            recvWarehouse={<span className="text-sm text-muted-foreground">미정</span>}
+            dateLabel={cfg.dateLabel}
+            dateValue={cfg.dateValue}
+            actorLabel={cfg.actorLabel}
+            actorValue={cfg.actorValue}
+            hqWarehouse={
+              cfg.hqWarehouse === "hidden" ? undefined : cfg.hqWarehouse === "named" &&
+                order.hqWarehouse ? (
+                <>
+                  <span className="text-sm font-medium">{order.hqWarehouse.name}</span>
+                  <span className="text-xs text-muted-foreground">{order.hqWarehouse.code}</span>
+                </>
+              ) : (
+                <span className="text-sm text-muted-foreground">미정</span>
+              )
+            }
           />
 
           <SalesOrderLinesReadonly lines={order.lines} showStock={false} />
