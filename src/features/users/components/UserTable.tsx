@@ -36,6 +36,10 @@ const columns = [
       </div>
     ),
   }),
+  ch.accessor("email", {
+    header: "이메일",
+    cell: (c) => <span className="text-muted-foreground">{c.getValue()}</span>,
+  }),
   ch.accessor("position", {
     header: "직급",
     cell: (c) => <span className="text-muted-foreground">{c.getValue() ?? "-"}</span>,
@@ -70,7 +74,13 @@ const columns = [
   }),
 ];
 
-export function UserTable({ data }: { data: User[] }) {
+export function UserTable({
+  data,
+  onRowClick,
+}: {
+  data: User[];
+  onRowClick?: (user: User) => void;
+}) {
   const table = useReactTable({ data, columns, getCoreRowModel: getCoreRowModel() });
 
   return (
@@ -88,7 +98,23 @@ export function UserTable({ data }: { data: User[] }) {
       </TableHeader>
       <TableBody>
         {table.getRowModel().rows.map((row) => (
-          <TableRow key={row.id}>
+          <TableRow
+            key={row.id}
+            onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+            onKeyDown={
+              onRowClick
+                ? (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onRowClick(row.original);
+                    }
+                  }
+                : undefined
+            }
+            role={onRowClick ? "button" : undefined}
+            tabIndex={onRowClick ? 0 : undefined}
+            className={onRowClick ? "cursor-pointer" : undefined}
+          >
             {row.getVisibleCells().map((cell) => (
               <TableCell key={cell.id}>
                 {flexRender(cell.column.columnDef.cell, cell.getContext())}

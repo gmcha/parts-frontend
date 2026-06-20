@@ -2,8 +2,10 @@ import { createBrowserRouter } from "react-router";
 
 import { RootLayout } from "@/components/common/RootLayout";
 import { RequireAuth } from "@/features/auth/components/RequireAuth";
+import { DashboardHome } from "@/features/dashboard/pages/DashboardHome";
 // [item] items 추가분 (병합 시 충돌 주의)
 import { ItemMasterPage } from "@/features/items/pages/ItemMasterPage";
+import { MyPage } from "@/features/mypage/pages/MyPage";
 // [procurement] purchase-orders 추가분 (병합 시 충돌 주의)
 import { OrderCreatePage } from "@/features/purchase-orders/pages/OrderCreatePage";
 import { OrderDetailPage } from "@/features/purchase-orders/pages/OrderDetailPage";
@@ -28,7 +30,8 @@ export const router = createBrowserRouter([
       {
         element: <RootLayout />,
         children: [
-          { index: true, element: <div>대시보드 (준비 중)</div> },
+          { index: true, element: <DashboardHome /> },
+          { path: "mypage", element: <MyPage /> },
           // [item] items 추가분 (병합 시 충돌 주의)
           { path: "items", element: <ItemMasterPage /> },
           { path: "users", element: <UserListPage /> },

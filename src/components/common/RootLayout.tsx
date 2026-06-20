@@ -3,8 +3,8 @@ import { NavLink, Outlet } from "react-router";
 import { Button } from "@/components/ui/button";
 import { useLogout } from "@/features/auth/api/logout";
 import { useSession } from "@/features/auth/api/session";
+import { useRole } from "@/features/auth/hooks/useRole";
 import { ChatWidget } from "@/features/chat/components/ChatWidget";
-import { useSalesUser } from "@/features/sales-orders/hooks/useSalesUser";
 
 // branchOnly 메뉴는 지점(BRANCH_*) 사용자에게만 노출한다.
 const menus = [
@@ -23,7 +23,7 @@ const menus = [
 
 export function RootLayout() {
   const { data: user } = useSession();
-  const { isBranch } = useSalesUser();
+  const { isBranch } = useRole();
   const logout = useLogout();
 
   const visibleMenus = menus.filter((m) => !m.branchOnly || isBranch);
@@ -53,12 +53,19 @@ export function RootLayout() {
 
         <div className="mt-auto border-t pt-4">
           {user && (
-            <div className="mb-2 px-2 text-sm">
+            <NavLink
+              to="/mypage"
+              className={({ isActive }) =>
+                `mb-2 block rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-muted ${
+                  isActive ? "bg-primary/10" : ""
+                }`
+              }
+            >
               <div className="font-medium">{user.name}</div>
               <div className="text-xs text-muted-foreground">
-                {user.position} · {user.role}
+                {user.position ?? "-"} · {user.role}
               </div>
-            </div>
+            </NavLink>
           )}
           <Button
             variant="outline"

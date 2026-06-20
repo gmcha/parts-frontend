@@ -40,5 +40,6 @@ export function RequireAuth() {
     );
   }
 
+  // 첫 로그인 비밀번호 변경은 Keycloak이 네이티브로 강제(temporary 자격증명) → 앱은 게이트 없음.
   return <Outlet />;
 }
