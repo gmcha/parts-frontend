@@ -3,49 +3,61 @@ import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
 import { Input } from "@/components/ui/input";
 
-import type { ItemStockOption } from "../api/itemStock";
+import type { ItemOption } from "../api/itemSearch";
+import { fetchFormItem } from "../api/salesOrders";
 import type { SalesOrderInput } from "../schemas/salesOrder";
-import { ItemStockPicker } from "./ItemStockPicker";
+import { SalesItemPicker } from "./SalesItemPicker";
 import { StockBadge } from "./StockBadge";
 
-export const MAX_LINES = 30;
+export const MAX_LINES = 50;
 
 const EMPTY_LINE: SalesOrderInput["lines"][number] = {
-  partId: "",
-  partCode: "",
-  partName: "",
+  sku: "",
+  name: "",
   unit: "",
   qty: 1,
-  currentStock: 0,
-  safetyStock: 0,
-  stockLevel: "NORMAL",
+  currentStock: null,
+  safetyStock: null,
+  stockLevel: null,
 };
 
 const COLS = "grid-cols-[1fr_90px_110px_120px_120px_auto]";
 
-export function SalesOrderFormLines() {
+// 출고창고 코드를 받아, 부품 선택 시 그 창고 기준 재고를 폼 BFF로 보강한다.
+export function SalesOrderFormLines({ warehouseCode }: { warehouseCode: string }) {
   const { control, register, setValue } = useFormContext<SalesOrderInput>();
   const { fields, append, remove } = useFieldArray({ control, name: "lines" });
   const lines = useWatch({ control, name: "lines" });
 
-  const selectItem = (index: number, item: ItemStockOption) => {
-    setValue(`lines.${index}.partId`, item.id, { shouldValidate: true });
-    setValue(`lines.${index}.partCode`, item.code);
-    setValue(`lines.${index}.partName`, item.name);
+  const selectItem = async (index: number, item: ItemOption) => {
+    // 1) 선택 즉시 기본 정보 채우기 (반응성)
+    setValue(`lines.${index}.sku`, item.sku, { shouldValidate: true });
+    setValue(`lines.${index}.name`, item.name);
     setValue(`lines.${index}.unit`, item.unit);
-    setValue(`lines.${index}.currentStock`, item.currentStock);
-    setValue(`lines.${index}.safetyStock`, item.safetyStock);
-    setValue(`lines.${index}.stockLevel`, item.stockLevel);
+    setValue(`lines.${index}.currentStock`, null);
+    setValue(`lines.${index}.safetyStock`, null);
+    setValue(`lines.${index}.stockLevel`, null);
+    // 2) 폼 BFF로 재고 보강
+    if (!warehouseCode) return;
+    try {
+      const r = await fetchFormItem(item.sku, warehouseCode);
+      setValue(`lines.${index}.name`, r.name);
+      setValue(`lines.${index}.unit`, r.unit);
+      setValue(`lines.${index}.currentStock`, r.currentStock);
+      setValue(`lines.${index}.safetyStock`, r.safetyStock);
+      setValue(`lines.${index}.stockLevel`, r.stockLevel);
+    } catch {
+      // 재고 조회 실패 시 기본 정보만 유지
+    }
   };
 
   const clearItem = (index: number) => {
-    setValue(`lines.${index}.partId`, "", { shouldValidate: true });
-    setValue(`lines.${index}.partCode`, "");
-    setValue(`lines.${index}.partName`, "");
+    setValue(`lines.${index}.sku`, "", { shouldValidate: true });
+    setValue(`lines.${index}.name`, "");
     setValue(`lines.${index}.unit`, "");
-    setValue(`lines.${index}.currentStock`, 0);
-    setValue(`lines.${index}.safetyStock`, 0);
-    setValue(`lines.${index}.stockLevel`, "NORMAL");
+    setValue(`lines.${index}.currentStock`, null);
+    setValue(`lines.${index}.safetyStock`, null);
+    setValue(`lines.${index}.stockLevel`, null);
   };
 
   return (
@@ -81,31 +93,26 @@ export function SalesOrderFormLines() {
 
       {fields.map((field, index) => {
         const line = lines?.[index];
-        const hasItem = Boolean(line?.partId);
+        const hasItem = Boolean(line?.sku);
         return (
           <div key={field.id} className={`grid ${COLS} items-start gap-3 border-b px-5 py-3`}>
             <div>
-              <ItemStockPicker
+              <SalesItemPicker
                 value={
                   hasItem
                     ? {
-                        id: line!.partId,
-                        code: line!.partCode,
-                        name: line!.partName,
+                        id: line!.sku,
+                        sku: line!.sku,
+                        name: line!.name,
                         unit: line!.unit,
                         category: "",
-                        currentStock: line!.currentStock,
-                        safetyStock: line!.safetyStock,
-                        stockLevel: line!.stockLevel,
                       }
                     : null
                 }
                 onSelect={(item) => selectItem(index, item)}
                 onClear={() => clearItem(index)}
               />
-              {line?.partCode && (
-                <p className="mt-1 px-1 text-xs text-muted-foreground">{line.partCode}</p>
-              )}
+              {line?.sku && <p className="mt-1 px-1 text-xs text-muted-foreground">{line.sku}</p>}
             </div>
             <span className="flex h-9 items-center justify-center text-sm text-muted-foreground">
               {line?.unit || "—"}
@@ -117,17 +124,21 @@ export function SalesOrderFormLines() {
               {...register(`lines.${index}.qty`, { valueAsNumber: true })}
             />
             <div className="flex h-9 flex-col items-center justify-center leading-tight">
-              {hasItem ? (
+              {hasItem && line!.currentStock != null ? (
                 <>
                   <span className="text-sm font-semibold">{line!.currentStock}</span>
-                  <StockBadge level={line!.stockLevel} />
+                  {line!.stockLevel && <StockBadge level={line!.stockLevel} />}
                 </>
               ) : (
                 <span className="text-sm text-muted-foreground">—</span>
               )}
             </div>
             <span className="flex h-9 items-center justify-center text-sm">
-              {hasItem ? line!.safetyStock : <span className="text-muted-foreground">—</span>}
+              {hasItem && line!.safetyStock != null ? (
+                line!.safetyStock
+              ) : (
+                <span className="text-muted-foreground">—</span>
+              )}
             </span>
             <button
               type="button"

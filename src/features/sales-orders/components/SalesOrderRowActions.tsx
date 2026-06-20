@@ -30,7 +30,7 @@ export function SalesOrderRowActions({ order }: { order: SalesOrder }) {
 
   const handleDelete = async () => {
     try {
-      await mutateAsync(order.reqNo);
+      await mutateAsync(order.soNumber);
       setConfirmOpen(false);
     } catch {
       // 실패 메시지는 다이얼로그에서 표시
@@ -53,7 +53,7 @@ export function SalesOrderRowActions({ order }: { order: SalesOrder }) {
               <Menu.Item
                 onClick={(e) => {
                   e.stopPropagation();
-                  navigate(`/sales-orders/${order.reqNo}/edit`);
+                  navigate(`/sales-orders/${order.soNumber}/edit`);
                 }}
                 className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-muted"
               >
@@ -80,7 +80,7 @@ export function SalesOrderRowActions({ order }: { order: SalesOrder }) {
           <DialogHeader>
             <DialogTitle>발주 요청 삭제</DialogTitle>
             <DialogDescription>
-              {order.reqNo} 요청을 삭제하시겠어요? 이 작업은 되돌릴 수 없습니다.
+              {order.soNumber} 요청을 삭제하시겠어요? 이 작업은 되돌릴 수 없습니다.
             </DialogDescription>
           </DialogHeader>
           {error && <p className="text-sm text-destructive">{getApiErrorMessage(error)}</p>}

@@ -9,24 +9,23 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import type { SalesOrderSort } from "../api/salesOrders";
-import {
-  SALES_ORDER_STATUS_LABEL,
-  type SalesOrderStatus,
-  salesOrderStatusSchema,
-} from "../schemas/salesOrder";
+import { SALES_ORDER_STATUS_LABEL, type SalesOrderStatus } from "../schemas/salesOrder";
 
-const SORT_LABEL: Record<SalesOrderSort, string> = {
-  requestedAtDesc: "요청일 ↓ (최신)",
-  requestedAtAsc: "요청일 ↑ (오래된)",
-};
+// 필터로 노출할 상태 (APPROVED는 제거 예정이라 제외)
+const FILTER_STATUSES: SalesOrderStatus[] = [
+  "DRAFT",
+  "REQUESTED",
+  "SHIPPED",
+  "DELIVERED",
+  "REJECTED",
+  "CANCELED",
+];
 
 export interface SalesOrderFilterValue {
   keyword: string;
   status: SalesOrderStatus | "ALL";
-  fromDate: string;
-  toDate: string;
-  sort: SalesOrderSort;
+  startDate: string;
+  endDate: string;
 }
 
 interface Props {
@@ -34,6 +33,7 @@ interface Props {
   onChange: (next: SalesOrderFilterValue) => void;
 }
 
+// 정렬 없음. 각 칸을 바꾸면 호출 측 쿼리(queryKey)가 바뀌어 자동 재조회된다.
 export function SalesOrderFilters({ value, onChange }: Props) {
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
@@ -60,7 +60,7 @@ export function SalesOrderFilters({ value, onChange }: Props) {
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="ALL">상태: 전체</SelectItem>
-          {salesOrderStatusSchema.options.map((status) => (
+          {FILTER_STATUSES.map((status) => (
             <SelectItem key={status} value={status}>
               {SALES_ORDER_STATUS_LABEL[status]}
             </SelectItem>
@@ -71,36 +71,17 @@ export function SalesOrderFilters({ value, onChange }: Props) {
       <div className="flex items-center gap-2">
         <Input
           type="date"
-          value={value.fromDate}
-          onChange={(e) => onChange({ ...value, fromDate: e.target.value })}
+          value={value.startDate}
+          onChange={(e) => onChange({ ...value, startDate: e.target.value })}
           className="w-40"
         />
         <span className="text-muted-foreground">~</span>
         <Input
           type="date"
-          value={value.toDate}
-          onChange={(e) => onChange({ ...value, toDate: e.target.value })}
+          value={value.endDate}
+          onChange={(e) => onChange({ ...value, endDate: e.target.value })}
           className="w-40"
         />
-      </div>
-
-      <div className="ml-auto flex items-center gap-2">
-        <span className="text-sm text-muted-foreground">정렬</span>
-        <Select
-          value={value.sort}
-          onValueChange={(v) => onChange({ ...value, sort: v as SalesOrderSort })}
-        >
-          <SelectTrigger className="w-44">
-            <SelectValue>{(v: SalesOrderSort) => SORT_LABEL[v]}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {(Object.keys(SORT_LABEL) as SalesOrderSort[]).map((s) => (
-              <SelectItem key={s} value={s}>
-                {SORT_LABEL[s]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
       </div>
     </div>
   );

@@ -37,7 +37,7 @@ export const router = createBrowserRouter([
           // [sales] sales-orders 추가분 (병합 시 충돌 주의)
           { path: "sales-orders", element: <SalesOrderListPage /> },
           { path: "sales-orders/new", element: <SalesOrderCreatePage /> },
-          { path: "sales-orders/:reqNo/edit", element: <SalesOrderEditPage /> },
+          { path: "sales-orders/:soNumber/edit", element: <SalesOrderEditPage /> },
         ],
       },
     ],

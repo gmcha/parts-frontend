@@ -22,7 +22,7 @@ import { SalesOrderStatusBadge } from "./SalesOrderStatusBadge";
 const ch = createColumnHelper<SalesOrder>();
 
 const columns = [
-  ch.accessor("reqNo", {
+  ch.accessor("soNumber", {
     header: "요청번호",
     cell: (c) => <span className="font-semibold">{c.getValue()}</span>,
   }),
@@ -30,15 +30,13 @@ const columns = [
     header: "요청일",
     cell: (c) => <span className="text-muted-foreground">{c.getValue()}</span>,
   }),
-  ch.accessor("lineCount", { header: "품목" }),
+  ch.accessor("lineCount", {
+    header: "품목",
+    cell: (c) => `${c.getValue()}종`,
+  }),
   ch.accessor("totalQty", {
     header: "총 수량",
-    cell: (c) => (
-      <span>
-        {c.getValue().toLocaleString("ko-KR")}{" "}
-        <span className="text-xs text-muted-foreground">{c.row.original.unit}</span>
-      </span>
-    ),
+    cell: (c) => c.getValue().toLocaleString("ko-KR"),
   }),
   ch.accessor("status", {
     header: "상태",
@@ -58,7 +56,7 @@ export function SalesOrderTable({ data }: { data: SalesOrder[] }) {
 
   // DRAFT 행만 수정 화면으로 이동 (그 외 상태는 상세 화면이 아직 없어 비활성)
   const handleRowOpen = (order: SalesOrder) => {
-    if (order.status === "DRAFT") navigate(`/sales-orders/${order.reqNo}/edit`);
+    if (order.status === "DRAFT") navigate(`/sales-orders/${order.soNumber}/edit`);
   };
 
   return (

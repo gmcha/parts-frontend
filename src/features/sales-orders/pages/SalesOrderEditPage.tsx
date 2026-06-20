@@ -15,10 +15,8 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
-import { useSession } from "@/features/auth/api/session";
 import { getApiErrorMessage } from "@/lib/apiError";
 
-import { useMyBranch } from "../api/salesOrderFormData";
 import {
   useDeleteSalesOrder,
   useSubmitSalesOrder,
@@ -26,15 +24,15 @@ import {
 } from "../api/salesOrderMutations";
 import { useSalesOrder } from "../api/salesOrders";
 import { SalesOrderFormLines } from "../components/SalesOrderFormLines";
+import { useBranchUser } from "../hooks/useBranchUser";
 import type { SalesOrderInput } from "../schemas/salesOrder";
 import { salesOrderInputSchema } from "../schemas/salesOrder";
 
 export function SalesOrderEditPage() {
-  const { reqNo = "" } = useParams();
+  const { soNumber = "" } = useParams();
   const navigate = useNavigate();
-  const branch = useMyBranch();
-  const { data: user } = useSession();
-  const { data: order, isLoading } = useSalesOrder(reqNo);
+  const { isBranch, isBranchManager, isLoading: sessionLoading } = useBranchUser();
+  const { data: order, isLoading } = useSalesOrder(soNumber);
 
   const update = useUpdateSalesOrder();
   const submitReq = useSubmitSalesOrder();
@@ -42,13 +40,9 @@ export function SalesOrderEditPage() {
 
   const [deleteOpen, setDeleteOpen] = useState(false);
 
-  // 요청 제출은 지점장 전용. 백엔드 역할 명명이 BRANCH_MANAGER / MANAGER 둘 다 가능해 모두 허용.
-  const isBranchManager =
-    user?.role === "BRANCH_MANAGER" || (user?.tenancyType === "BRANCH" && user?.role === "MANAGER");
-
   const form = useForm<SalesOrderInput>({
     resolver: zodResolver(salesOrderInputSchema),
-    defaultValues: { memo: "", lines: [] },
+    defaultValues: { note: "", lines: [] },
   });
 
   const {
@@ -62,7 +56,7 @@ export function SalesOrderEditPage() {
   // 상세 조회 결과로 폼 프리필
   useEffect(() => {
     if (!order) return;
-    reset({ memo: order.memo ?? "", lines: order.lines });
+    reset({ note: order.note ?? "", lines: order.lines });
   }, [order, reset]);
 
   const lines = useWatch({ control, name: "lines" });
@@ -71,7 +65,7 @@ export function SalesOrderEditPage() {
   // 임시저장 — 수정 내용만 저장하고 머무름
   const saveDraft = handleSubmit(async (values: SalesOrderInput) => {
     try {
-      await update.mutateAsync({ reqNo, input: values });
+      await update.mutateAsync({ soNumber, input: values });
     } catch {
       // 실패 메시지는 에러 배너에서 표시
     }
@@ -80,8 +74,8 @@ export function SalesOrderEditPage() {
   // 요청 제출 — 저장 후 DRAFT → REQUESTED 전이, 목록으로 이동
   const submitRequest = handleSubmit(async (values: SalesOrderInput) => {
     try {
-      await update.mutateAsync({ reqNo, input: values });
-      await submitReq.mutateAsync(reqNo);
+      await update.mutateAsync({ soNumber, input: values });
+      await submitReq.mutateAsync(soNumber);
       navigate("/sales-orders");
     } catch {
       // 실패 메시지는 에러 배너에서 표시
@@ -90,12 +84,20 @@ export function SalesOrderEditPage() {
 
   const handleDelete = async () => {
     try {
-      await del.mutateAsync(reqNo);
+      await del.mutateAsync(soNumber);
       navigate("/sales-orders");
     } catch {
       // 실패 메시지는 다이얼로그에서 표시
     }
   };
+
+  if (!sessionLoading && !isBranch) {
+    return (
+      <div className="p-10 text-center text-sm text-muted-foreground">
+        지점 발주 요청 수정은 지점 직원(BRANCH) 전용입니다.
+      </div>
+    );
+  }
 
   if (isLoading) {
     return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
@@ -114,7 +116,7 @@ export function SalesOrderEditPage() {
     return (
       <div className="flex flex-col items-center gap-3 p-10 text-center">
         <p className="text-sm text-muted-foreground">
-          {order.reqNo}는 임시저장(DRAFT) 상태에서만 수정할 수 있습니다.
+          {order.soNumber}는 임시저장(DRAFT) 상태에서만 수정할 수 있습니다.
         </p>
         <Button variant="outline" onClick={() => navigate("/sales-orders")}>
           목록으로 돌아가기
@@ -135,7 +137,7 @@ export function SalesOrderEditPage() {
           <div className="mt-1 flex items-center gap-3">
             <h1 className="text-2xl font-bold">발주 요청 수정</h1>
             <span className="rounded-md bg-muted px-2 py-0.5 text-sm font-medium">
-              {order.reqNo}
+              {order.soNumber}
             </span>
           </div>
         </div>
@@ -162,7 +164,6 @@ export function SalesOrderEditPage() {
         </div>
       </div>
 
-      {/* 저장/제출 실패 안내 */}
       {error && (
         <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {getApiErrorMessage(error)}
@@ -173,31 +174,28 @@ export function SalesOrderEditPage() {
       <div className="rounded-xl border bg-card p-5">
         <div className="mb-4 flex items-center gap-2">
           <p className="text-sm font-medium text-muted-foreground">요청 정보</p>
-          <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium">{order.reqNo}</span>
+          <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium">
+            {order.soNumber}
+          </span>
         </div>
 
         <div className="grid grid-cols-1 gap-5">
           <Field>
-            <FieldLabel>요청 지점</FieldLabel>
+            <FieldLabel>요청 지점 (출고창고)</FieldLabel>
             <p className="flex items-center gap-2 text-sm">
               <span className="text-muted-foreground">◇</span>
-              <span className="font-medium">{branch?.name ?? "—"}</span>
-              {branch && (
-                <span className="text-muted-foreground">
-                  {branch.code}
-                  {branch.region && ` · ${branch.region}`}
-                </span>
-              )}
+              <span className="font-medium">{order.warehouse.name}</span>
+              <span className="text-muted-foreground">{order.warehouse.code}</span>
             </p>
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="so-edit-memo">메모</FieldLabel>
+            <FieldLabel htmlFor="so-edit-note">메모</FieldLabel>
             <Textarea
-              id="so-edit-memo"
+              id="so-edit-note"
               rows={3}
               placeholder="요청 사유, 우선 출고 사항 등을 본사에 전달"
-              {...register("memo")}
+              {...register("note")}
             />
           </Field>
         </div>
@@ -205,7 +203,7 @@ export function SalesOrderEditPage() {
 
       {/* 요청 품목 */}
       <FormProvider {...form}>
-        <SalesOrderFormLines />
+        <SalesOrderFormLines warehouseCode={order.warehouse.code} />
       </FormProvider>
       <FieldError errors={[errors.lines]} />
 
@@ -222,7 +220,7 @@ export function SalesOrderEditPage() {
           <DialogHeader>
             <DialogTitle>발주 요청 삭제</DialogTitle>
             <DialogDescription>
-              {order.reqNo} 요청을 삭제하시겠어요? 이 작업은 되돌릴 수 없습니다.
+              {order.soNumber} 요청을 삭제하시겠어요? 이 작업은 되돌릴 수 없습니다.
             </DialogDescription>
           </DialogHeader>
           {del.error && <p className="text-sm text-destructive">{getApiErrorMessage(del.error)}</p>}

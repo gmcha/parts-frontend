@@ -1,51 +1,75 @@
 import { Plus, RefreshCw } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
+import { getApiErrorMessage } from "@/lib/apiError";
 
-import { useMyBranch } from "../api/salesOrderFormData";
-import { DEFAULT_SALES_ORDER_SORT, useSalesOrders } from "../api/salesOrders";
+import { useBranchKpis, useCreateForm, useSalesOrders } from "../api/salesOrders";
 import { SalesOrderFilters, type SalesOrderFilterValue } from "../components/SalesOrderFilters";
 import { SalesOrderStatsCards } from "../components/SalesOrderStatsCards";
 import { SalesOrderTable } from "../components/SalesOrderTable";
+import { useBranchUser } from "../hooks/useBranchUser";
 
 const PAGE_SIZE = 10;
 const INITIAL: SalesOrderFilterValue = {
   keyword: "",
   status: "ALL",
-  fromDate: "",
-  toDate: "",
-  sort: DEFAULT_SALES_ORDER_SORT,
+  startDate: "",
+  endDate: "",
 };
 
 export function SalesOrderListPage() {
   const navigate = useNavigate();
-  const branch = useMyBranch();
+  const { isBranch, isLoading: sessionLoading } = useBranchUser();
+
   const [filter, setFilter] = useState<SalesOrderFilterValue>(INITIAL);
+  const [keyword, setKeyword] = useState(""); // 디바운스된 검색어
   const [page, setPage] = useState(1);
 
-  const { data, isLoading, isFetching, refetch } = useSalesOrders({
-    ...filter,
-    page,
-    pageSize: PAGE_SIZE,
-  });
+  // 검색어는 입력이 멎으면(300ms) 조회 — 칸을 채울 때마다 자동 호출
+  useEffect(() => {
+    const t = setTimeout(() => setKeyword(filter.keyword.trim()), 300);
+    return () => clearTimeout(t);
+  }, [filter.keyword]);
+
+  // 필터(상태·기간·검색어)가 바뀌면 1페이지로
+  const changeFilter = (next: SalesOrderFilterValue) => {
+    setFilter(next);
+    setPage(1);
+  };
+
+  const { data: branch } = useCreateForm(isBranch);
+  const { data: stats, isLoading: kpiLoading } = useBranchKpis(isBranch);
+  const { data, isLoading, isFetching, refetch, error } = useSalesOrders(
+    {
+      keyword,
+      status: filter.status,
+      startDate: filter.startDate,
+      endDate: filter.endDate,
+      page,
+      pageSize: PAGE_SIZE,
+    },
+    isBranch,
+  );
+
+  if (!sessionLoading && !isBranch) {
+    return (
+      <div className="p-10 text-center text-sm text-muted-foreground">
+        지점 발주 요청은 지점 직원(BRANCH) 전용 화면입니다.
+      </div>
+    );
+  }
 
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
-  // 총 건수가 줄어 현재 page가 범위를 벗어나면 마지막 페이지로 보정
   if (page > totalPages) {
     setPage(totalPages);
   }
 
   const startIdx = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const endIdx = Math.min(page * PAGE_SIZE, total);
-
-  const changeFilter = (next: SalesOrderFilterValue) => {
-    setFilter(next);
-    setPage(1); // 필터 바뀌면 1페이지로
-  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -67,7 +91,7 @@ export function SalesOrderListPage() {
         </Button>
       </div>
 
-      <SalesOrderStatsCards stats={data?.stats} isLoading={isLoading} />
+      <SalesOrderStatsCards stats={stats} isLoading={kpiLoading} />
 
       <SalesOrderFilters value={filter} onChange={changeFilter} />
 
@@ -85,7 +109,11 @@ export function SalesOrderListPage() {
           </button>
         </div>
 
-        {isLoading ? (
+        {error ? (
+          <div className="p-10 text-center text-sm text-destructive">
+            {getApiErrorMessage(error)}
+          </div>
+        ) : isLoading ? (
           <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>
         ) : (
           <SalesOrderTable data={data?.items ?? []} />
