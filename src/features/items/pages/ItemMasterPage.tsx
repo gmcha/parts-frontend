@@ -40,7 +40,8 @@ export function ItemMasterPage() {
   // 조회 파라미터(page)와 UI를 같은 값으로 일치시키려면 page 자체가 유효해야 한다.
   // React 공식 "렌더 중 파생 상태 보정" 패턴 — 조건부라 수렴(무한 루프 아님).
   // (useEffect 동기화는 프로젝트 eslint react-hooks/set-state-in-effect 에 막혀 사용 불가)
-  if (page > totalPages) {
+  // data 도착 후에만 보정 — 로딩 중 total=0(→totalPages=1)에 page가 잘못 리셋되는 것 방지.
+  if (data && page > totalPages) {
     setPage(totalPages);
   }
 
