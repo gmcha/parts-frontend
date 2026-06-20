@@ -13,6 +13,8 @@ const menus = [
   { to: "/purchase-orders", label: "구매 발주" },
   // [procurement] vendors 추가분 (병합 시 충돌 주의)
   { to: "/vendors", label: "공급사" },
+  // [sales] sales-orders 추가분 (병합 시 충돌 주의)
+  { to: "/sales-orders", label: "지점 주문" },
   { to: "/users", label: "사용자" },
 ];
 
