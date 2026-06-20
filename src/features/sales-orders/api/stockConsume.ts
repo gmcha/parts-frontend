@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
+import { v7 as uuidv7 } from "uuid";
 
 import { api } from "@/lib/axios";
 
@@ -13,7 +14,8 @@ export interface ConsumeStockArgs {
 }
 
 // 재고 사용 (지점 출고) — POST /stocks/consume, 204 No Content.
-// 위험 명령이라 Idempotency-Key(UUIDv7 권장) 필수 — 호출마다 새 키 생성.
+// 위험 명령이라 Idempotency-Key 필수. Inventory 규약상 UUIDv7 MUST이므로
+// 브라우저 내장 crypto.randomUUID()(v4)가 아닌 uuid 라이브러리의 v7을 쓴다.
 // 전 항목 성공 또는 전체 롤백(all-or-nothing).
 export function useConsumeStock() {
   return useMutation({
@@ -21,7 +23,7 @@ export function useConsumeStock() {
       await api.post(
         "/stocks/consume",
         { warehouseCode, items },
-        { headers: { "Idempotency-Key": crypto.randomUUID() } },
+        { headers: { "Idempotency-Key": uuidv7() } },
       );
     },
   });

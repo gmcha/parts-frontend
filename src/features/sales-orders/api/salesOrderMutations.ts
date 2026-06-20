@@ -88,16 +88,13 @@ export interface ApproveSalesOrderArgs {
   toWarehouseCode: string; // 수신(출고) 창고
 }
 
-// 승인 — REQUESTED → SHIPPED (본사). 위험 명령이라 Idempotency-Key(UUIDv4) 필수.
+// 승인 — REQUESTED → SHIPPED (본사). 멱등은 Sales가 soNumber로 내부 처리하므로
+// 클라이언트가 Idempotency-Key를 보내지 않는다(헤더를 안 읽음).
 export function useApproveSalesOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ soNumber, toWarehouseCode }: ApproveSalesOrderArgs) => {
-      await api.patch(
-        `/sales-orders/${encodeURIComponent(soNumber)}/approve`,
-        { toWarehouseCode },
-        { headers: { "Idempotency-Key": crypto.randomUUID() } },
-      );
+      await api.patch(`/sales-orders/${encodeURIComponent(soNumber)}/approve`, { toWarehouseCode });
       return { soNumber };
     },
     onSuccess: ({ soNumber }) => {
@@ -131,15 +128,13 @@ export function useRejectSalesOrder() {
   });
 }
 
-// 입고 확인 — SHIPPED → DELIVERED (지점). 위험 명령이라 Idempotency-Key(UUIDv4) 필수.
-// 내부적으로 지점창고 입고(인벤토리)가 일어나므로 전량 입고만 지원(body 없음).
+// 입고 확인 — SHIPPED → DELIVERED (지점). 전량 입고만 지원(body 없음).
+// 멱등은 Sales가 soNumber로 내부 처리하므로 클라이언트가 Idempotency-Key를 보내지 않는다.
 export function useDeliverSalesOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (soNumber: string): Promise<{ soNumber: string }> => {
-      await api.patch(`/sales-orders/${encodeURIComponent(soNumber)}/deliver`, undefined, {
-        headers: { "Idempotency-Key": crypto.randomUUID() },
-      });
+      await api.patch(`/sales-orders/${encodeURIComponent(soNumber)}/deliver`);
       return { soNumber };
     },
     onSuccess: ({ soNumber }) => {
