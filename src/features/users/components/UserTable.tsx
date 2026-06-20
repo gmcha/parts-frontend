@@ -36,6 +36,10 @@ const columns = [
       </div>
     ),
   }),
+  ch.accessor("email", {
+    header: "이메일",
+    cell: (c) => <span className="text-muted-foreground">{c.getValue()}</span>,
+  }),
   ch.accessor("position", {
     header: "직급",
     cell: (c) => <span className="text-muted-foreground">{c.getValue() ?? "-"}</span>,

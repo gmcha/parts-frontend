@@ -1,4 +1,4 @@
-import { Download, Plus, RefreshCw } from "lucide-react";
+import { Download, RefreshCw } from "lucide-react";
 import { useState } from "react";
 
 import { Pagination } from "@/components/common/Pagination";
@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 
 import { useTenancyOptions, useUsers } from "../api/users";
+import { UserCreateModal } from "../components/UserCreateModal";
 import { UserFilters } from "../components/UserFilters";
 import { UserTable } from "../components/UserTable";
 import { INITIAL_USER_FILTER, type UserFilterValue } from "../filters";
@@ -47,10 +48,7 @@ export function UserListPage() {
             <Download className="size-4" />
             내보내기
           </Button>
-          <Button className="gap-1.5">
-            <Plus className="size-4" />
-            사용자 추가
-          </Button>
+          <UserCreateModal />
         </div>
       </div>
 
