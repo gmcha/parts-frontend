@@ -32,7 +32,8 @@ export function ItemMasterPage() {
   });
 
   const total = data?.total ?? 0;
-  const totalPages = data?.totalPages ?? 1;
+  // totalPages는 최소 1 보장 — 빈 결과(0건)에서 백엔드가 0을 줘도 page 보정이 0/음수로 안 새게.
+  const totalPages = Math.max(1, data?.totalPages ?? 1);
 
   // 총 건수가 줄어 현재 page가 범위를 벗어나면 마지막 페이지로 보정한다.
   // 조회 파라미터(page)와 UI를 같은 값으로 일치시키려면 page 자체가 유효해야 한다.
