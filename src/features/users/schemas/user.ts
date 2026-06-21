@@ -10,17 +10,63 @@ export const userRoleSchema = z.enum([
 
 export const userStatusSchema = z.enum(["ACTIVE", "PENDING", "SUSPENDED"]);
 
+export const tenancyTypeSchema = z.enum(["HQ", "BRANCH"]);
+
 export const userSchema = z.object({
   id: z.string(),
-  employeeNo: z.string(), // 사번
+  employeeNumber: z.string(), // 사번
   name: z.string(),
-  email: z.string().email(),
-  branch: z.string(), // 소속
+  email: z.string(),
+  position: z.string().nullable(), // 직급 (null 가능)
   role: userRoleSchema,
+  tenancyType: z.string(), // "HQ" | "BRANCH"
+  tenancyCode: z.string(), // 소속 코드 (WH-BR-001 / WH-HQ-001)
   status: userStatusSchema,
-  joinedAt: z.string(), // 가입일 (YYYY-MM-DD)
+  createdAt: z.string(), // ISO datetime
 });
 
 export type User = z.infer<typeof userSchema>;
 export type UserRole = z.infer<typeof userRoleSchema>;
 export type UserStatus = z.infer<typeof userStatusSchema>;
+
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const PASSWORD_RE = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/; // 8자+ 영문+숫자 (백엔드 정책과 동일)
+
+/** 사용자 추가 모달 폼. password는 직접 입력(pwMode="manual") 시에만 필수·정책 검증. */
+export const createUserSchema = z
+  .object({
+    employeeNumber: z.string().trim().min(1, "사번을 입력하세요"),
+    name: z.string().trim().min(1, "이름을 입력하세요"),
+    email: z
+      .string()
+      .trim()
+      .min(1, "이메일을 입력하세요")
+      .refine((v) => EMAIL_RE.test(v), "올바른 이메일 형식이 아닙니다"),
+    tenancyCode: z.string().min(1, "소속을 선택하세요"),
+    role: userRoleSchema,
+    position: z.string().optional(),
+    pwMode: z.enum(["auto", "manual"]),
+    password: z.string().optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.pwMode === "manual" && !PASSWORD_RE.test(v.password ?? "")) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["password"],
+        message: "8자 이상이며 영문과 숫자를 포함해야 합니다",
+      });
+    }
+  });
+
+export type CreateUserInput = z.infer<typeof createUserSchema>;
+
+/** 사용자 정보 수정 폼 (ADMIN). 이메일·사번은 불변이라 폼에 없음. */
+export const editUserSchema = z.object({
+  name: z.string().trim().min(1, "이름을 입력하세요"),
+  position: z.string().optional(),
+  role: userRoleSchema,
+  status: userStatusSchema,
+  tenancyCode: z.string().min(1, "소속을 선택하세요"),
+});
+
+export type EditUserInput = z.infer<typeof editUserSchema>;

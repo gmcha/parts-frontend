@@ -1,90 +1,134 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import z from "zod";
 
-import type { User, UserRole, UserStatus } from "../schemas/user";
+import { api } from "@/lib/axios";
+
+import type { UserFilterValue, UserSort } from "../filters";
+import type { CreateUserInput, EditUserInput } from "../schemas/user";
 import { userSchema } from "../schemas/user";
 
-// ───────── 임시 목업 데이터 (백엔드 연동 전까지) ─────────
-const BRANCHES = [
-  "HQ",
-  "서울 1창고",
-  "부산 2창고",
-  "인천 1창고",
-  "대구 1창고",
-  "광주 1창고",
-  "대전 1창고",
-];
-const ROLES: UserRole[] = ["ADMIN", "HQ_MANAGER", "HQ_STAFF", "BRANCH_MANAGER", "BRANCH_STAFF"];
-const SURNAMES = ["김", "이", "박", "최", "정", "한", "오", "윤", "서", "강", "조", "장"];
-const GIVEN = [
-  "성수",
-  "민호",
-  "서연",
-  "도윤",
-  "하늘",
-  "지우",
-  "세훈",
-  "가람",
-  "연우",
-  "주원",
-  "지민",
-  "현우",
-];
-
-const MOCK_USERS: User[] = Array.from({ length: 96 }, (_, i) => {
-  const n = i + 1;
-  return {
-    id: String(n),
-    employeeNo: `HMC${String(n).padStart(4, "0")}`,
-    name: SURNAMES[i % SURNAMES.length] + GIVEN[i % GIVEN.length],
-    email: `user${n}@hyundaiparts.com`,
-    branch: BRANCHES[i % BRANCHES.length],
-    role: ROLES[i % ROLES.length],
-    status: (i % 7 === 2 ? "PENDING" : i % 11 === 5 ? "SUSPENDED" : "ACTIVE") as UserStatus,
-    joinedAt: `20${22 + (i % 4)}-${String((i % 12) + 1).padStart(2, "0")}-${String((i % 27) + 1).padStart(2, "0")}`,
-  };
+const userPageSchema = z.object({
+  content: z.array(userSchema),
+  page: z.number(),
+  size: z.number(),
+  totalElements: z.number(),
+  totalPages: z.number(),
 });
-// ──────────────────────────────────────────────────
 
-export interface UserListParams {
-  keyword?: string;
-  role?: UserRole | "ALL";
-  status?: UserStatus | "ALL";
-  page: number;
-  pageSize: number;
-}
+export type UserPage = z.infer<typeof userPageSchema>;
 
-export interface UserListResult {
-  items: User[];
-  total: number;
-}
+/** 프론트 정렬 옵션 → Spring Data sort 파라미터. */
+const SORT_PARAM: Record<UserSort, string> = {
+  created_desc: "createdAt,desc",
+  created_asc: "createdAt,asc",
+  name_asc: "name,asc",
+  employee_asc: "employeeNumber,asc",
+};
 
-async function fetchUsers(params: UserListParams): Promise<UserListResult> {
-  // ▼ 실제 백엔드 연동 시엔 이 두 줄로 교체:
-  //   const { data } = await api.get('/users', { params })
-  //   return data
-  await new Promise((r) => setTimeout(r, 300)); // 네트워크 흉내
-
-  let rows = MOCK_USERS;
-  if (params.keyword) {
-    const kw = params.keyword.toLowerCase();
-    rows = rows.filter(
-      (u) => u.name.toLowerCase().includes(kw) || u.employeeNo.toLowerCase().includes(kw),
-    );
-  }
-  if (params.role && params.role !== "ALL") rows = rows.filter((u) => u.role === params.role);
-  if (params.status && params.status !== "ALL")
-    rows = rows.filter((u) => u.status === params.status);
-
-  const total = rows.length;
-  const start = (params.page - 1) * params.pageSize;
-  const items = rows.slice(start, start + params.pageSize).map((u) => userSchema.parse(u));
-  return { items, total };
-}
-
-export function useUsers(params: UserListParams) {
+/**
+ * 사용자 목록 (server-side 필터·정렬·페이징).
+ * 백엔드 GET /users?keyword=&role=&tenancyCode=&status=&sort=&page=&size= → Page 응답.
+ * page는 UI 1-base, 백엔드 0-base라 -1 변환.
+ */
+export function useUsers(filter: UserFilterValue, page: number, size = 10) {
   return useQuery({
-    queryKey: ["users", params], // params가 바뀌면 자동으로 다시 요청
-    queryFn: () => fetchUsers(params),
-    placeholderData: keepPreviousData, // 페이지 넘길 때 깜빡임 방지
+    queryKey: ["users", filter, page, size],
+    queryFn: async (): Promise<UserPage> => {
+      const params: Record<string, string | number> = {
+        page: page - 1,
+        size,
+        sort: SORT_PARAM[filter.sort],
+      };
+      const kw = filter.keyword.trim();
+      if (kw) params.keyword = kw;
+      if (filter.role !== "ALL") params.role = filter.role;
+      if (filter.tenancy !== "ALL") params.tenancyCode = filter.tenancy;
+      if (filter.status !== "ALL") params.status = filter.status;
+
+      const { data } = await api.get("/users", { params });
+      return userPageSchema.parse(data);
+    },
+    placeholderData: keepPreviousData, // 페이지/필터 전환 시 이전 결과 유지(깜빡임 방지)
+    staleTime: 60 * 1000,
+  });
+}
+
+const createUserResponseSchema = z.object({
+  id: z.string(),
+  employeeNumber: z.string(),
+  name: z.string(),
+  email: z.string(),
+  // 자동 발급 시에만 채워짐. 직접 입력이면 null.
+  tempPassword: z.string().nullable(),
+});
+
+export type CreateUserResult = z.infer<typeof createUserResponseSchema>;
+
+/** tenancyCode에서 tenancyType 유추 (소속 select 단일값 → 백엔드 2필드 보정). */
+function inferTenancyType(tenancyCode: string): "HQ" | "BRANCH" {
+  return /HQ/i.test(tenancyCode) ? "HQ" : "BRANCH";
+}
+
+/** 사용자 등록 (POST /users). 성공 시 목록 무효화. tempPassword 포함 응답 반환. */
+export function useCreateUser() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: CreateUserInput): Promise<CreateUserResult> => {
+      const { data } = await api.post("/users", {
+        employeeNumber: input.employeeNumber.trim(),
+        name: input.name.trim(),
+        email: input.email.trim(),
+        position: input.position?.trim() || null,
+        role: input.role,
+        tenancyType: inferTenancyType(input.tenancyCode),
+        tenancyCode: input.tenancyCode,
+        // 직접 입력일 때만 비번 전송, 자동이면 생략 → 백엔드가 임시비번 발급.
+        password: input.pwMode === "manual" ? input.password : undefined,
+      });
+      return createUserResponseSchema.parse(data);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["users"], refetchType: "all" }),
+  });
+}
+
+/** 사용자 정보 수정 (PUT /users/{id}, ADMIN). */
+export function useUpdateUser() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, input }: { id: string; input: EditUserInput }) => {
+      await api.put(`/users/${id}`, {
+        name: input.name.trim(),
+        position: input.position?.trim() || null,
+        role: input.role,
+        status: input.status,
+        tenancyType: inferTenancyType(input.tenancyCode),
+        tenancyCode: input.tenancyCode,
+      });
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["users"], refetchType: "all" }),
+  });
+}
+
+/** 비밀번호 초기화 (POST /users/{id}/password-reset, ADMIN). 임시비번 반환, 계정 PENDING 전환. */
+export function useResetUserPassword() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string): Promise<string> => {
+      const { data } = await api.post(`/users/${id}/password-reset`);
+      return z.object({ tempPassword: z.string() }).parse(data).tempPassword;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["users"], refetchType: "all" }),
+  });
+}
+
+/** 소속(tenancyCode) 필터 드롭다운 옵션. 목록과 별개로 전체 고유값을 받는다. */
+export function useTenancyOptions() {
+  return useQuery({
+    queryKey: ["users", "tenancies"],
+    queryFn: async (): Promise<string[]> => {
+      const { data } = await api.get("/users/tenancies");
+      return z.array(z.string()).parse(data);
+    },
+    staleTime: 5 * 60 * 1000,
   });
 }
