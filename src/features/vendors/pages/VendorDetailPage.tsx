@@ -2,6 +2,7 @@ import { Calendar, MapPin, Phone, Power, User } from "lucide-react";
 import { Link, useParams } from "react-router";
 
 import { Button } from "@/components/ui/button";
+import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useActivateVendor } from "../api/vendorMutations";
 import { useVendor, useVendorSupplyItems } from "../api/vendors";
@@ -20,7 +21,7 @@ export function VendorDetailPage() {
   const { vendorCode = "" } = useParams();
   const { data, isLoading } = useVendor(vendorCode);
   const { data: supplyItems } = useVendorSupplyItems(vendorCode);
-  const { mutate: activate, isPending: isActivating } = useActivateVendor();
+  const { mutate: activate, isPending: isActivating, error: activateError } = useActivateVendor();
 
   if (isLoading) {
     return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
@@ -72,6 +73,12 @@ export function VendorDetailPage() {
           )}
         </div>
       </div>
+
+      {activateError && (
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          {getApiErrorMessage(activateError)}
+        </div>
+      )}
 
       {vendor.status === "INACTIVE" && <VendorInactiveBanner info={vendor.deactivation} />}
 

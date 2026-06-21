@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useUpdateVendor } from "../api/vendorMutations";
 import type { CreateVendorInput, Vendor } from "../schemas/vendor";
@@ -21,7 +22,7 @@ import { createVendorSchema } from "../schemas/vendor";
 
 export function EditVendorDialog({ vendor }: { vendor: Vendor }) {
   const [open, setOpen] = useState(false);
-  const { mutateAsync, isPending } = useUpdateVendor();
+  const { mutateAsync, isPending, error } = useUpdateVendor();
 
   const defaultValues: CreateVendorInput = {
     name: vendor.name,
@@ -47,8 +48,12 @@ export function EditVendorDialog({ vendor }: { vendor: Vendor }) {
   }, [open]);
 
   const onSubmit = async (values: CreateVendorInput) => {
-    await mutateAsync({ code: vendor.code, input: values });
-    setOpen(false);
+    try {
+      await mutateAsync({ code: vendor.code, input: values });
+      setOpen(false);
+    } catch {
+      // 실패 메시지는 아래 배너에서 표시
+    }
   };
 
   return (
@@ -112,6 +117,8 @@ export function EditVendorDialog({ vendor }: { vendor: Vendor }) {
               </Field>
             </FieldGroup>
           </section>
+
+          {error && <p className="text-sm text-destructive">{getApiErrorMessage(error)}</p>}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
