@@ -29,7 +29,7 @@ const DEFAULT_VALUES: CreateVendorInput = {
 
 export function CreateVendorDialog() {
   const [open, setOpen] = useState(false);
-  const { mutateAsync, isPending, error } = useCreateVendor();
+  const { mutateAsync, isPending, error, reset: resetMutation } = useCreateVendor();
 
   const {
     register,
@@ -41,10 +41,13 @@ export function CreateVendorDialog() {
     defaultValues: DEFAULT_VALUES,
   });
 
-  // 모달이 닫히면 폼 초기화
+  // 모달이 닫히면 폼·뮤테이션 상태 초기화 (재오픈 시 이전 실패 에러 노출 방지)
   useEffect(() => {
-    if (!open) reset(DEFAULT_VALUES);
-  }, [open, reset]);
+    if (!open) {
+      reset(DEFAULT_VALUES);
+      resetMutation();
+    }
+  }, [open, reset, resetMutation]);
 
   const onSubmit = async (values: CreateVendorInput) => {
     try {
