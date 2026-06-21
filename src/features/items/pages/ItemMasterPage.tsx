@@ -1,7 +1,9 @@
 import { Plus, RefreshCw } from "lucide-react";
 import { useState } from "react";
 
+import { Pagination } from "@/components/common/Pagination";
 import { Button } from "@/components/ui/button";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 
 import { useItems } from "../api/items";
 import { ItemDetailPanel } from "../components/ItemDetailPanel";
@@ -21,8 +23,12 @@ export function ItemMasterPage() {
   const [page, setPage] = useState(1);
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
 
+  // 키워드는 타이핑마다 요청 나가지 않게 디바운스. 나머지(카테고리/상태/정렬)는 즉시 반영.
+  const debouncedKeyword = useDebouncedValue(filter.keyword, 300);
+
   const { data, isLoading, isFetching, refetch } = useItems({
     ...filter,
+    keyword: debouncedKeyword,
     page,
     pageSize: PAGE_SIZE,
   });
@@ -34,7 +40,8 @@ export function ItemMasterPage() {
   // 조회 파라미터(page)와 UI를 같은 값으로 일치시키려면 page 자체가 유효해야 한다.
   // React 공식 "렌더 중 파생 상태 보정" 패턴 — 조건부라 수렴(무한 루프 아님).
   // (useEffect 동기화는 프로젝트 eslint react-hooks/set-state-in-effect 에 막혀 사용 불가)
-  if (page > totalPages) {
+  // data 도착 후에만 보정 — 로딩 중 total=0(→totalPages=1)에 page가 잘못 리셋되는 것 방지.
+  if (data && page > totalPages) {
     setPage(totalPages);
   }
 
@@ -101,41 +108,7 @@ export function ItemMasterPage() {
             />
           )}
 
-          <div className="flex items-center justify-center gap-1 px-4 py-4">
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => p - 1)}
-            >
-              이전
-            </Button>
-            {Array.from({ length: totalPages }, (_, i) => i + 1)
-              .filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1)
-              .map((p, idx, arr) => (
-                <span key={p} className="flex items-center">
-                  {idx > 0 && p - arr[idx - 1] > 1 && (
-                    <span className="px-1 text-muted-foreground">…</span>
-                  )}
-                  <Button
-                    variant={p === page ? "default" : "ghost"}
-                    size="sm"
-                    className="min-w-9"
-                    onClick={() => setPage(p)}
-                  >
-                    {p}
-                  </Button>
-                </span>
-              ))}
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              다음
-            </Button>
-          </div>
+          <Pagination page={page} totalPages={totalPages} onChange={setPage} />
         </div>
 
         {isSplit && selectedCode && (
