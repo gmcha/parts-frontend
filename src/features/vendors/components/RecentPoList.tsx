@@ -7,6 +7,9 @@ export function RecentPoList({ data }: { data: RecentPo[] }) {
       <div className="mb-4 flex items-center justify-between">
         <p className="text-sm font-medium">최근 PO</p>
       </div>
+      {data.length === 0 && (
+        <p className="py-6 text-center text-sm text-muted-foreground">최근 발주 내역이 없습니다.</p>
+      )}
       <ul className="flex flex-col divide-y">
         {data.map((po) => (
           <li key={po.poNo} className="flex items-center justify-between gap-2 py-3">

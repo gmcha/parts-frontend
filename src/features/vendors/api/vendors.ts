@@ -12,22 +12,12 @@ import type {
   VendorStatus,
 } from "../schemas/vendor";
 import {
+  recentPoSchema,
   supplyItemSchema,
   vendorDetailStatsSchema,
   vendorListItemSchema,
   vendorSchema,
 } from "../schemas/vendor";
-
-// ───────── 임시 목업 데이터 (최근 PO는 백엔드 연동 전까지 유지) ─────────
-const MOCK_RECENT_PO: RecentPo[] = [
-  { poNo: "PO-2026-0421", status: "CONFIRMED", amount: 14_820_000, date: "2026-05-20" },
-  { poNo: "PO-2026-0417", status: "CONFIRMED", amount: 3_840_000, date: "2026-05-18" },
-  { poNo: "PO-2026-0405", status: "RECEIVED", amount: 8_640_000, date: "2026-05-14" },
-  { poNo: "PO-2026-0391", status: "RECEIVED", amount: 22_180_000, date: "2026-05-09" },
-  { poNo: "PO-2026-0377", status: "RECEIVED", amount: 18_320_000, date: "2026-05-02" },
-  { poNo: "PO-2026-0362", status: "RECEIVED", amount: 11_240_000, date: "2026-04-26" },
-];
-// ──────────────────────────────────────────────────
 
 // 백엔드 정렬 옵션과 1:1 (recentTrade=최근 거래순, code=코드순)
 export type VendorSort = "recentTrade" | "code";
@@ -159,22 +149,42 @@ interface VendorDetailStatsApiResponse {
   avgLeadTimeDays: number | null;
 }
 
+// 백엔드 공급사 최근 PO 응답 (VendorRecentPoResponse) — 발주된 것만(orderedAt 존재), 발주일 desc, size건
+interface VendorRecentPoApiResponse {
+  vendorCode: string;
+  items: {
+    poNumber: string;
+    status: string; // recentPoSchema.parse로 PoStatus(CONFIRMED|RECEIVED|CANCELED) 검증
+    totalAmount: number;
+    orderedAt: string; // OffsetDateTime
+  }[];
+}
+
 async function fetchVendorDetail(code: string): Promise<{
   vendor: Vendor;
   stats: VendorDetailStats;
   recentPo: RecentPo[];
 }> {
   // 기본 정보 + 통계 실연동 (공급 품목은 useVendorSupplyItems로 분리)
-  const [detailRes, statsRes] = await Promise.all([
+  const [detailRes, statsRes, recentPoRes] = await Promise.all([
     api.get<VendorDetailApiResponse>(`/vendors/${encodeURIComponent(code)}`),
     api.get<VendorDetailStatsApiResponse>(`/vendors/${encodeURIComponent(code)}/stats`),
+    api.get<VendorRecentPoApiResponse>(`/vendors/${encodeURIComponent(code)}/recent-po`, {
+      params: { size: 5 },
+    }),
   ]);
 
   return {
     vendor: toVendor(detailRes.data),
     stats: vendorDetailStatsSchema.parse(statsRes.data),
-    // TODO: 최근 PO는 다음 단계에서 실제 API로 교체 (현재 목업)
-    recentPo: MOCK_RECENT_PO,
+    recentPo: recentPoRes.data.items.map((it) =>
+      recentPoSchema.parse({
+        poNo: it.poNumber,
+        status: it.status,
+        amount: it.totalAmount,
+        date: it.orderedAt.slice(0, 10), // OffsetDateTime → YYYY-MM-DD
+      }),
+    ),
   };
 }
 
