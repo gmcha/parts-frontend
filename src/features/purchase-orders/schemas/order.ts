@@ -18,8 +18,7 @@ export const orderSchema = z.object({
   orderedAt: z.string(), // 발주일 (YYYY-MM-DD)
   expectedAt: z.string().nullable(), // 도착 예정일
   lineCount: z.number(), // 품목 수량(라인 수)
-  totalQty: z.number(), // 총 수량
-  unit: z.string(), // 총 수량 단위 (EA 등)
+  totalQty: z.number(), // 총 수량 (라인별 단위가 섞일 수 있어 합계 단위는 표시 안 함)
   totalAmount: z.number(), // 총 금액
   status: orderStatusSchema,
   createdAt: z.string(), // 생성일

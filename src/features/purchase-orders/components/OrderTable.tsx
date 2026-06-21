@@ -48,12 +48,7 @@ const columns = [
   ch.accessor("lineCount", { header: "품목 수량" }),
   ch.accessor("totalQty", {
     header: "총 수량",
-    cell: (c) => (
-      <span>
-        {c.getValue().toLocaleString("ko-KR")}{" "}
-        <span className="text-xs text-muted-foreground">{c.row.original.unit}</span>
-      </span>
-    ),
+    cell: (c) => <span>{c.getValue().toLocaleString("ko-KR")}</span>,
   }),
   ch.accessor("totalAmount", {
     header: "총 금액",
