@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { subDays } from "date-fns";
 
 import { api } from "@/lib/axios";
 
@@ -128,6 +129,31 @@ async function fetchStockSummary(sku: string): Promise<ItemStockSummary> {
   }
 }
 
+// ───────── inventory(8083) 최근 30일 출고 "건수" ─────────
+// 수량 합 집계 API 부재로 출고 "건수"로 대체 — report 응답의 totalElements만 쓴다.
+// size=1로 받아도 totalElements엔 전체 건수가 담긴다(content 미사용). 실패 시 null(=화면 "—").
+interface MovementReportApiResponse {
+  totalElements: number;
+}
+
+async function fetchShipped30dCount(sku: string): Promise<number | null> {
+  try {
+    const now = new Date();
+    const { data } = await api.get<MovementReportApiResponse>("/stock-movements/report", {
+      params: {
+        sku, // MovementSearchCondition.sku — 정확 매칭
+        type: "OUTBOUND",
+        from: subDays(now, 30).toISOString(), // OffsetDateTime
+        to: now.toISOString(),
+        size: 1,
+      },
+    });
+    return data.totalElements;
+  } catch {
+    return null;
+  }
+}
+
 // 백엔드 상세 응답 (ItemDetailResponse) — 목록 행 + 단가, 재고 집계는 별도(GET /api/stocks)
 interface ItemDetailApiResponse {
   id: number;
@@ -142,10 +168,11 @@ interface ItemDetailApiResponse {
 }
 
 async function fetchItemDetail(sku: string): Promise<ItemDetail> {
-  // 상세(item) + 재고 집계(inventory) 병렬 조회
-  const [detailRes, stock] = await Promise.all([
+  // 상세(item) + 재고 집계(inventory) + 30일 출고 건수(inventory) 병렬 조회
+  const [detailRes, stock, shipped30d] = await Promise.all([
     api.get<ItemDetailApiResponse>(`/items/${encodeURIComponent(sku)}`),
     fetchStockSummary(sku),
+    fetchShipped30dCount(sku),
   ]);
   const data = detailRes.data;
   return itemDetailSchema.parse({
@@ -161,7 +188,7 @@ async function fetchItemDetail(sku: string): Promise<ItemDetail> {
     totalStock: stock.totalStock,
     warehouseCount: stock.warehouseCount,
     shortageWarehouses: stock.shortageWarehouses,
-    shipped30d: null, // 최근 30일 출고는 다음 커밋(stock-movements)
+    shipped30d, // 최근 30일 출고 "건수"(수량 합 아님)
   });
 }
 
