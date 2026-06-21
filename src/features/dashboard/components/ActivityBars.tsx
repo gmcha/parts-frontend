@@ -11,7 +11,7 @@ export function ActivityBars({ data, total, blurred }: Props) {
   const max = Math.max(...data.map((d) => d.inbound + d.outbound + d.adjust), 1);
 
   return (
-    <div className="rounded-xl border bg-card p-5">
+    <div className="rounded-lg border border-border/40 p-5">
       <div className="flex items-baseline justify-between">
         <p className="text-sm font-medium text-muted-foreground">최근 7일 활동</p>
         <p className="text-2xl font-bold">
