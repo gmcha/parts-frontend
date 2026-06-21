@@ -12,9 +12,9 @@ const ch = createColumnHelper<Order>();
 
 const TODAY = format(new Date(), "yyyy-MM-dd"); // 로컬 기준(UTC 변환 시 자정 근처 하루 밀림 방지)
 
-/** 미입고 상태인데 도착 예정일이 지난 경우 강조 */
+/** 확정(발주)됐는데 도착 예정일이 지난 경우 강조 — 납기 지연. DRAFT(미발주)·RECEIVED·CANCELED는 제외 */
 function isOverdue(order: Order): boolean {
-  if (order.status === "RECEIVED" || order.status === "CANCELED") return false;
+  if (order.status !== "CONFIRMED") return false;
   return order.expectedAt !== null && order.expectedAt < TODAY;
 }
 
