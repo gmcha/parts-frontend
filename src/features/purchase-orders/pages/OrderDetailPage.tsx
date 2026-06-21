@@ -130,9 +130,9 @@ export function OrderDetailPage() {
         )}
       </div>
 
-      <CancelOrderDialog poNo={id} open={cancelOpen} onOpenChange={setCancelOpen} />
+      <CancelOrderDialog poNo={data.poNo} open={cancelOpen} onOpenChange={setCancelOpen} />
       <DeleteOrderDialog
-        poNo={id}
+        poNo={data.poNo}
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
         onDeleted={() => navigate("/purchase-orders")}
