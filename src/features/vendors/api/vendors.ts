@@ -163,29 +163,33 @@ interface VendorRecentPoApiResponse {
 async function fetchVendorDetail(code: string): Promise<{
   vendor: Vendor;
   stats: VendorDetailStats;
-  recentPo: RecentPo[];
 }> {
-  // 기본 정보 + 통계 실연동 (공급 품목은 useVendorSupplyItems로 분리)
-  const [detailRes, statsRes, recentPoRes] = await Promise.all([
+  // 기본 정보 + 통계만 실연동. 공급 품목·최근 PO는 별도 쿼리로 분리(실패해도 상세 페이지는 살림).
+  const [detailRes, statsRes] = await Promise.all([
     api.get<VendorDetailApiResponse>(`/vendors/${encodeURIComponent(code)}`),
     api.get<VendorDetailStatsApiResponse>(`/vendors/${encodeURIComponent(code)}/stats`),
-    api.get<VendorRecentPoApiResponse>(`/vendors/${encodeURIComponent(code)}/recent-po`, {
-      params: { size: 5 },
-    }),
   ]);
 
   return {
     vendor: toVendor(detailRes.data),
     stats: vendorDetailStatsSchema.parse(statsRes.data),
-    recentPo: recentPoRes.data.items.map((it) =>
-      recentPoSchema.parse({
-        poNo: it.poNumber,
-        status: it.status,
-        amount: it.totalAmount,
-        date: it.orderedAt.slice(0, 10), // OffsetDateTime → YYYY-MM-DD
-      }),
-    ),
   };
+}
+
+// 최근 PO — 독립 쿼리(실패해도 상세 페이지는 살아있게). 발주된 것만·CANCELED 포함·발주일 desc·top 5.
+async function fetchVendorRecentPo(code: string): Promise<RecentPo[]> {
+  const { data } = await api.get<VendorRecentPoApiResponse>(
+    `/vendors/${encodeURIComponent(code)}/recent-po`,
+    { params: { size: 5 } },
+  );
+  return data.items.map((it) =>
+    recentPoSchema.parse({
+      poNo: it.poNumber,
+      status: it.status,
+      amount: it.totalAmount,
+      date: it.orderedAt.slice(0, 10), // OffsetDateTime → YYYY-MM-DD
+    }),
+  );
 }
 
 // 백엔드 공급 품목 응답 (CommonResponse.Offset<VendorSupplyItemResponse>)
@@ -241,6 +245,14 @@ export function useVendorSupplyItems(code: string) {
   return useQuery({
     queryKey: ["vendors", "detail", code, "items"],
     queryFn: () => fetchVendorSupplyItems(code),
+    enabled: Boolean(code),
+  });
+}
+
+export function useVendorRecentPo(code: string) {
+  return useQuery({
+    queryKey: ["vendors", "detail", code, "recent-po"],
+    queryFn: () => fetchVendorRecentPo(code),
     enabled: Boolean(code),
   });
 }

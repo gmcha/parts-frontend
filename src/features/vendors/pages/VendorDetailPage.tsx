@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useActivateVendor } from "../api/vendorMutations";
-import { useVendor, useVendorSupplyItems } from "../api/vendors";
+import { useVendor, useVendorRecentPo, useVendorSupplyItems } from "../api/vendors";
 import { DeactivateVendorDialog } from "../components/DeactivateVendorDialog";
 import { EditVendorDialog } from "../components/EditVendorDialog";
 import { RecentPoList } from "../components/RecentPoList";
@@ -21,6 +21,11 @@ export function VendorDetailPage() {
   const { vendorCode = "" } = useParams();
   const { data, isLoading } = useVendor(vendorCode);
   const { data: supplyItems } = useVendorSupplyItems(vendorCode);
+  const {
+    data: recentPo,
+    isLoading: recentPoLoading,
+    isError: recentPoError,
+  } = useVendorRecentPo(vendorCode);
   const { mutate: activate, isPending: isActivating, error: activateError } = useActivateVendor();
 
   if (isLoading) {
@@ -35,7 +40,7 @@ export function VendorDetailPage() {
     );
   }
 
-  const { vendor, stats, recentPo } = data;
+  const { vendor, stats } = data;
   const items = supplyItems?.items ?? [];
   const itemCount = supplyItems?.total ?? 0;
 
@@ -161,7 +166,7 @@ export function VendorDetailPage() {
         </div>
 
         {/* 우측 사이드 */}
-        <RecentPoList data={recentPo} />
+        <RecentPoList data={recentPo ?? []} isLoading={recentPoLoading} isError={recentPoError} />
       </div>
     </div>
   );
