@@ -59,7 +59,7 @@ export function VendorDetailPage() {
         <div className="flex gap-2">
           <EditVendorDialog vendor={vendor} />
           {vendor.status === "ACTIVE" ? (
-            <DeactivateVendorDialog vendor={vendor} />
+            <DeactivateVendorDialog vendor={vendor} activePoCount={stats.activePo} />
           ) : (
             <Button
               variant="outline"

@@ -56,13 +56,9 @@ export const vendorSchema = z.object({
   code: z.string(), // VD-014
   name: z.string(),
   ceo: z.string(), // 대표자
-  bizNo: z.string(), // 사업자번호
   phone: z.string(),
   address: z.string(),
   status: vendorStatusSchema,
-  startedAt: z.string(), // 거래 시작일 (YYYY-MM-DD)
-  activePoCount: z.number(), // 진행중 PO
-  revenue30d: z.number(), // 최근 30일 거래액
   createdAt: z.string(),
   updatedAt: z.string(),
   deactivation: deactivationSchema.nullable(), // 비활성 처리 정보

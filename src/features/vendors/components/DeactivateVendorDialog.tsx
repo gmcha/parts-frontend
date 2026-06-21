@@ -25,15 +25,21 @@ import {
 
 const REASON_OPTIONS = deactivationReasonSchema.options;
 
-export function DeactivateVendorDialog({ vendor }: { vendor: Vendor }) {
+export function DeactivateVendorDialog({
+  vendor,
+  activePoCount,
+}: {
+  vendor: Vendor;
+  activePoCount: number;
+}) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<DeactivationReason | null>(null);
   const [note, setNote] = useState("");
   const { mutateAsync, isPending, error, reset } = useDeactivateVendor();
 
   // 진행 중 PO(DRAFT+CONFIRMED)가 있으면 백엔드가 비활성화를 막는다(VendorHasActivePoException).
-  // 미리 안내하고 버튼을 차단해 실패 요청 자체를 막는다.
-  const blockedByActivePo = vendor.activePoCount > 0;
+  // 미리 안내하고 버튼을 차단해 실패 요청 자체를 막는다. (진행중 PO 수는 상세 통계에서 전달받음)
+  const blockedByActivePo = activePoCount > 0;
 
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
@@ -75,7 +81,7 @@ export function DeactivateVendorDialog({ vendor }: { vendor: Vendor }) {
             <AlertTriangle className="mt-0.5 size-5 shrink-0 text-destructive" />
             <div className="text-sm">
               <p className="font-semibold text-destructive">
-                진행 중인 PO {vendor.activePoCount}건이 있어 비활성화할 수 없습니다.
+                진행 중인 PO {activePoCount}건이 있어 비활성화할 수 없습니다.
               </p>
               <p className="mt-1 text-muted-foreground">
                 해당 PO가 모두 <span className="font-medium text-foreground">입고 완료</span> 또는{" "}
