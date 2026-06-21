@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useCreateVendor } from "../api/vendorMutations";
 import type { CreateVendorInput } from "../schemas/vendor";
@@ -28,7 +29,7 @@ const DEFAULT_VALUES: CreateVendorInput = {
 
 export function CreateVendorDialog() {
   const [open, setOpen] = useState(false);
-  const { mutateAsync, isPending } = useCreateVendor();
+  const { mutateAsync, isPending, error } = useCreateVendor();
 
   const {
     register,
@@ -46,8 +47,12 @@ export function CreateVendorDialog() {
   }, [open, reset]);
 
   const onSubmit = async (values: CreateVendorInput) => {
-    await mutateAsync(values);
-    setOpen(false);
+    try {
+      await mutateAsync(values);
+      setOpen(false);
+    } catch {
+      // 실패 메시지는 아래 배너에서 표시
+    }
   };
 
   return (
@@ -116,6 +121,8 @@ export function CreateVendorDialog() {
           <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
             등록 후 공급 품목은 상세 화면에서 추가하실 수 있습니다.
           </p>
+
+          {error && <p className="text-sm text-destructive">{getApiErrorMessage(error)}</p>}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>

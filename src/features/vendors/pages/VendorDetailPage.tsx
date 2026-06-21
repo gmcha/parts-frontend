@@ -1,8 +1,8 @@
-import { differenceInMonths, parseISO } from "date-fns";
 import { Calendar, MapPin, Phone, Power, User } from "lucide-react";
 import { Link, useParams } from "react-router";
 
 import { Button } from "@/components/ui/button";
+import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useActivateVendor } from "../api/vendorMutations";
 import { useVendor, useVendorSupplyItems } from "../api/vendors";
@@ -17,22 +17,11 @@ function formatRevenueK(amount: number): string {
   return `₩${Math.round(amount / 1000).toLocaleString("ko-KR")}K`;
 }
 
-function formatDuration(startedAt: string): string {
-  const parsed = parseISO(startedAt);
-  if (Number.isNaN(parsed.getTime())) return "약 0개월";
-  const months = Math.max(0, differenceInMonths(new Date(), parsed));
-  const y = Math.floor(months / 12);
-  const m = months % 12;
-  if (y > 0 && m > 0) return `약 ${y}년 ${m}개월`;
-  if (y > 0) return `약 ${y}년`;
-  return `약 ${m}개월`;
-}
-
 export function VendorDetailPage() {
   const { vendorCode = "" } = useParams();
   const { data, isLoading } = useVendor(vendorCode);
   const { data: supplyItems } = useVendorSupplyItems(vendorCode);
-  const { mutate: activate, isPending: isActivating } = useActivateVendor();
+  const { mutate: activate, isPending: isActivating, error: activateError } = useActivateVendor();
 
   if (isLoading) {
     return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
@@ -70,7 +59,7 @@ export function VendorDetailPage() {
         <div className="flex gap-2">
           <EditVendorDialog vendor={vendor} />
           {vendor.status === "ACTIVE" ? (
-            <DeactivateVendorDialog vendor={vendor} />
+            <DeactivateVendorDialog vendor={vendor} activePoCount={stats.activePo} />
           ) : (
             <Button
               variant="outline"
@@ -84,6 +73,12 @@ export function VendorDetailPage() {
           )}
         </div>
       </div>
+
+      {activateError && (
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          {getApiErrorMessage(activateError)}
+        </div>
+      )}
 
       {vendor.status === "INACTIVE" && <VendorInactiveBanner info={vendor.deactivation} />}
 
@@ -145,12 +140,11 @@ export function VendorDetailPage() {
             </div>
             <div className="mt-5 border-t pt-5">
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Calendar className="size-3.5" /> 거래 시작
+                <Calendar className="size-3.5" /> 생성일
               </p>
-              <p className="mt-1 text-sm">{vendor.startedAt || "—"}</p>
-              {vendor.startedAt && (
-                <p className="text-xs text-muted-foreground">{formatDuration(vendor.startedAt)}</p>
-              )}
+              <p className="mt-1 text-sm">
+                {vendor.createdAt ? vendor.createdAt.slice(0, 10) : "—"}
+              </p>
             </div>
           </div>
 

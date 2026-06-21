@@ -150,6 +150,11 @@ export function useDeleteOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: deleteOrder,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["purchase-orders"], refetchType: "all" }),
+    onSuccess: (_data, poNo) => {
+      // 삭제된 상세는 캐시에서 제거 — 무효화가 삭제된 PO를 다시 GET해 404나는 것 방지
+      qc.removeQueries({ queryKey: ["purchase-orders", poNo] });
+      // 목록·통계 갱신
+      qc.invalidateQueries({ queryKey: ["purchase-orders"], refetchType: "all" });
+    },
   });
 }

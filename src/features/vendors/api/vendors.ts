@@ -136,13 +136,9 @@ function toVendor(d: VendorDetailApiResponse): Vendor {
     code: d.code,
     name: d.name,
     ceo: d.contactPerson, // 백엔드 contactPerson = 화면의 대표자
-    bizNo: "", // 백엔드 미제공
     phone: d.phone,
     address: d.address,
     status: d.active ? "ACTIVE" : "INACTIVE",
-    startedAt: "", // 백엔드 미제공 — 합성값 대신 빈 값(화면에서 미표시 처리)
-    activePoCount: 0, // TODO: 통계 API 연결 시 교체
-    revenue30d: 0, // TODO: 통계 API 연결 시 교체
     createdAt: toDateTime(d.createdAt),
     updatedAt: toDateTime(d.updatedAt),
     deactivation: d.active
