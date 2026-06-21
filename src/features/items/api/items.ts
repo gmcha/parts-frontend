@@ -15,7 +15,6 @@ export interface ItemListParams {
   status?: ItemStatus | "ALL";
   sort?: ItemSort;
   page: number;
-  pageSize: number;
 }
 
 export interface ItemListResult {
@@ -76,6 +75,7 @@ const SORT_BY: Record<ItemSort, string> = {
 };
 
 async function fetchItems(params: ItemListParams): Promise<ItemListResult> {
+  // 페이지 크기는 백엔드가 10으로 고정(size 파라미터 없음) — 프론트는 page만 보낸다.
   const { data } = await api.get<ItemListApiResponse>("/items", {
     params: {
       search: params.keyword?.trim() || undefined,
