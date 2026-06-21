@@ -1,3 +1,5 @@
+import { StatusBadge } from "@/components/common/StatusBadge";
+
 import type { UserStatus } from "../schemas/user";
 
 const STATUS_MAP: Record<UserStatus, { dot: string; text: string; bg: string }> = {
@@ -7,13 +9,5 @@ const STATUS_MAP: Record<UserStatus, { dot: string; text: string; bg: string }> 
 };
 
 export function UserStatusBadge({ status }: { status: UserStatus }) {
-  const s = STATUS_MAP[status];
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${s.bg} ${s.text}`}
-    >
-      <span className={`size-1.5 rounded-full ${s.dot}`} />
-      {status}
-    </span>
-  );
+  return <StatusBadge {...STATUS_MAP[status]} label={status} />;
 }

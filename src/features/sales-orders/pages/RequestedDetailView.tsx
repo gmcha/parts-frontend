@@ -161,13 +161,13 @@ export function RequestedDetailView({ order }: { order: SalesOrderDetail }) {
           <SalesOrderLinesReadonly lines={order.lines} showStock={false} />
 
           {order.note?.trim() && (
-            <div className="rounded-xl border bg-card p-5">
+            <div className="rounded-lg border border-border/40 p-5">
               <p className="mb-1 text-sm font-medium text-muted-foreground">요청 메모</p>
               <p className="text-sm whitespace-pre-wrap">{order.note}</p>
             </div>
           )}
 
-          <div className="flex items-center justify-between rounded-xl border bg-card px-5 py-4">
+          <div className="flex items-center justify-between rounded-lg border border-border/40 px-5 py-4">
             <p className="text-sm text-muted-foreground">
               총 라인 {order.totalLineCount}건 · 총 수량{" "}
               {order.totalItemQuantity.toLocaleString("ko-KR")}

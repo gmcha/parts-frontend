@@ -1,7 +1,8 @@
 import { RotateCcw } from "lucide-react";
 
+import { FilterBar } from "@/components/common/FilterBar";
+import { SearchInput } from "@/components/common/SearchInput";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -22,11 +23,11 @@ interface Props {
 
 export function UserFilters({ value, tenancyOptions, onChange, onReset }: Props) {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
-      <Input
+    <FilterBar>
+      <SearchInput
         placeholder="이름 또는 사번"
         value={value.keyword}
-        onChange={(e) => onChange({ ...value, keyword: e.target.value })}
+        onChange={(keyword) => onChange({ ...value, keyword })}
         className="w-56"
       />
       <Select
@@ -91,6 +92,6 @@ export function UserFilters({ value, tenancyOptions, onChange, onReset }: Props)
         <RotateCcw className="size-4" />
         초기화
       </Button>
-    </div>
+    </FilterBar>
   );
 }
