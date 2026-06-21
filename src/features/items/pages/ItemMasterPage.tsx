@@ -10,7 +10,6 @@ import { ItemDetailPanel } from "../components/ItemDetailPanel";
 import { ItemFilters, type ItemFilterValue } from "../components/ItemFilters";
 import { ItemTable } from "../components/ItemTable";
 
-const PAGE_SIZE = 10;
 const INITIAL_FILTER: ItemFilterValue = {
   keyword: "",
   category: "ALL",
@@ -30,7 +29,6 @@ export function ItemMasterPage() {
     ...filter,
     keyword: debouncedKeyword,
     page,
-    pageSize: PAGE_SIZE,
   });
 
   const total = data?.total ?? 0;
