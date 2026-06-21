@@ -13,7 +13,7 @@ export function SalesOrderLinesReadonly({
   const cols = showStock ? "grid-cols-[1fr_90px_110px_120px_120px]" : "grid-cols-[1fr_90px_110px]";
 
   return (
-    <div className="rounded-xl border bg-card">
+    <div className="rounded-lg border border-border/40">
       <div className="flex items-center gap-2 px-5 py-4">
         <p className="text-sm font-medium">요청 품목</p>
         <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">

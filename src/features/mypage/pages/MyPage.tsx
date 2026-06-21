@@ -49,7 +49,7 @@ export function MyPage() {
       </div>
 
       {/* 본인 정보 */}
-      <section className="rounded-xl border bg-card p-6">
+      <section className="rounded-lg border border-border/40 p-6">
         <div className="mb-5 flex items-center justify-between">
           <p className="text-sm font-medium text-muted-foreground">본인 정보</p>
           <span className="text-xs text-muted-foreground">본인 정보 수정은 관리자에게 문의</span>
@@ -76,7 +76,7 @@ export function MyPage() {
       </section>
 
       {/* 보안 */}
-      <section className="flex items-center justify-between rounded-xl border bg-card p-6">
+      <section className="flex items-center justify-between rounded-lg border border-border/40 p-6">
         <div className="flex items-center gap-4">
           <span className="text-sm text-muted-foreground">보안</span>
           <div>
@@ -91,7 +91,7 @@ export function MyPage() {
       </section>
 
       {/* 작업 이력 */}
-      <section className="rounded-xl border bg-card">
+      <section className="rounded-lg border border-border/40">
         <div className="flex items-center justify-between px-6 py-4">
           <p className="text-sm font-medium text-muted-foreground">작업 이력</p>
           <span className="text-xs text-muted-foreground">최근 5건</span>

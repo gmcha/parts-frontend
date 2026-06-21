@@ -132,7 +132,7 @@ export function OrderDetailPage() {
         {/* 좌측 본문 */}
         <div className="flex flex-col gap-6">
           {/* 주문 정보 */}
-          <div className="rounded-xl border bg-card p-5">
+          <div className="rounded-lg border border-border/40 p-5">
             <div className="mb-4 flex items-center justify-between">
               <p className="text-sm font-medium text-muted-foreground">주문 정보</p>
               <p className="text-xs text-muted-foreground">최종 수정 · {data.lastModifiedAt}</p>
@@ -175,7 +175,7 @@ export function OrderDetailPage() {
           </div>
 
           {/* 주문 품목 */}
-          <div className="rounded-xl border bg-card">
+          <div className="rounded-lg border border-border/40">
             <div className="flex items-center justify-between px-5 py-4">
               <div className="flex items-center gap-2">
                 <p className="text-sm font-medium">주문 품목</p>
