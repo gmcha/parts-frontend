@@ -93,16 +93,14 @@ async function fetchItems(params: ItemListParams): Promise<ItemListResult> {
   };
 }
 
-// ───────── inventory(8083) 재고 집계 ─────────
-// 백엔드 재고 행 (StockResponse) — 집계에 필요한 필드만. keyword는 sku/itemName containsIgnoreCase 검색
-interface StockApiRow {
+// ───────── inventory(8083) 재고 요약 ─────────
+// per-sku 재고 요약 (GET /api/stocks/summary) — 백엔드가 단일 쿼리로 집계해 내려줌. 응답 필드 1:1 매핑.
+// shortageWarehouses는 SHORTAGE(안전재고 미만)에 품절(NONE, 가용 0 이하)까지 포함한 부족 창고 수(백엔드 정의).
+interface StockSummaryApiResponse {
   sku: string;
-  currentStock: number;
-  status: "NORMAL" | "SHORTAGE";
-}
-
-interface StockApiResponse {
-  content: StockApiRow[];
+  totalStock: number;
+  warehouseCount: number;
+  shortageWarehouses: number;
 }
 
 interface ItemStockSummary {
@@ -111,18 +109,16 @@ interface ItemStockSummary {
   shortageWarehouses: number | null;
 }
 
-// sku의 창고별 재고를 모아 총현재고/보유창고/부족창고 집계.
-// 재고 서비스 장애 시에도 상세는 떠야 하므로 실패하면 null(=화면 "—")로 폴백.
+// 재고 서비스 장애/미배포 시에도 상세는 떠야 하므로 실패하면 null(=화면 "—")로 폴백.
 async function fetchStockSummary(sku: string): Promise<ItemStockSummary> {
   try {
-    const { data } = await api.get<StockApiResponse>("/stocks", {
-      params: { keyword: sku, size: 100 },
+    const { data } = await api.get<StockSummaryApiResponse>("/stocks/summary", {
+      params: { sku },
     });
-    const rows = data.content.filter((r) => r.sku === sku); // keyword가 부분일치라 정확 매칭
     return {
-      totalStock: rows.reduce((sum, r) => sum + r.currentStock, 0),
-      warehouseCount: rows.length,
-      shortageWarehouses: rows.filter((r) => r.status === "SHORTAGE").length,
+      totalStock: data.totalStock,
+      warehouseCount: data.warehouseCount,
+      shortageWarehouses: data.shortageWarehouses,
     };
   } catch {
     return { totalStock: null, warehouseCount: null, shortageWarehouses: null };
