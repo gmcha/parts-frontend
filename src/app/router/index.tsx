@@ -3,6 +3,11 @@ import { createBrowserRouter } from "react-router";
 import { RootLayout } from "@/components/common/RootLayout";
 import { RequireAuth } from "@/features/auth/components/RequireAuth";
 import { DashboardHome } from "@/features/dashboard/pages/DashboardHome";
+// [inventory] inventory 추가분 (병합 시 충돌 주의)
+import { MovementHistoryPage } from "@/features/inventory/pages/MovementHistoryPage";
+import { StockListPage } from "@/features/inventory/pages/StockListPage";
+import { WarehouseDetailPage } from "@/features/inventory/pages/WarehouseDetailPage";
+import { WarehouseListPage } from "@/features/inventory/pages/WarehouseListPage";
 // [item] items 추가분 (병합 시 충돌 주의)
 import { ItemMasterPage } from "@/features/items/pages/ItemMasterPage";
 import { MyPage } from "@/features/mypage/pages/MyPage";
@@ -34,6 +39,11 @@ export const router = createBrowserRouter([
           { path: "mypage", element: <MyPage /> },
           // [item] items 추가분 (병합 시 충돌 주의)
           { path: "items", element: <ItemMasterPage /> },
+          // [inventory] inventory 추가분 (병합 시 충돌 주의)
+          { path: "warehouses", element: <WarehouseListPage /> },
+          { path: "warehouses/:code", element: <WarehouseDetailPage /> },
+          { path: "stocks", element: <StockListPage /> },
+          { path: "stock-movements", element: <MovementHistoryPage /> },
           { path: "users", element: <UserListPage /> },
           // [procurement] vendors 추가분 (병합 시 충돌 주의)
           { path: "vendors", element: <VendorListPage /> },

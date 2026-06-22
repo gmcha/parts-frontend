@@ -1,0 +1,103 @@
+import { History } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router";
+
+import { Pagination } from "@/components/common/Pagination";
+
+import { useRecentAdjustCount, useStockCounts, useStockList } from "../api/stocks";
+import { StockDetailPanel } from "../components/StockDetailPanel";
+import { StockFilters, type StockFilterValue } from "../components/StockFilters";
+import { StockSummaryCards } from "../components/StockSummaryCards";
+import { StockTable } from "../components/StockTable";
+import type { StockListItem } from "../schemas/stock";
+
+const PAGE_SIZE = 20;
+
+const FILTER_INITIAL: StockFilterValue = {
+  keyword: "",
+  warehouseId: undefined,
+  status: "ALL",
+  sort: "itemName",
+};
+
+export function StockListPage() {
+  const [filter, setFilter] = useState<StockFilterValue>(FILTER_INITIAL);
+  const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState<StockListItem | null>(null);
+
+  const { data: counts, isLoading: countsLoading } = useStockCounts();
+  const { data: recentAdjust } = useRecentAdjustCount();
+  const { data, isLoading } = useStockList({ ...filter, page, pageSize: PAGE_SIZE });
+
+  const total = data?.total ?? 0;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const displayPage = Math.min(page, totalPages);
+  const startIdx = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const endIdx = Math.min(page * PAGE_SIZE, total);
+  const isSplit = selected !== null;
+
+  const changeFilter = (next: StockFilterValue) => {
+    setFilter(next);
+    setPage(1);
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex items-start justify-between">
+        <div>
+          <p className="text-sm text-muted-foreground">물류 관리 › 재고 › 재고 조회</p>
+          <h1 className="mt-1 text-2xl font-bold">재고 조회</h1>
+        </div>
+        <Link
+          to="/stock-movements"
+          className="flex items-center gap-1.5 rounded-md border border-border/40 px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          <History className="size-4" />
+          재고 이력
+        </Link>
+      </div>
+
+      <StockSummaryCards
+        counts={counts}
+        recentAdjustCount={recentAdjust}
+        isLoading={countsLoading}
+      />
+
+      <StockFilters
+        value={filter}
+        onChange={changeFilter}
+        onReset={() => changeFilter(FILTER_INITIAL)}
+      />
+
+      <div
+        className={isSplit ? "grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]" : "grid grid-cols-1"}
+      >
+        <div className="rounded-lg border border-border/40">
+          <div className="px-4 py-3 text-sm text-muted-foreground">
+            전체 {total.toLocaleString("ko-KR")}건 중 {startIdx}-{endIdx}
+          </div>
+
+          {isLoading ? (
+            <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>
+          ) : !data ? (
+            <div className="p-10 text-center text-sm text-muted-foreground">
+              데이터를 불러오지 못했습니다. 다시 시도해 주세요.
+            </div>
+          ) : total === 0 ? (
+            <div className="p-10 text-center text-sm text-muted-foreground">
+              조건에 맞는 재고가 없습니다.
+            </div>
+          ) : (
+            <StockTable data={data.items} selectedId={selected?.id} onSelect={setSelected} />
+          )}
+
+          <Pagination page={displayPage} totalPages={totalPages} onChange={setPage} />
+        </div>
+
+        {isSplit && selected && (
+          <StockDetailPanel stock={selected} onClose={() => setSelected(null)} />
+        )}
+      </div>
+    </div>
+  );
+}
