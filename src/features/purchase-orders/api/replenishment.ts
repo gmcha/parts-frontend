@@ -69,6 +69,24 @@ export function useReplenishCandidates() {
   return useQuery({ queryKey: ["replenish-candidates"], queryFn: fetchReplenishCandidates });
 }
 
+// 버튼 표시용 — 발주 필요(부족+품절) 건수만 가볍게 조회(size=1로 totalElements만).
+interface StockCountApiResponse {
+  totalElements: number;
+}
+async function fetchReplenishNeededCount(): Promise<number> {
+  const [shortage, none] = await Promise.all([
+    api.get<StockCountApiResponse>("/stocks", {
+      params: { status: "SHORTAGE", size: 1, page: 0 },
+    }),
+    api.get<StockCountApiResponse>("/stocks", { params: { status: "NONE", size: 1, page: 0 } }),
+  ]);
+  return shortage.data.totalElements + none.data.totalElements;
+}
+
+export function useReplenishNeededCount() {
+  return useQuery({ queryKey: ["replenish-needed-count"], queryFn: fetchReplenishNeededCount });
+}
+
 // ── 공급사별 발주 묶음 생성 ──
 export interface ReplenishOrderGroup {
   vendorCode: string;
