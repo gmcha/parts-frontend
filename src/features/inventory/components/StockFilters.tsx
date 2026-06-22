@@ -62,7 +62,13 @@ export function StockFilters({ value, onChange, onReset }: Props) {
         }
       >
         <SelectTrigger className="w-40">
-          <SelectValue placeholder="창고: 전체" />
+          <SelectValue>
+            {(v: string) =>
+              v === "ALL"
+                ? "창고: 전체"
+                : (warehouses?.find((w) => String(w.id) === v)?.name ?? "창고")
+            }
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="ALL">창고: 전체</SelectItem>

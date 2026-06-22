@@ -56,7 +56,13 @@ export function MovementFilters({ value, onChange, onReset }: Props) {
         }
       >
         <SelectTrigger className="w-36">
-          <SelectValue placeholder="창고: 전체" />
+          <SelectValue>
+            {(v: string) =>
+              v === "ALL"
+                ? "창고: 전체"
+                : (warehouses?.find((w) => String(w.id) === v)?.name ?? "창고")
+            }
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="ALL">창고: 전체</SelectItem>
@@ -74,7 +80,9 @@ export function MovementFilters({ value, onChange, onReset }: Props) {
         }
       >
         <SelectTrigger className="w-36">
-          <SelectValue placeholder="유형: 전체" />
+          <SelectValue>
+            {(v: string) => (v === "ALL" ? "유형: 전체" : MOVEMENT_TYPE_LABEL[v as MovementType])}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="ALL">유형: 전체</SelectItem>
