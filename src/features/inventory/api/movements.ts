@@ -64,26 +64,3 @@ export function useMovementReport(params: MovementReportParams) {
     placeholderData: keepPreviousData,
   });
 }
-
-// CSV 내보내기용 전량 조회 — 현재 필터로 페이지를 순회해 누적(과도한 양 방지 위해 상한).
-const EXPORT_CAP = 5000;
-
-export async function fetchAllMovementsForExport(
-  filter: Omit<MovementReportParams, "page" | "pageSize">,
-): Promise<Movement[]> {
-  const SIZE = 200;
-  const items: Movement[] = [];
-  let page = 0;
-  let totalPages = 1;
-
-  while (page < totalPages && items.length < EXPORT_CAP) {
-    const { data } = await api.get<MovementPageApiResponse>("/stock-movements/report", {
-      params: { ...reportQueryParams({ ...filter, page: 1, pageSize: SIZE }), page, size: SIZE },
-    });
-    items.push(...data.content.map((it) => movementSchema.parse(it)));
-    totalPages = data.totalPages;
-    page += 1;
-  }
-
-  return items;
-}

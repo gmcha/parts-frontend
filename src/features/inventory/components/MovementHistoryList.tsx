@@ -67,10 +67,10 @@ export function MovementHistoryList({ items }: { items: Movement[] }) {
         const rel = relativeLabel(g.date);
         return (
           <div key={g.date}>
-            <div className="flex items-center gap-2 bg-muted/30 px-4 py-2">
-              <span className="text-sm font-semibold">{g.date}</span>
+            <div className="flex items-center gap-2 border-y border-border/40 bg-muted/60 px-4 py-2.5">
+              <span className="text-sm font-semibold text-foreground">{g.date}</span>
               {rel && <span className="text-xs text-muted-foreground">{rel}</span>}
-              <span className="ml-1 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+              <span className="ml-1 rounded-full bg-background px-2 py-0.5 text-xs text-muted-foreground">
                 {g.items.length}건
               </span>
             </div>
