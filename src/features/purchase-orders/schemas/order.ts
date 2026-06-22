@@ -3,9 +3,9 @@ import { z } from "zod";
 export const orderStatusSchema = z.enum(["DRAFT", "CONFIRMED", "RECEIVED", "CANCELED"]);
 
 export const ORDER_STATUS_LABEL: Record<z.infer<typeof orderStatusSchema>, string> = {
-  DRAFT: "발주 준비",
-  CONFIRMED: "출고",
-  RECEIVED: "입고",
+  DRAFT: "임시저장",
+  CONFIRMED: "승인됨",
+  RECEIVED: "입고완료",
   CANCELED: "취소",
 };
 

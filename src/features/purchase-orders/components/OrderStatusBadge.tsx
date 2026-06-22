@@ -2,7 +2,7 @@ import { Ban, Check, FileText, type LucideIcon } from "lucide-react";
 
 import { StatusBadge } from "@/components/common/StatusBadge";
 
-import type { OrderStatus } from "../schemas/order";
+import { ORDER_STATUS_LABEL, type OrderStatus } from "../schemas/order";
 
 const STATUS_MAP: Record<OrderStatus, { text: string; bg: string; icon: LucideIcon }> = {
   DRAFT: { text: "text-muted-foreground", bg: "bg-muted", icon: FileText },
@@ -12,5 +12,5 @@ const STATUS_MAP: Record<OrderStatus, { text: string; bg: string; icon: LucideIc
 };
 
 export function OrderStatusBadge({ status }: { status: OrderStatus }) {
-  return <StatusBadge {...STATUS_MAP[status]} label={status} />;
+  return <StatusBadge {...STATUS_MAP[status]} label={ORDER_STATUS_LABEL[status]} />;
 }

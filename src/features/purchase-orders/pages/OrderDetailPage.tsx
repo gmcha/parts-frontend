@@ -13,7 +13,7 @@ import { OrderDetailLines } from "../components/OrderDetailLines";
 import { OrderHistoryTimeline } from "../components/OrderHistoryTimeline";
 import { OrderStatusBadge } from "../components/OrderStatusBadge";
 import { ReceiveOrderDialog } from "../components/ReceiveOrderDialog";
-import type { OrderStatus } from "../schemas/order";
+import { ORDER_STATUS_LABEL, type OrderStatus } from "../schemas/order";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -24,24 +24,19 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-const PROGRESS_STAGES = [
-  { status: "DRAFT", label: "발주 준비" },
-  { status: "CONFIRMED", label: "출고" },
-  { status: "RECEIVED", label: "입고" },
-] as const;
+// 진행 단계 (취소 제외). 라벨은 ORDER_STATUS_LABEL과 동기화.
+const PROGRESS_STAGES = ["DRAFT", "CONFIRMED", "RECEIVED"] as const;
 
 function ProgressStages({ status }: { status: OrderStatus }) {
   return (
     <div className="flex flex-wrap items-center gap-1">
       {PROGRESS_STAGES.map((stage, i) => (
-        <span key={stage.status} className="flex items-center gap-1">
+        <span key={stage} className="flex items-center gap-1">
           {i > 0 && <span className="text-muted-foreground">→</span>}
           <span
-            className={
-              stage.status === status ? "font-semibold text-blue-600" : "text-muted-foreground"
-            }
+            className={stage === status ? "font-semibold text-blue-600" : "text-muted-foreground"}
           >
-            {stage.label}
+            {ORDER_STATUS_LABEL[stage]}
           </span>
         </span>
       ))}

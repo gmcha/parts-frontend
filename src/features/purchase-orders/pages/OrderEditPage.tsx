@@ -109,7 +109,7 @@ export function OrderEditPage() {
     return (
       <div className="flex flex-col items-center gap-3 p-10 text-center">
         <p className="text-sm text-muted-foreground">
-          {order.poNo}는 발주 준비(DRAFT) 상태에서만 수정할 수 있습니다.
+          {order.poNo}는 임시저장(DRAFT) 상태에서만 수정할 수 있습니다.
         </p>
         <Button variant="outline" onClick={() => navigate(`/purchase-orders/${id}`)}>
           상세로 돌아가기
