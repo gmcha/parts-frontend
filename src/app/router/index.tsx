@@ -4,6 +4,7 @@ import { RootLayout } from "@/components/common/RootLayout";
 import { RequireAuth } from "@/features/auth/components/RequireAuth";
 import { DashboardHome } from "@/features/dashboard/pages/DashboardHome";
 // [inventory] inventory 추가분 (병합 시 충돌 주의)
+import { StockListPage } from "@/features/inventory/pages/StockListPage";
 import { WarehouseListPage } from "@/features/inventory/pages/WarehouseListPage";
 // [item] items 추가분 (병합 시 충돌 주의)
 import { ItemMasterPage } from "@/features/items/pages/ItemMasterPage";
@@ -38,6 +39,7 @@ export const router = createBrowserRouter([
           { path: "items", element: <ItemMasterPage /> },
           // [inventory] inventory 추가분 (병합 시 충돌 주의)
           { path: "warehouses", element: <WarehouseListPage /> },
+          { path: "stocks", element: <StockListPage /> },
           { path: "users", element: <UserListPage /> },
           // [procurement] vendors 추가분 (병합 시 충돌 주의)
           { path: "vendors", element: <VendorListPage /> },
