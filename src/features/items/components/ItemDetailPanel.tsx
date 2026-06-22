@@ -16,7 +16,7 @@ interface StatProps {
 
 function Stat({ label, value, hint }: StatProps) {
   return (
-    <div className="rounded-xl border bg-card p-4">
+    <div className="rounded-lg border border-border/40 p-4">
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className="mt-1.5 text-2xl font-bold">{value}</p>
       {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
@@ -44,7 +44,7 @@ export function ItemDetailPanel({ code, onClose }: Props) {
 
   if (isLoading || !item) {
     return (
-      <div className="rounded-xl border bg-card p-10 text-center text-sm text-muted-foreground">
+      <div className="rounded-lg border border-border/40 p-10 text-center text-sm text-muted-foreground">
         {isLoading ? "불러오는 중…" : "부품 정보를 불러오지 못했습니다."}
       </div>
     );
@@ -53,7 +53,7 @@ export function ItemDetailPanel({ code, onClose }: Props) {
   const isActive = item.status === "ACTIVE";
 
   return (
-    <div className="flex flex-col gap-5 rounded-xl border bg-card p-5">
+    <div className="flex flex-col gap-5 rounded-lg border border-border/40 p-5">
       {/* 헤더 */}
       <div className="flex items-start justify-between">
         <div>

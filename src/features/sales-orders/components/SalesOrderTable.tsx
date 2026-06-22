@@ -1,19 +1,7 @@
-import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+import { createColumnHelper } from "@tanstack/react-table";
 import { useNavigate } from "react-router";
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable } from "@/components/common/DataTable";
 
 import type { SalesOrder } from "../schemas/salesOrder";
 import { SalesOrderRowActions } from "./SalesOrderRowActions";
@@ -50,65 +38,22 @@ const columns = [
   }),
 ];
 
+// DRAFT·REQUESTED·SHIPPED·CANCELED·REJECTED 행은 상세로 이동 (상세에서 상태/권한별로 분기)
+const canOpen = (order: SalesOrder) =>
+  order.status === "DRAFT" ||
+  order.status === "REQUESTED" ||
+  order.status === "SHIPPED" ||
+  order.status === "CANCELED" ||
+  order.status === "REJECTED";
+
 export function SalesOrderTable({ data }: { data: SalesOrder[] }) {
   const navigate = useNavigate();
-  const table = useReactTable({ data, columns, getCoreRowModel: getCoreRowModel() });
-
-  // DRAFT·REQUESTED·SHIPPED·CANCELED·REJECTED 행은 상세로 이동 (상세에서 상태/권한별로 분기)
-  const canOpen = (order: SalesOrder) =>
-    order.status === "DRAFT" ||
-    order.status === "REQUESTED" ||
-    order.status === "SHIPPED" ||
-    order.status === "CANCELED" ||
-    order.status === "REJECTED";
-  const handleRowOpen = (order: SalesOrder) => {
-    if (canOpen(order)) navigate(`/sales-orders/${order.soNumber}`);
-  };
-
   return (
-    <Table>
-      <TableHeader>
-        {table.getHeaderGroups().map((hg) => (
-          <TableRow key={hg.id}>
-            {hg.headers.map((h) => (
-              <TableHead key={h.id}>
-                {flexRender(h.column.columnDef.header, h.getContext())}
-              </TableHead>
-            ))}
-          </TableRow>
-        ))}
-      </TableHeader>
-      <TableBody>
-        {table.getRowModel().rows.map((row) => {
-          const clickable = canOpen(row.original);
-          return (
-            <TableRow
-              key={row.id}
-              onClick={() => handleRowOpen(row.original)}
-              onKeyDown={(e) => {
-                // 행 자체에 포커스됐을 때만 — 내부 버튼(⋮)의 Enter/Space는 무시
-                if (
-                  clickable &&
-                  e.target === e.currentTarget &&
-                  (e.key === "Enter" || e.key === " ")
-                ) {
-                  e.preventDefault();
-                  handleRowOpen(row.original);
-                }
-              }}
-              tabIndex={clickable ? 0 : undefined}
-              role={clickable ? "link" : undefined}
-              className={clickable ? "cursor-pointer" : ""}
-            >
-              {row.getVisibleCells().map((cell) => (
-                <TableCell key={cell.id}>
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </TableCell>
-              ))}
-            </TableRow>
-          );
-        })}
-      </TableBody>
-    </Table>
+    <DataTable
+      data={data}
+      columns={columns}
+      onRowClick={(o) => navigate(`/sales-orders/${o.soNumber}`)}
+      rowClickable={canOpen}
+    />
   );
 }

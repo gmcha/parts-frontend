@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router";
 
+import { StatCard } from "@/components/common/StatCard";
+
 import { MOCK_ACTIVITY_7D, MOCK_ACTIVITY_TOTAL, MOCK_LOW_STOCK, useSoKpis } from "../api/dashboard";
 import { ActivityBars } from "../components/ActivityBars";
-import { StatCard } from "../components/StatCard";
 import { type TodoItem, TodoList } from "../components/TodoList";
 
 // 지점 할 일: 백엔드에 지점 전용 todos 엔드포인트가 없어 임시 목업.

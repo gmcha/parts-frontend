@@ -1,11 +1,11 @@
-import { Plus, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 
 import { Pagination } from "@/components/common/Pagination";
-import { Button } from "@/components/ui/button";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 
 import { useItems } from "../api/items";
+import { CreateItemDialog } from "../components/CreateItemDialog";
 import { ItemDetailPanel } from "../components/ItemDetailPanel";
 import { ItemFilters, type ItemFilterValue } from "../components/ItemFilters";
 import { ItemTable } from "../components/ItemTable";
@@ -58,11 +58,7 @@ export function ItemMasterPage() {
           <p className="text-sm text-muted-foreground">마스터 › 부품 마스터</p>
           <h1 className="mt-1 text-2xl font-bold">부품 마스터</h1>
         </div>
-        {/* 부품 추가 모달은 별도 담당 — 버튼 placeholder만 유지 (disabled) */}
-        <Button className="gap-1.5" disabled>
-          <Plus className="size-4" />
-          부품 추가
-        </Button>
+        <CreateItemDialog />
       </div>
 
       <ItemFilters
@@ -74,7 +70,7 @@ export function ItemMasterPage() {
       <div
         className={isSplit ? "grid grid-cols-1 gap-6 lg:grid-cols-[1fr_400px]" : "grid grid-cols-1"}
       >
-        <div className="rounded-xl border bg-card">
+        <div className="rounded-lg border border-border/40">
           <div className="flex items-center justify-between px-4 py-3">
             <span className="text-sm text-muted-foreground">
               총 {total.toLocaleString("ko-KR")}건

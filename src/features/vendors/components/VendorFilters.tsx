@@ -1,6 +1,5 @@
-import { Search } from "lucide-react";
-
-import { Input } from "@/components/ui/input";
+import { FilterBar } from "@/components/common/FilterBar";
+import { SearchInput } from "@/components/common/SearchInput";
 import {
   Select,
   SelectContent,
@@ -36,16 +35,13 @@ interface Props {
 
 export function VendorFilters({ value, onChange }: Props) {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
-      <div className="relative w-72">
-        <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          placeholder="공급사명 또는 공급사 코드"
-          value={value.keyword}
-          onChange={(e) => onChange({ ...value, keyword: e.target.value })}
-          className="pl-9"
-        />
-      </div>
+    <FilterBar>
+      <SearchInput
+        placeholder="공급사명 또는 공급사 코드"
+        value={value.keyword}
+        onChange={(keyword) => onChange({ ...value, keyword })}
+        className="w-72"
+      />
       <Select
         value={value.status}
         onValueChange={(v) => onChange({ ...value, status: v as VendorFilterValue["status"] })}
@@ -74,6 +70,6 @@ export function VendorFilters({ value, onChange }: Props) {
           </SelectContent>
         </Select>
       </div>
-    </div>
+    </FilterBar>
   );
 }

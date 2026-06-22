@@ -1,3 +1,5 @@
+import { StatCard } from "@/components/common/StatCard";
+
 import type { VendorStats } from "../api/vendors";
 
 interface Props {
@@ -16,19 +18,20 @@ export function VendorStatsCards({ stats, isLoading }: Props) {
   return (
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
       {CARDS.map((c) => (
-        <div key={c.key} className="rounded-xl border bg-card p-5">
-          <p className="text-sm text-muted-foreground">{c.label}</p>
-          <p className="mt-2 text-3xl font-bold">
-            {isLoading || !stats ? (
+        <StatCard
+          key={c.key}
+          label={c.label}
+          value={
+            isLoading || !stats ? (
               "—"
             ) : (
               <>
                 {stats[c.key].toLocaleString("ko-KR")}
                 <span className="ml-1 text-base font-medium text-muted-foreground">{c.unit}</span>
               </>
-            )}
-          </p>
-        </div>
+            )
+          }
+        />
       ))}
     </div>
   );

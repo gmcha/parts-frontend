@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
 
+import { StatCard } from "@/components/common/StatCard";
+
 import {
   type HqTodoTab,
   MOCK_ACTIVITY_7D,
@@ -10,7 +12,6 @@ import {
   usePoStats,
 } from "../api/dashboard";
 import { ActivityBars } from "../components/ActivityBars";
-import { StatCard } from "../components/StatCard";
 import { TodoList } from "../components/TodoList";
 
 export function HqDashboardPage() {
