@@ -28,7 +28,7 @@ const columns = [
   }),
   ch.accessor("status", {
     header: "상태",
-    cell: (c) => <SalesOrderStatusBadge status={c.getValue()} showCode />,
+    cell: (c) => <SalesOrderStatusBadge status={c.getValue()} />,
   }),
   ch.display({
     id: "actions",

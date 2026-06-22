@@ -14,18 +14,6 @@ const STATUS_MAP: Record<SalesOrderStatus, { text: string; bg: string; icon: Luc
   CANCELED: { text: "text-muted-foreground", bg: "bg-muted", icon: Ban },
 };
 
-// showCode=true면 한글 라벨 대신 상태 enum 코드(DRAFT/REQUESTED…)를 그대로 표시한다(목록 전용).
-export function SalesOrderStatusBadge({
-  status,
-  showCode = false,
-}: {
-  status: SalesOrderStatus;
-  showCode?: boolean;
-}) {
-  return (
-    <StatusBadge
-      {...STATUS_MAP[status]}
-      label={showCode ? status : SALES_ORDER_STATUS_LABEL[status]}
-    />
-  );
+export function SalesOrderStatusBadge({ status }: { status: SalesOrderStatus }) {
+  return <StatusBadge {...STATUS_MAP[status]} label={SALES_ORDER_STATUS_LABEL[status]} />;
 }
