@@ -60,13 +60,15 @@ export function CreateItemDialog() {
   const category = useWatch({ control, name: "category" });
   const unit = useWatch({ control, name: "unit" });
 
-  // 모달이 닫히면 폼·에러 초기화
+  // 모달이 닫히면 폼·에러 초기화.
+  // deps는 open만 — create는 매 렌더 새 객체라 넣으면 무한 루프(Maximum update depth), reset은 안정 참조.
   useEffect(() => {
     if (!open) {
       reset(DEFAULT_VALUES);
       create.reset();
     }
-  }, [open, reset, create]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const onSubmit = handleSubmit(async (values) => {
     try {
