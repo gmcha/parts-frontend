@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useLogout } from "@/features/auth/api/logout";
 import { useSession } from "@/features/auth/api/session";
 import { useRole } from "@/features/auth/hooks/useRole";
-import { ChatWidget } from "@/features/chat/components/ChatWidget";
+import { ChatDockLayout } from "@/features/chat/components/ChatDockLayout";
 
 // branchOnly 메뉴는 지점(BRANCH_*) 사용자에게만 노출한다.
 const menus = [
@@ -81,10 +81,9 @@ export function RootLayout() {
           </Button>
         </div>
       </aside>
-      <main className="flex-1 overflow-y-auto rounded-xl border border-border/40 bg-card/55 p-8 backdrop-blur-xl">
+      <ChatDockLayout>
         <Outlet />
-      </main>
-      <ChatWidget />
+      </ChatDockLayout>
     </div>
   );
 }
