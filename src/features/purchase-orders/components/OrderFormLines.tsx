@@ -40,7 +40,7 @@ export function OrderFormLines() {
   };
 
   return (
-    <div className="rounded-xl border bg-card">
+    <div className="rounded-lg border border-border/40">
       <div className="flex items-center justify-between px-5 py-4">
         <div className="flex items-center gap-2">
           <p className="text-sm font-medium">주문 품목</p>

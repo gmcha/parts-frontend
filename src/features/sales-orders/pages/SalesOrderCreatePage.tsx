@@ -114,7 +114,7 @@ export function SalesOrderCreatePage() {
       )}
 
       {/* 요청 정보 */}
-      <div className="rounded-xl border bg-card p-5">
+      <div className="rounded-lg border border-border/40 p-5">
         <div className="grid grid-cols-1 gap-5">
           <Field>
             <FieldLabel>요청 지점</FieldLabel>
@@ -152,7 +152,7 @@ export function SalesOrderCreatePage() {
       <FieldError errors={[errors.lines]} />
 
       {/* 합계 */}
-      <div className="flex items-center justify-between rounded-xl border bg-card px-5 py-4">
+      <div className="flex items-center justify-between rounded-lg border border-border/40 px-5 py-4">
         <p className="text-sm text-muted-foreground">
           총 라인 {lines.length}건 · 총 수량 {totalQty.toLocaleString("ko-KR")}
         </p>

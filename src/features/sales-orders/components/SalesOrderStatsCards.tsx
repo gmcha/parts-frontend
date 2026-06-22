@@ -1,3 +1,5 @@
+import { StatCard as StatCardBox } from "@/components/common/StatCard";
+
 export interface StatCard {
   label: string;
   value?: number;
@@ -20,15 +22,16 @@ export function SalesOrderStatsCards({
   return (
     <div className={`grid grid-cols-1 gap-4 ${GRID[cards.length] ?? "sm:grid-cols-3"}`}>
       {cards.map((c) => (
-        <div key={c.label} className="rounded-xl border bg-card p-5">
-          <p className="text-sm text-muted-foreground">
-            {c.label}
-            {c.hint && <span className="ml-1 text-xs text-muted-foreground/70">· {c.hint}</span>}
-          </p>
-          <p className="mt-2 text-3xl font-bold">
-            {isLoading || c.value == null ? "—" : c.value.toLocaleString("ko-KR")}
-          </p>
-        </div>
+        <StatCardBox
+          key={c.label}
+          label={
+            <>
+              {c.label}
+              {c.hint && <span className="ml-1 text-xs text-muted-foreground/70">· {c.hint}</span>}
+            </>
+          }
+          value={isLoading || c.value == null ? "—" : c.value.toLocaleString("ko-KR")}
+        />
       ))}
     </div>
   );
