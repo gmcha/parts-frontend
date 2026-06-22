@@ -1,4 +1,4 @@
-import { Calendar, MapPin, Phone, Power, User } from "lucide-react";
+import { Calendar, ChevronLeft, MapPin, Phone, Power, User } from "lucide-react";
 import { Link, useParams } from "react-router";
 
 import { Button } from "@/components/ui/button";
@@ -56,6 +56,13 @@ export function VendorDetailPage() {
             › {vendor.name}
           </p>
           <div className="mt-1 flex items-center gap-3">
+            <Link
+              to="/vendors"
+              aria-label="목록으로"
+              className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <ChevronLeft className="size-5" />
+            </Link>
             <h1 className="text-2xl font-bold">{vendor.name}</h1>
             <VendorStatusBadge status={vendor.status} />
             <span className="text-sm text-muted-foreground">{vendor.code}</span>
