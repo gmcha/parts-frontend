@@ -8,9 +8,11 @@ import {
 } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useSession } from "@/features/auth/api/session";
 import { cn } from "@/lib/utils";
 
-import { useSendChatMessage } from "../api/chat";
+import { resetConversation, useSendChatMessage } from "../api/chat";
+import { getConversationId, loadMessages, saveMessages } from "../storage";
 import { type ChatMessage, ChatPanel } from "./ChatPanel";
 
 type Side = "left" | "right" | "top" | "bottom";
@@ -32,27 +34,6 @@ const DEFAULT_DOCK_SIZE: Size = { width: 380, height: 320 };
 const SNAP_RATIO = 0.3; // 가장자리에서 이 비율 안쪽까지 끌면 그 변에 스냅(가운데는 플로팅).
 const DRAG_THRESHOLD = 4; // 이만큼 움직여야 드래그로 인정(클릭은 모드 변경 없음).
 const STORAGE_KEY = "erp-chat-dock";
-const MESSAGES_KEY = "erp-chat-messages";
-const MAX_PERSISTED_MESSAGES = 50;
-
-function isChatMessage(value: unknown): value is ChatMessage {
-  if (typeof value !== "object" || value === null) return false;
-  const role = (value as { role?: unknown }).role;
-  const text = (value as { text?: unknown }).text;
-  return (role === "user" || role === "assistant") && typeof text === "string";
-}
-
-// 새로고침해도 지난 대화를 보여주기 위해 transcript를 localStorage에 보관(최근 N개). AiChat 메모리와 짝.
-function loadMessages(): ChatMessage[] {
-  try {
-    const raw = localStorage.getItem(MESSAGES_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as unknown;
-    return Array.isArray(parsed) ? parsed.filter(isChatMessage).slice(-MAX_PERSISTED_MESSAGES) : [];
-  } catch {
-    return [];
-  }
-}
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 const isDockedMode = (mode: Mode): mode is Side =>
@@ -123,18 +104,18 @@ export function ChatDockLayout({ children }: { children: ReactNode }) {
   const chatBoxRef = useRef<HTMLDivElement>(null);
   const dragZoneRef = useRef<Side | null>(null);
 
-  const [messages, setMessages] = useState<ChatMessage[]>(loadMessages);
+  const { data: sessionUser } = useSession();
+  const userId = sessionUser?.id ?? "";
+  const [conversationId] = useState(() => getConversationId(userId));
+  const [messages, setMessages] = useState<ChatMessage[]>(() => loadMessages(userId));
   const [input, setInput] = useState("");
   const { mutate, isPending } = useSendChatMessage();
 
-  // transcript 영속 — 최근 N개만 저장(localStorage 비대화 방지).
+  // 사용자별 키로 transcript 저장 — 세션 미확정(userId 공백) 시엔 보류.
   useEffect(() => {
-    try {
-      localStorage.setItem(MESSAGES_KEY, JSON.stringify(messages.slice(-MAX_PERSISTED_MESSAGES)));
-    } catch {
-      // 저장 불가(프라이빗 모드 등) — 무시
-    }
-  }, [messages]);
+    if (!userId) return;
+    saveMessages(userId, messages);
+  }, [userId, messages]);
 
   const overlayMode = mode === "corner" || mode === "floating";
 
@@ -182,19 +163,31 @@ export function ChatDockLayout({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("keydown", handleKey);
   }, [open, isDragging]);
 
+  // "새 대화" — 로컬 transcript 비우고 서버 대화 메모리도 clear(같은 conversationId 재사용).
+  const handleNewChat = () => {
+    setMessages([]);
+    resetConversation(conversationId).catch(() => {
+      // 서버 clear 실패는 무시 — 로컬은 이미 초기화됨
+    });
+  };
+
   const handleSend = () => {
     const text = input.trim();
     if (!text || isPending) return;
     setMessages((prev) => [...prev, { role: "user", text }]);
     setInput("");
-    mutate(text, {
-      onSuccess: (res) => setMessages((prev) => [...prev, { role: "assistant", text: res.reply }]),
-      onError: () =>
-        setMessages((prev) => [
-          ...prev,
-          { role: "assistant", text: "오류가 발생했습니다. 잠시 후 다시 시도해주세요." },
-        ]),
-    });
+    mutate(
+      { message: text, conversationId },
+      {
+        onSuccess: (res) =>
+          setMessages((prev) => [...prev, { role: "assistant", text: res.reply }]),
+        onError: () =>
+          setMessages((prev) => [
+            ...prev,
+            { role: "assistant", text: "오류가 발생했습니다. 잠시 후 다시 시도해주세요." },
+          ]),
+      },
+    );
   };
 
   // X 버튼 / ESC — 창을 닫고 모드를 코너로 리셋한다(다시 열면 코너부터 시작).
@@ -356,6 +349,7 @@ export function ChatDockLayout({ children }: { children: ReactNode }) {
       onSend={handleSend}
       onClose={handleClose}
       onTogglePin={() => setPinned((prev) => !prev)}
+      onNewChat={handleNewChat}
       onHeaderPointerDown={startDrag}
     />
   );

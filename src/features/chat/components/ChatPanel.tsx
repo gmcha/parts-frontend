@@ -1,4 +1,4 @@
-import { Pin, Send, X } from "lucide-react";
+import { MessageSquarePlus, Pin, Send, X } from "lucide-react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,8 @@ interface ChatPanelProps {
   onSend: () => void;
   onClose: () => void;
   onTogglePin: () => void;
+  /** 새 대화 — 로컬 transcript 비우기 + 서버 대화 메모리 clear(같은 conversationId 재사용). */
+  onNewChat: () => void;
   /** 헤더(상단)를 끌면 어느 모드에서든 들려서 이동·도킹이 시작된다. */
   onHeaderPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => void;
 }
@@ -41,6 +43,7 @@ export function ChatPanel({
   onSend,
   onClose,
   onTogglePin,
+  onNewChat,
   onHeaderPointerDown,
 }: ChatPanelProps) {
   return (
@@ -51,6 +54,16 @@ export function ChatPanel({
       >
         <span className="font-medium">ERP 어시스턴트</span>
         <div className="flex items-center gap-0.5">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={onNewChat}
+            aria-label="새 대화"
+            title="새 대화 (대화 기록 비우기)"
+          >
+            <MessageSquarePlus className="size-4 text-muted-foreground" />
+          </Button>
           {showPin && (
             <Button
               type="button"
