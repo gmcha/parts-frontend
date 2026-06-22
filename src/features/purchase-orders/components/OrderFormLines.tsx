@@ -8,7 +8,8 @@ import type { ItemOption } from "../api/itemOptions";
 import type { CreateOrderInput } from "../schemas/order";
 import { ItemPicker } from "./ItemPicker";
 
-export const MAX_LINES = 30;
+// 백엔드 제약과 일치 — PurchaseOrderCreateRequest.lines @Size(max = 100)
+export const MAX_LINES = 100;
 
 const EMPTY_LINE: CreateOrderInput["lines"][number] = {
   partId: "",
