@@ -74,7 +74,14 @@ export function OrderListPage() {
         </div>
       </div>
 
-      <OrderStatsCards stats={data?.stats} isLoading={isLoading} />
+      <OrderStatsCards
+        stats={data?.stats}
+        isLoading={isLoading}
+        onStatusClick={(status) => {
+          setFilter((f) => ({ ...f, status }));
+          setPage(1);
+        }}
+      />
 
       <OrderFilters value={filter} onChange={changeFilter} />
 
