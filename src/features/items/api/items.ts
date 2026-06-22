@@ -3,8 +3,14 @@ import { subDays } from "date-fns";
 
 import { api } from "@/lib/axios";
 
-import type { ItemCategory, ItemDetail, ItemListItem, ItemStatus } from "../schemas/item";
-import { itemDetailSchema, itemListItemSchema } from "../schemas/item";
+import type {
+  CreatedItem,
+  ItemCategory,
+  ItemDetail,
+  ItemListItem,
+  ItemStatus,
+} from "../schemas/item";
+import { createdItemSchema, itemDetailSchema, itemListItemSchema } from "../schemas/item";
 
 // UI 정렬 옵션 (recentUpdated는 백엔드 updatedAt 미노출로 제거). 백엔드 매핑은 SORT_BY 참조.
 export type ItemSort = "recentCreated" | "code";
@@ -201,6 +207,20 @@ export function useItem(code: string) {
     queryKey: ["items", "detail", code],
     queryFn: () => fetchItemDetail(code),
     enabled: Boolean(code),
+  });
+}
+
+// GET /api/items/{sku} — 단건 조회 (수정 모달 prefill용). useItem(상세 집계)과 별개 키.
+async function fetchItemBySku(sku: string): Promise<CreatedItem> {
+  const { data } = await api.get(`/items/${encodeURIComponent(sku)}`);
+  return createdItemSchema.parse(data);
+}
+
+export function useItemBySku(sku: string | null) {
+  return useQuery({
+    queryKey: ["items", "single", sku],
+    queryFn: () => fetchItemBySku(sku as string),
+    enabled: Boolean(sku),
   });
 }
 
