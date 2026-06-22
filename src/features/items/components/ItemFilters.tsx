@@ -30,7 +30,6 @@ const STATUS_LABEL: Record<ItemFilterValue["status"], string> = {
 
 const SORT_LABEL: Record<ItemSort, string> = {
   recentCreated: "최근 등록 순",
-  recentUpdated: "최근 수정 순",
   code: "부품코드 순",
 };
 
@@ -99,7 +98,6 @@ export function ItemFilters({ value, onChange, onReset }: Props) {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="recentCreated">{SORT_LABEL.recentCreated}</SelectItem>
-            <SelectItem value="recentUpdated">{SORT_LABEL.recentUpdated}</SelectItem>
             <SelectItem value="code">{SORT_LABEL.code}</SelectItem>
           </SelectContent>
         </Select>
