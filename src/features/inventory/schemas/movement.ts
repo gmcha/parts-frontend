@@ -16,6 +16,16 @@ export const movementTypeSchema = z.enum([
   "ADJUST", // 재고 조정(실사·보정)
 ]);
 
+// 이동 유형별 한글 라벨 (이력 필터 드롭다운용) — 6종 그대로
+export const MOVEMENT_TYPE_LABEL: Record<MovementType, string> = {
+  OPENING: "기초재고",
+  INBOUND: "발주 입고",
+  OUTBOUND: "출고",
+  BRANCH_INBOUND: "지점 입고",
+  CONSUME: "지점 사용",
+  ADJUST: "조정",
+};
+
 // 이력 화면 배지는 입고/출고/조정 3종으로 묶어 표시 (docs D2 매핑 합의)
 export const MOVEMENT_GROUP = {
   INBOUND: "입고",

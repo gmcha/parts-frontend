@@ -1,4 +1,6 @@
+import { History } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router";
 
 import { Pagination } from "@/components/common/Pagination";
 
@@ -40,9 +42,18 @@ export function StockListPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <p className="text-sm text-muted-foreground">물류 관리 › 재고 › 재고 조회</p>
-        <h1 className="mt-1 text-2xl font-bold">재고 조회</h1>
+      <div className="flex items-start justify-between">
+        <div>
+          <p className="text-sm text-muted-foreground">물류 관리 › 재고 › 재고 조회</p>
+          <h1 className="mt-1 text-2xl font-bold">재고 조회</h1>
+        </div>
+        <Link
+          to="/stock-movements"
+          className="flex items-center gap-1.5 rounded-md border border-border/40 px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          <History className="size-4" />
+          재고 이력
+        </Link>
       </div>
 
       <StockSummaryCards
