@@ -102,26 +102,27 @@ interface FormItemApiResponse {
 const toDateTime = (v: string | null): string => (v ? v.slice(0, 16).replace("T", " ") : "");
 
 // 현재고/안전재고로 재고 수준 산출 (인벤토리 status가 없을 때의 표시용 기준).
+// 현재고 0 이하는 품절(NONE)로 본다 — 프론트엔 예약 수량이 없어 현재고를 가용 근사로 사용.
 export function levelFromStock(
   current: number | null | undefined,
   safety: number | null | undefined,
 ): StockLevel | null {
   if (current == null || safety == null) return null;
-  if (safety <= 0) return current <= 0 ? "SHORTAGE" : "NORMAL";
-  const ratio = current / safety;
-  if (ratio < 0.5) return "SHORTAGE";
-  if (ratio < 1) return "LOW";
+  if (current <= 0) return "NONE";
+  // 안전재고 미만이면 부족 (status의 0<가용<안전 SHORTAGE와 동일 기준).
+  if (safety > 0 && current < safety) return "SHORTAGE";
   return "NORMAL";
 }
 
 // 백엔드 재고 status → 화면 StockLevel. 인식 불가 값은 null(→ levelFromStock으로 폴백).
+// status는 가용(현재고 − 예약) 기준 generated column: 가용≤0 NONE / 0<가용<안전 SHORTAGE / 그 외 NORMAL.
 function statusToLevel(status: string | null | undefined): StockLevel | null {
   switch (status) {
-    case "SHORTAGE":
+    case "NONE":
     case "OUT_OF_STOCK":
+      return "NONE";
+    case "SHORTAGE":
       return "SHORTAGE";
-    case "LOW":
-      return "LOW";
     case "NORMAL":
     case "SUFFICIENT":
       return "NORMAL";
