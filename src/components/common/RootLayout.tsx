@@ -11,6 +11,9 @@ const menus = [
   { to: "/", label: "대시보드" },
   // [item] items 추가분 (병합 시 충돌 주의)
   { to: "/items", label: "부품 마스터" },
+  // [inventory] inventory 추가분 (병합 시 충돌 주의)
+  { to: "/warehouses", label: "창고" },
+  { to: "/stocks", label: "재고" },
   // [procurement] purchase-orders 추가분 (병합 시 충돌 주의)
   { to: "/purchase-orders", label: "구매 발주" },
   // [procurement] vendors 추가분 (병합 시 충돌 주의)
