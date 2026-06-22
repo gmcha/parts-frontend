@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
 import { Save, X } from "lucide-react";
-import { FormProvider, useForm, useWatch } from "react-hook-form";
+import { FormProvider, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
@@ -17,9 +17,12 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { getApiErrorMessage } from "@/lib/apiError";
 
+import { fetchItemOptionBySku } from "../api/itemOptions";
 import { useVendorOptions, useWarehouseOptions } from "../api/orderFormData";
 import { useCreateOrder } from "../api/orderMutations";
+import type { ShortageStock } from "../api/shortageStocks";
 import { OrderFormLines } from "../components/OrderFormLines";
+import { ShortageSuggestionPanel } from "../components/ShortageSuggestionPanel";
 import type { CreateOrderInput } from "../schemas/order";
 import { createOrderSchema } from "../schemas/order";
 
@@ -50,6 +53,9 @@ export function OrderCreatePage() {
     formState: { errors },
   } = form;
 
+  // 라인 배열은 OrderFormLines가 소유. 부족 제안 '담기'도 같은 배열에 append만 한다(append 전용이라 동기 안전).
+  const { append } = useFieldArray({ control, name: "lines" });
+
   const vendorId = useWatch({ control, name: "vendorId" });
   const warehouseId = useWatch({ control, name: "warehouseId" });
   const lines = useWatch({ control, name: "lines" });
@@ -58,6 +64,29 @@ export function OrderCreatePage() {
     (sum, l) => sum + (Number(l.qty) || 0) * (Number(l.unitPrice) || 0),
     0,
   );
+
+  // 부족 재고 제안: 선택된 입고 창고의 숫자 PK + 이미 담긴 라인 코드
+  const selectedWarehouse = warehouses.find((w) => w.id === warehouseId);
+  const lineCodes = (lines ?? []).map((l) => l.partCode).filter(Boolean);
+
+  // 제안 '담기' — 부족 sku를 부품 마스터에서 해석해 라인 추가(수량=부족분). append 전용(OrderFormLines와 동기).
+  const addShortage = async (item: ShortageStock) => {
+    if (lineCodes.includes(item.sku)) return;
+    const opt = await fetchItemOptionBySku(item.sku);
+    if (!opt) return; // 부품 마스터에 없으면 스킵
+    append({
+      partId: opt.id,
+      partCode: opt.code,
+      partName: opt.name,
+      unit: opt.unit,
+      qty: item.shortageQty,
+      unitPrice: opt.unitPrice,
+    });
+  };
+
+  const addAllShortage = async (items: ShortageStock[]) => {
+    for (const it of items) await addShortage(it);
+  };
 
   // 발주 등록은 항상 DRAFT 생성. 확정(CONFIRMED 전이)은 상세의 "발주 확정"에서 수행.
   const submit = handleSubmit(async (values: CreateOrderInput) => {
@@ -152,7 +181,7 @@ export function OrderCreatePage() {
           </Field>
 
           <Field>
-            <FieldLabel>납품 창고 *</FieldLabel>
+            <FieldLabel>입고 창고 *</FieldLabel>
             <Select
               value={warehouseId}
               onValueChange={(v) => setValue("warehouseId", v ?? "", { shouldValidate: true })}
@@ -161,7 +190,7 @@ export function OrderCreatePage() {
                 <SelectValue>
                   {(value: string) => {
                     const w = warehouses.find((x) => x.id === value);
-                    if (!w) return <span className="text-muted-foreground">납품 창고 선택</span>;
+                    if (!w) return <span className="text-muted-foreground">입고 창고 선택</span>;
                     return (
                       <span className="flex items-center gap-1.5">
                         {w.label}
@@ -194,6 +223,14 @@ export function OrderCreatePage() {
           </Field>
         </FieldGroup>
       </div>
+
+      {/* 부족 재고 제안 — 입고 창고 선택 시 그 아래 노출 (보조, 무시 가능) */}
+      <ShortageSuggestionPanel
+        warehouseId={selectedWarehouse?.warehouseId}
+        addedCodes={lineCodes}
+        onAdd={addShortage}
+        onAddAll={addAllShortage}
+      />
 
       {/* 주문 품목 */}
       <FormProvider {...form}>

@@ -166,7 +166,7 @@ export function OrderDetailPage() {
                 {data.vendorName}
                 <div className="text-xs text-muted-foreground">{data.vendorCode}</div>
               </Field>
-              <Field label="납품 창고">
+              <Field label="입고 창고">
                 {data.warehouseName}
                 <div className="text-xs text-muted-foreground">{data.warehouseCode}</div>
               </Field>
