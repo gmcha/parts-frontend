@@ -17,6 +17,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import type { ItemListItem } from "../schemas/item";
+import { ItemRowActions } from "./ItemRowActions";
 import { ItemStatusBadge } from "./ItemStatusBadge";
 
 const ch = createColumnHelper<ItemListItem>();
@@ -40,6 +41,12 @@ const detailColumns = [
   }),
   ch.accessor("createdAt", { header: "등록일" }),
 ];
+
+// 행 동작(수정) 메뉴 — 코드(sku)를 넘겨 수정 모달을 띄운다
+const actionsColumn = ch.display({
+  id: "actions",
+  cell: (c) => <ItemRowActions sku={c.row.original.code} />,
+});
 
 interface Props {
   data: ItemListItem[];
@@ -66,7 +73,9 @@ export function ItemTable({ data, selectedCode, onSelect, compact }: Props) {
         </button>
       ),
     });
-    return compact ? [codeColumn, nameColumn] : [codeColumn, nameColumn, ...detailColumns];
+    return compact
+      ? [codeColumn, nameColumn, actionsColumn]
+      : [codeColumn, nameColumn, ...detailColumns, actionsColumn];
   }, [compact, onSelect]);
 
   const table = useReactTable({
