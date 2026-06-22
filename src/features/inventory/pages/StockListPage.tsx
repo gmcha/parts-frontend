@@ -34,6 +34,7 @@ export function StockListPage() {
   const displayPage = Math.min(page, totalPages);
   const startIdx = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const endIdx = Math.min(page * PAGE_SIZE, total);
+  const isSplit = selected !== null;
 
   const changeFilter = (next: StockFilterValue) => {
     setFilter(next);
@@ -68,7 +69,9 @@ export function StockListPage() {
         onReset={() => changeFilter(FILTER_INITIAL)}
       />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
+      <div
+        className={isSplit ? "grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]" : "grid grid-cols-1"}
+      >
         <div className="rounded-lg border border-border/40">
           <div className="px-4 py-3 text-sm text-muted-foreground">
             전체 {total.toLocaleString("ko-KR")}건 중 {startIdx}-{endIdx}
@@ -91,7 +94,9 @@ export function StockListPage() {
           <Pagination page={displayPage} totalPages={totalPages} onChange={setPage} />
         </div>
 
-        <StockDetailPanel selected={selected} />
+        {isSplit && selected && (
+          <StockDetailPanel stock={selected} onClose={() => setSelected(null)} />
+        )}
       </div>
     </div>
   );

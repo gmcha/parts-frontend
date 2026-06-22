@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -58,31 +59,38 @@ function MovementRow({ m }: { m: Movement }) {
   );
 }
 
-export function StockDetailPanel({ selected }: { selected: StockListItem | null }) {
-  const [adjustOpen, setAdjustOpen] = useState(false);
-  const { data: rows } = useStocksBySku(selected?.sku ?? null);
-  const { data: movements } = useRecentMovementsBySku(selected?.sku ?? null);
+interface Props {
+  stock: StockListItem;
+  onClose: () => void;
+}
 
-  if (!selected) {
-    return (
-      <div className="flex h-full min-h-64 items-center justify-center rounded-lg border border-border/40 p-6 text-sm text-muted-foreground">
-        부품을 선택하면 상세 재고가 표시됩니다.
-      </div>
-    );
-  }
+export function StockDetailPanel({ stock, onClose }: Props) {
+  const [adjustOpen, setAdjustOpen] = useState(false);
+  const { data: rows } = useStocksBySku(stock.sku);
+  const { data: movements } = useRecentMovementsBySku(stock.sku);
 
   const totalStock = rows?.reduce((s, r) => s + r.currentStock, 0);
   const totalSafety = rows?.reduce((s, r) => s + r.safetyStock, 0);
 
   return (
     <div className="flex flex-col gap-5 rounded-lg border border-border/40 p-5">
-      <div>
-        <p className="text-xs font-medium tracking-wide text-muted-foreground">SELECTED ITEM</p>
-        <h2 className="mt-1 text-xl font-bold">{selected.itemName}</h2>
-        <p className="text-xs text-muted-foreground">
-          {selected.sku}
-          {selected.location ? ` · ${selected.location}` : ""}
-        </p>
+      <div className="flex items-start justify-between">
+        <div>
+          <p className="text-xs font-medium tracking-wide text-muted-foreground">SELECTED ITEM</p>
+          <h2 className="mt-1 text-xl font-bold">{stock.itemName}</h2>
+          <p className="text-xs text-muted-foreground">
+            {stock.sku}
+            {stock.location ? ` · ${stock.location}` : ""}
+          </p>
+        </div>
+        <button
+          type="button"
+          aria-label="상세 닫기"
+          onClick={onClose}
+          className="rounded-md p-1 text-muted-foreground hover:bg-muted"
+        >
+          <X className="size-4" />
+        </button>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
@@ -118,7 +126,7 @@ export function StockDetailPanel({ selected }: { selected: StockListItem | null 
         재고 조정
       </Button>
 
-      <AdjustStockDialog stock={selected} open={adjustOpen} onOpenChange={setAdjustOpen} />
+      <AdjustStockDialog stock={stock} open={adjustOpen} onOpenChange={setAdjustOpen} />
     </div>
   );
 }
