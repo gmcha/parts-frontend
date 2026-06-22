@@ -1,4 +1,4 @@
-import { Plus, RefreshCw } from "lucide-react";
+import { AlertTriangle, Plus, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -50,10 +50,20 @@ export function OrderListPage() {
           <p className="text-sm text-muted-foreground">› 구매 발주</p>
           <h1 className="mt-1 text-2xl font-bold">구매 주문</h1>
         </div>
-        <Button className="gap-1.5" onClick={() => navigate("/purchase-orders/new")}>
-          <Plus className="size-4" />
-          구매 주문 등록
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            className="gap-1.5"
+            onClick={() => navigate("/purchase-orders/replenish")}
+          >
+            <AlertTriangle className="size-4" />
+            발주 필요
+          </Button>
+          <Button className="gap-1.5" onClick={() => navigate("/purchase-orders/new")}>
+            <Plus className="size-4" />
+            구매 주문 등록
+          </Button>
+        </div>
       </div>
 
       <OrderStatsCards stats={data?.stats} isLoading={isLoading} />
