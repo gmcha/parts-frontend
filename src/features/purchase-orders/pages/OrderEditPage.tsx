@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
 import { Check, X } from "lucide-react";
 import { useEffect } from "react";
-import { FormProvider, useForm, useWatch } from "react-hook-form";
+import { FormProvider, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useNavigate, useParams } from "react-router";
 
 import { Button } from "@/components/ui/button";
@@ -51,6 +51,9 @@ export function OrderEditPage() {
     reset,
     formState: { errors },
   } = form;
+
+  // 라인 배열 단일 소유 → OrderFormLines에 내려줌 (등록 페이지와 동일 구조)
+  const { fields, append, remove } = useFieldArray({ control, name: "lines" });
 
   // 상세 조회 결과로 폼 프리필
   useEffect(() => {
@@ -246,7 +249,7 @@ export function OrderEditPage() {
 
       {/* 주문 품목 */}
       <FormProvider {...form}>
-        <OrderFormLines />
+        <OrderFormLines fields={fields} append={append} remove={remove} />
       </FormProvider>
       <FieldError errors={[errors.lines]} />
 

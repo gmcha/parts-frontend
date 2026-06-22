@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
-import { Save, X } from "lucide-react";
+import { AlertTriangle, Save, X } from "lucide-react";
 import { FormProvider, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router";
 
@@ -20,7 +20,7 @@ import { getApiErrorMessage } from "@/lib/apiError";
 import { fetchItemOptionBySku } from "../api/itemOptions";
 import { useVendorOptions, useWarehouseOptions } from "../api/orderFormData";
 import { useCreateOrder } from "../api/orderMutations";
-import type { ShortageStock } from "../api/shortageStocks";
+import { type ShortageStock, useWarehouseShortageCounts } from "../api/shortageStocks";
 import { OrderFormLines } from "../components/OrderFormLines";
 import { ShortageSuggestionPanel } from "../components/ShortageSuggestionPanel";
 import type { CreateOrderInput } from "../schemas/order";
@@ -38,6 +38,7 @@ export function OrderCreatePage() {
   const navigate = useNavigate();
   const { data: vendors = [] } = useVendorOptions();
   const { data: warehouses = [] } = useWarehouseOptions();
+  const { data: shortageCounts = {} } = useWarehouseShortageCounts();
   const { mutateAsync, isPending, error } = useCreateOrder();
 
   const form = useForm<CreateOrderInput>({
@@ -53,8 +54,8 @@ export function OrderCreatePage() {
     formState: { errors },
   } = form;
 
-  // 라인 배열은 OrderFormLines가 소유. 부족 제안 '담기'도 같은 배열에 append만 한다(append 전용이라 동기 안전).
-  const { append } = useFieldArray({ control, name: "lines" });
+  // 라인 배열 단일 소유 — OrderFormLines에 내려주고, 부족 제안 '담기'도 이 append를 공유(인스턴스 분리 금지).
+  const { fields, append, remove } = useFieldArray({ control, name: "lines" });
 
   const vendorId = useWatch({ control, name: "vendorId" });
   const warehouseId = useWatch({ control, name: "warehouseId" });
@@ -84,8 +85,21 @@ export function OrderCreatePage() {
     });
   };
 
+  // 전체 담기 — 부품 일괄 해석 후 배열로 한 번에 append (다중 append 레이스 방지)
   const addAllShortage = async (items: ShortageStock[]) => {
-    for (const it of items) await addShortage(it);
+    const opts = await Promise.all(items.map((it) => fetchItemOptionBySku(it.sku)));
+    const newLines = items
+      .map((it, i) => ({ it, opt: opts[i] }))
+      .filter(({ it, opt }) => opt !== null && !lineCodes.includes(it.sku))
+      .map(({ it, opt }) => ({
+        partId: opt!.id,
+        partCode: opt!.code,
+        partName: opt!.name,
+        unit: opt!.unit,
+        qty: it.shortageQty,
+        unitPrice: opt!.unitPrice,
+      }));
+    if (newLines.length > 0) append(newLines);
   };
 
   // 발주 등록은 항상 DRAFT 생성. 확정(CONFIRMED 전이)은 상세의 "발주 확정"에서 수행.
@@ -195,18 +209,33 @@ export function OrderCreatePage() {
                       <span className="flex items-center gap-1.5">
                         {w.label}
                         <span className="text-xs text-muted-foreground">{w.id}</span>
+                        {(shortageCounts[w.id] ?? 0) > 0 && (
+                          <span className="inline-flex items-center gap-1 rounded bg-amber-50 px-1.5 py-0.5 text-xs text-amber-700">
+                            <AlertTriangle className="size-3" />
+                            부족 {shortageCounts[w.id]}
+                          </span>
+                        )}
                       </span>
                     );
                   }}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                {warehouses.map((w) => (
-                  <SelectItem key={w.id} value={w.id}>
-                    {w.label}
-                    <span className="ml-1.5 text-xs text-muted-foreground">{w.id}</span>
-                  </SelectItem>
-                ))}
+                {warehouses.map((w) => {
+                  const sc = shortageCounts[w.id] ?? 0;
+                  return (
+                    <SelectItem key={w.id} value={w.id}>
+                      {w.label}
+                      <span className="ml-1.5 text-xs text-muted-foreground">{w.id}</span>
+                      {sc > 0 && (
+                        <span className="ml-2 inline-flex items-center gap-1 rounded bg-amber-50 px-1.5 py-0.5 text-xs text-amber-700">
+                          <AlertTriangle className="size-3" />
+                          부족 {sc}
+                        </span>
+                      )}
+                    </SelectItem>
+                  );
+                })}
               </SelectContent>
             </Select>
             <FieldError errors={[errors.warehouseId]} />
@@ -234,7 +263,7 @@ export function OrderCreatePage() {
 
       {/* 주문 품목 */}
       <FormProvider {...form}>
-        <OrderFormLines />
+        <OrderFormLines fields={fields} append={append} remove={remove} />
       </FormProvider>
       <FieldError errors={[errors.lines]} />
 

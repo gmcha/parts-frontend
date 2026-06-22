@@ -17,6 +17,7 @@ export interface ShortageStock {
 interface StockApiItem {
   sku: string;
   itemName: string;
+  warehouseCode: string;
   currentStock: number;
   reserved: number;
   availableStock: number;
@@ -28,10 +29,10 @@ interface StockPageApiResponse {
   totalPages: number;
 }
 
-// 특정 창고의 한 상태(SHORTAGE|NONE) 재고를 전 페이지 순회로 모은다 (집계 누락 방지)
+// 한 상태(SHORTAGE|NONE) 재고를 전 페이지 순회로 모은다. warehouseId 주면 그 창고만, 없으면 전사.
 async function fetchByStatus(
-  warehouseId: number,
   status: "SHORTAGE" | "NONE",
+  warehouseId?: number,
 ): Promise<StockApiItem[]> {
   const SIZE = 100;
   const items: StockApiItem[] = [];
@@ -69,13 +70,35 @@ export function useShortageStocks(warehouseId: number | undefined) {
     enabled: warehouseId !== undefined,
     queryFn: async (): Promise<ShortageStock[]> => {
       const [none, shortage] = await Promise.all([
-        fetchByStatus(warehouseId!, "NONE"),
-        fetchByStatus(warehouseId!, "SHORTAGE"),
+        fetchByStatus("NONE", warehouseId),
+        fetchByStatus("SHORTAGE", warehouseId),
       ]);
       return [
         ...none.map(toShortage).sort((a, b) => b.shortageQty - a.shortageQty),
         ...shortage.map(toShortage).sort((a, b) => b.shortageQty - a.shortageQty),
       ];
+    },
+  });
+}
+
+/**
+ * 창고별 부족(안전재고 미만 + 품절) 종수 — 입고 창고 드롭다운의 경고 배지용.
+ * warehouseCode → 부족 SKU 수. 전사 1회 조회 후 창고별로 집계(캐시).
+ */
+export function useWarehouseShortageCounts() {
+  return useQuery({
+    queryKey: ["po", "warehouse-shortage-counts"],
+    staleTime: 60_000,
+    queryFn: async (): Promise<Record<string, number>> => {
+      const [none, shortage] = await Promise.all([
+        fetchByStatus("NONE"),
+        fetchByStatus("SHORTAGE"),
+      ]);
+      const counts: Record<string, number> = {};
+      for (const s of [...none, ...shortage]) {
+        counts[s.warehouseCode] = (counts[s.warehouseCode] ?? 0) + 1;
+      }
+      return counts;
     },
   });
 }
