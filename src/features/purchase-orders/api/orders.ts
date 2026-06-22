@@ -73,7 +73,6 @@ function toOrder(it: PoListApiItem): Order {
     expectedAt: toDate(it.expectedArrival),
     lineCount: it.lineCount,
     totalQty: it.totalQuantity,
-    unit: "EA", // 목록 응답에 단위가 없어 기본값
     totalAmount: it.totalAmount,
     status: it.status,
     createdAt: orderedAt, // 목록 응답에 없어 발주일로 대체

@@ -2,7 +2,8 @@ import { z } from "zod";
 
 export const vendorStatusSchema = z.enum(["ACTIVE", "INACTIVE"]);
 
-export const poStatusSchema = z.enum(["DRAFT", "PENDING", "CONFIRMED", "RECEIVED"]);
+// 최근 PO는 발주된 것만(orderedAt 존재) → DRAFT 제외. 백엔드 PO 상태와 일치.
+export const poStatusSchema = z.enum(["CONFIRMED", "RECEIVED", "CANCELED"]);
 
 /** 공급사 상세 통계 (상세 조회 응답) */
 export const vendorDetailStatsSchema = z.object({
@@ -56,13 +57,9 @@ export const vendorSchema = z.object({
   code: z.string(), // VD-014
   name: z.string(),
   ceo: z.string(), // 대표자
-  bizNo: z.string(), // 사업자번호
   phone: z.string(),
   address: z.string(),
   status: vendorStatusSchema,
-  startedAt: z.string(), // 거래 시작일 (YYYY-MM-DD)
-  activePoCount: z.number(), // 진행중 PO
-  revenue30d: z.number(), // 최근 30일 거래액
   createdAt: z.string(),
   updatedAt: z.string(),
   deactivation: deactivationSchema.nullable(), // 비활성 처리 정보

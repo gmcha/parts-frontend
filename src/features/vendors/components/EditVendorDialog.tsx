@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useUpdateVendor } from "../api/vendorMutations";
 import type { CreateVendorInput, Vendor } from "../schemas/vendor";
@@ -21,7 +22,7 @@ import { createVendorSchema } from "../schemas/vendor";
 
 export function EditVendorDialog({ vendor }: { vendor: Vendor }) {
   const [open, setOpen] = useState(false);
-  const { mutateAsync, isPending } = useUpdateVendor();
+  const { mutateAsync, isPending, error, reset: resetMutation } = useUpdateVendor();
 
   const defaultValues: CreateVendorInput = {
     name: vendor.name,
@@ -40,15 +41,20 @@ export function EditVendorDialog({ vendor }: { vendor: Vendor }) {
     defaultValues,
   });
 
-  // 모달을 열 때마다 현재 공급사 값으로 채움
+  // 열 때 현재 공급사 값으로 채우고, 닫을 때 뮤테이션 상태 초기화 (재오픈 시 이전 실패 에러 노출 방지)
   useEffect(() => {
     if (open) reset(defaultValues);
+    else resetMutation();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   const onSubmit = async (values: CreateVendorInput) => {
-    await mutateAsync({ code: vendor.code, input: values });
-    setOpen(false);
+    try {
+      await mutateAsync({ code: vendor.code, input: values });
+      setOpen(false);
+    } catch {
+      // 실패 메시지는 아래 배너에서 표시
+    }
   };
 
   return (
@@ -112,6 +118,8 @@ export function EditVendorDialog({ vendor }: { vendor: Vendor }) {
               </Field>
             </FieldGroup>
           </section>
+
+          {error && <p className="text-sm text-destructive">{getApiErrorMessage(error)}</p>}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
