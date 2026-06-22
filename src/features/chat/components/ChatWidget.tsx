@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 import { useSendChatMessage } from "../api/chat";
+import { MarkdownMessage } from "./MarkdownMessage";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -91,7 +92,12 @@ export function ChatWidget() {
                       isUser ? "-right-0.5 bg-primary" : "-left-0.5 bg-muted",
                     )}
                   />
-                  <span className="relative whitespace-pre-wrap">{message.text}</span>
+                  {/* 사용자 입력은 평문, 어시스턴트 응답은 markdown(표·굵게·목록) 렌더 */}
+                  {isUser ? (
+                    <span className="relative whitespace-pre-wrap">{message.text}</span>
+                  ) : (
+                    <MarkdownMessage text={message.text} />
+                  )}
                 </div>
               </div>
             );
