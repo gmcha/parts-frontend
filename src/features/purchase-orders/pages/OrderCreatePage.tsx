@@ -26,12 +26,21 @@ import { ShortageSuggestionPanel } from "../components/ShortageSuggestionPanel";
 import type { CreateOrderInput } from "../schemas/order";
 import { createOrderSchema } from "../schemas/order";
 
+const EMPTY_LINE: CreateOrderInput["lines"][number] = {
+  partId: "",
+  partCode: "",
+  partName: "",
+  unit: "",
+  qty: 1,
+  unitPrice: 0,
+};
+
 const DEFAULT_VALUES: CreateOrderInput = {
   vendorId: "",
   expectedAt: "",
   warehouseId: "",
   memo: "",
-  lines: [{ partId: "", partCode: "", partName: "", unit: "", qty: 1, unitPrice: 0 }],
+  lines: [EMPTY_LINE],
 };
 
 export function OrderCreatePage() {
@@ -51,11 +60,12 @@ export function OrderCreatePage() {
     register,
     handleSubmit,
     setValue,
+    getValues,
     formState: { errors },
   } = form;
 
-  // 라인 배열 단일 소유 — OrderFormLines에 내려주고, 부족 제안 '담기'도 이 append를 공유(인스턴스 분리 금지).
-  const { fields, append, remove } = useFieldArray({ control, name: "lines" });
+  // 라인 배열 단일 소유 — OrderFormLines에 내려주고, 부족 제안 '담기'도 이 인스턴스를 공유(인스턴스 분리 금지).
+  const { fields, append, remove, replace } = useFieldArray({ control, name: "lines" });
 
   const vendorId = useWatch({ control, name: "vendorId" });
   const warehouseId = useWatch({ control, name: "warehouseId" });
@@ -70,27 +80,37 @@ export function OrderCreatePage() {
   const selectedWarehouse = warehouses.find((w) => w.id === warehouseId);
   const lineCodes = (lines ?? []).map((l) => l.partCode).filter(Boolean);
 
-  // 제안 '담기' — 부족 sku를 부품 마스터에서 해석해 라인 추가(수량=부족분). append 전용(OrderFormLines와 동기).
+  // 채워진 라인(부품 선택된 것)만 추림 — 빈 검색 라인은 항상 맨 아래로 보낸다
+  const filledLines = () => getValues("lines").filter((l) => l.partCode);
+
+  // 제안 '담기' — 부품 해석 후 [채워진 라인 + 신규 + 빈 라인]으로 재구성(중복 제외, 빈 라인은 맨 아래)
   const addShortage = async (item: ShortageStock) => {
-    if (lineCodes.includes(item.sku)) return;
     const opt = await fetchItemOptionBySku(item.sku);
     if (!opt) return; // 부품 마스터에 없으면 스킵
-    append({
-      partId: opt.id,
-      partCode: opt.code,
-      partName: opt.name,
-      unit: opt.unit,
-      qty: item.shortageQty,
-      unitPrice: opt.unitPrice,
-    });
+    const filled = filledLines();
+    if (filled.some((l) => l.partCode === opt.code)) return; // 중복 방지
+    replace([
+      ...filled,
+      {
+        partId: opt.id,
+        partCode: opt.code,
+        partName: opt.name,
+        unit: opt.unit,
+        qty: item.shortageQty,
+        unitPrice: opt.unitPrice,
+      },
+      { ...EMPTY_LINE },
+    ]);
   };
 
-  // 전체 담기 — 부품 일괄 해석 후 배열로 한 번에 append (다중 append 레이스 방지)
+  // 전체 담기 — 부품 일괄 해석 후 중복 제외하고 한 번에 재구성, 빈 검색 라인은 맨 아래
   const addAllShortage = async (items: ShortageStock[]) => {
     const opts = await Promise.all(items.map((it) => fetchItemOptionBySku(it.sku)));
+    const filled = filledLines();
+    const existing = new Set(filled.map((l) => l.partCode));
     const newLines = items
       .map((it, i) => ({ it, opt: opts[i] }))
-      .filter(({ it, opt }) => opt !== null && !lineCodes.includes(it.sku))
+      .filter(({ it, opt }) => opt !== null && !existing.has(it.sku))
       .map(({ it, opt }) => ({
         partId: opt!.id,
         partCode: opt!.code,
@@ -99,7 +119,8 @@ export function OrderCreatePage() {
         qty: it.shortageQty,
         unitPrice: opt!.unitPrice,
       }));
-    if (newLines.length > 0) append(newLines);
+    if (newLines.length === 0) return;
+    replace([...filled, ...newLines, { ...EMPTY_LINE }]);
   };
 
   // 발주 등록은 항상 DRAFT 생성. 확정(CONFIRMED 전이)은 상세의 "발주 확정"에서 수행.
