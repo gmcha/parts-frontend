@@ -5,13 +5,9 @@ import { Pagination } from "@/components/common/Pagination";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { getApiErrorMessage } from "@/lib/apiError";
 
-import { useHqKpis, useSalesOrders } from "../api/salesOrders";
+import { useHqKpis, useSalesOrders, useWarehouseOptions } from "../api/salesOrders";
 import { HqSalesOrderTable } from "../components/HqSalesOrderTable";
-import {
-  type BranchOption,
-  SalesOrderFilters,
-  type SalesOrderFilterValue,
-} from "../components/SalesOrderFilters";
+import { SalesOrderFilters, type SalesOrderFilterValue } from "../components/SalesOrderFilters";
 import { SalesOrderStatsCards, type StatCard } from "../components/SalesOrderStatsCards";
 
 const PAGE_SIZE = 10;
@@ -22,15 +18,6 @@ const INITIAL: SalesOrderFilterValue = {
   startDate: "",
   endDate: "",
 };
-
-// 지점 디렉터리(임시) — 조직 도메인 연동 전까지 본사 지점 필터용 목업.
-// 실제 연동 시 지점/창고 옵션 엔드포인트로 교체.
-const BRANCH_OPTIONS: BranchOption[] = [
-  { code: "WH-BR-001", name: "강남 1지점" },
-  { code: "WH-BR-002", name: "분당 1지점" },
-  { code: "WH-BR-003", name: "부산 1지점" },
-  { code: "WH-BR-004", name: "대구 1지점" },
-];
 
 // 본사(ADMIN/HQ_*) 발주 요청 목록.
 export function HqOrderListView() {
@@ -44,6 +31,9 @@ export function HqOrderListView() {
     setFilter(next);
     setPage(1);
   };
+
+  // 지점 필터 옵션 — 인벤토리 도메인의 지점(입고) 창고 목록.
+  const { data: branches = [] } = useWarehouseOptions("BRANCH_INBOUND");
 
   const { data: stats, isLoading: kpiLoading } = useHqKpis();
   const { data, isLoading, isFetching, refetch, error } = useSalesOrders({
@@ -82,7 +72,7 @@ export function HqOrderListView() {
         value={filter}
         onChange={changeFilter}
         keywordPlaceholder="요청번호, 부품명 코드, 지점명 검색"
-        branches={BRANCH_OPTIONS}
+        branches={branches}
       />
 
       <div className="rounded-xl border bg-card">

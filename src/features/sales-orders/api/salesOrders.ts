@@ -227,7 +227,11 @@ export function useHqKpis(enabled = true) {
   });
 }
 
-// ───────── 수신(출고) 창고 옵션 (본사 승인 화면) ─────────
+// ───────── 창고 옵션 (인벤토리 도메인 GET /warehouses/options) ─────────
+// operation으로 용도별 창고 목록을 받는다: OUTBOUND=수신(출고) 창고(본사 승인),
+// BRANCH_INBOUND=지점(입고) 창고(본사 목록 지점 필터).
+export type WarehouseOperation = "OUTBOUND" | "BRANCH_INBOUND";
+
 export interface WarehouseOption {
   code: string;
   name: string;
@@ -236,12 +240,12 @@ interface WarehouseOptionsApiResponse {
   content: { id: number; code: string; name: string }[];
 }
 
-export function useWarehouseOptions(enabled = true) {
+export function useWarehouseOptions(operation: WarehouseOperation = "OUTBOUND", enabled = true) {
   return useQuery({
-    queryKey: ["warehouse-options", "OUTBOUND"],
+    queryKey: ["warehouse-options", operation],
     queryFn: async (): Promise<WarehouseOption[]> => {
       const { data } = await api.get<WarehouseOptionsApiResponse>("/warehouses/options", {
-        params: { operation: "OUTBOUND" },
+        params: { operation },
       });
       return data.content.map((w) => ({ code: w.code, name: w.name }));
     },
