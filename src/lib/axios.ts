@@ -37,7 +37,7 @@ function redirectToLogin() {
 function createApiClient(): AxiosInstance {
   const instance = axios.create({
     baseURL: requireEnv("VITE_API_BASE_URL"), // 예: "/api"
-    timeout: 10000,
+    timeout: 60000,
     headers: { "Content-Type": "application/json" },
     withCredentials: true, // 세션 쿠키 동봉 (BFF 인증의 핵심)
   });
