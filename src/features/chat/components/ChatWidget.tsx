@@ -1,5 +1,5 @@
-import { MessageCircle, Send, X } from "lucide-react";
-import { type PointerEvent as ReactPointerEvent, useState } from "react";
+import { MessageCircle, Pin, Send, X } from "lucide-react";
+import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +19,7 @@ const DEFAULT_HEIGHT = 448;
 const MIN_WIDTH = 300;
 const MIN_HEIGHT = 360;
 const SIZE_STORAGE_KEY = "erp-chat-window-size";
+const PIN_STORAGE_KEY = "erp-chat-window-pinned";
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 interface ChatSize {
@@ -51,12 +52,48 @@ function saveSize(size: ChatSize) {
   }
 }
 
+function loadPinned(): boolean {
+  try {
+    return localStorage.getItem(PIN_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function savePinned(pinned: boolean) {
+  try {
+    localStorage.setItem(PIN_STORAGE_KEY, String(pinned));
+  } catch {
+    // 저장 불가 — 무시
+  }
+}
+
 export function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const { mutate, isPending } = useSendChatMessage();
   const [size, setSize] = useState<ChatSize>(loadSize);
+  const [isPinned, setIsPinned] = useState(loadPinned);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  const togglePinned = () => {
+    const next = !isPinned;
+    setIsPinned(next);
+    savePinned(next);
+  };
+
+  // 고정(pin)이 아닐 때만 채팅 창 바깥을 누르면 닫는다. 핸들·리사이즈는 패널의 자식이라 contains로 제외된다.
+  useEffect(() => {
+    if (!isOpen || isPinned) return;
+    const handleOutsidePointer = (event: PointerEvent) => {
+      if (panelRef.current && !panelRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", handleOutsidePointer);
+    return () => document.removeEventListener("pointerdown", handleOutsidePointer);
+  }, [isOpen, isPinned]);
 
   // 우하단 고정이라 위·왼쪽·좌상단 모서리를 끌면 그만큼 창이 커진다(화면 밖으로는 못 나감).
   const startResize = (event: ReactPointerEvent<HTMLDivElement>, axis: "x" | "y" | "xy") => {
@@ -125,6 +162,7 @@ export function ChatWidget() {
 
       {/* 챗 창 — 우하단에서 펼쳐짐 */}
       <div
+        ref={panelRef}
         style={{ width: size.width, height: size.height }}
         className={cn(
           "fixed bottom-6 right-6 flex flex-col rounded-lg border border-border/40 bg-card shadow-xl",
@@ -164,15 +202,33 @@ export function ChatWidget() {
 
         <div className="flex items-center justify-between border-b px-4 py-3">
           <span className="font-medium">ERP 어시스턴트</span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={() => setIsOpen(false)}
-            aria-label="챗봇 닫기"
-          >
-            <X className="size-4" />
-          </Button>
+          <div className="flex items-center gap-0.5">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={togglePinned}
+              aria-pressed={isPinned}
+              aria-label={isPinned ? "고정 해제" : "창 고정"}
+              title={isPinned ? "고정 해제" : "고정 — 바깥을 눌러도 닫히지 않음"}
+            >
+              <Pin
+                className={cn(
+                  "size-4 transition-colors",
+                  isPinned ? "fill-current text-primary" : "text-muted-foreground",
+                )}
+              />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsOpen(false)}
+              aria-label="챗봇 닫기"
+            >
+              <X className="size-4" />
+            </Button>
+          </div>
         </div>
 
         <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
