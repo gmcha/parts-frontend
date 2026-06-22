@@ -38,11 +38,12 @@ const columns = [
   }),
 ];
 
-// DRAFT·REQUESTED·SHIPPED·CANCELED·REJECTED 행은 상세로 이동 (상세에서 상태/권한별로 분기)
+// DRAFT·REQUESTED·SHIPPED·DELIVERED·CANCELED·REJECTED 행은 상세로 이동 (상세에서 상태/권한별로 분기)
 const canOpen = (order: SalesOrder) =>
   order.status === "DRAFT" ||
   order.status === "REQUESTED" ||
   order.status === "SHIPPED" ||
+  order.status === "DELIVERED" ||
   order.status === "CANCELED" ||
   order.status === "REJECTED";
 
