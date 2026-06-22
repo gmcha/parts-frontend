@@ -5,6 +5,32 @@ import remarkGfm from "remark-gfm";
 
 import { cn } from "@/lib/utils";
 
+import { ChartMessage } from "./ChartMessage";
+
+interface Segment {
+  kind: "md" | "chart";
+  value: string;
+}
+
+// 응답에서 ```chart 코드블록을 떼어내 차트로, 나머지는 markdown으로 렌더하기 위해 구간을 나눈다.
+function splitChartBlocks(text: string): Segment[] {
+  const regex = /```chart\s*\n([\s\S]*?)```/g;
+  const segments: Segment[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      segments.push({ kind: "md", value: text.slice(lastIndex, match.index) });
+    }
+    segments.push({ kind: "chart", value: match[1] ?? "" });
+    lastIndex = match.index + match[0].length;
+  }
+  if (lastIndex < text.length) {
+    segments.push({ kind: "md", value: text.slice(lastIndex) });
+  }
+  return segments.length > 0 ? segments : [{ kind: "md", value: text }];
+}
+
 /**
  * 어시스턴트 응답을 markdown으로 렌더한다 — Gemini가 표·**굵게**·목록·제목으로 답하는데 raw text로 두면
  * `|---|`·`**`·`#`이 그대로 노출되기 때문. remark-gfm으로 GFM(표·취소선·체크박스)을 지원한다.
@@ -42,11 +68,18 @@ export function MarkdownMessage({ text }: { text: string }) {
         "[&_hr]:my-2 [&_hr]:border-border/60",
       )}
     >
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkCjkFriendly, remarkCjkFriendlyGfmStrikethrough]}
-      >
-        {text}
-      </ReactMarkdown>
+      {splitChartBlocks(text).map((segment, index) =>
+        segment.kind === "chart" ? (
+          <ChartMessage key={index} json={segment.value} />
+        ) : segment.value.trim() ? (
+          <ReactMarkdown
+            key={index}
+            remarkPlugins={[remarkGfm, remarkCjkFriendly, remarkCjkFriendlyGfmStrikethrough]}
+          >
+            {segment.value}
+          </ReactMarkdown>
+        ) : null,
+      )}
     </div>
   );
 }
