@@ -1,4 +1,4 @@
-import { Ban, Check, Pencil, Trash2 } from "lucide-react";
+import { Ban, Check, ChevronLeft, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
@@ -89,6 +89,13 @@ export function OrderDetailPage() {
             › {data.poNo}
           </p>
           <div className="mt-1 flex items-center gap-3">
+            <Link
+              to="/purchase-orders"
+              aria-label="목록으로"
+              className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <ChevronLeft className="size-5" />
+            </Link>
             <h1 className="text-2xl font-bold">{data.poNo}</h1>
             <OrderStatusBadge status={data.status} />
           </div>
