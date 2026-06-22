@@ -102,26 +102,27 @@ interface FormItemApiResponse {
 const toDateTime = (v: string | null): string => (v ? v.slice(0, 16).replace("T", " ") : "");
 
 // 현재고/안전재고로 재고 수준 산출 (인벤토리 status가 없을 때의 표시용 기준).
+// 현재고 0 이하는 품절(NONE)로 본다 — 프론트엔 예약 수량이 없어 현재고를 가용 근사로 사용.
 export function levelFromStock(
   current: number | null | undefined,
   safety: number | null | undefined,
 ): StockLevel | null {
   if (current == null || safety == null) return null;
-  if (safety <= 0) return current <= 0 ? "SHORTAGE" : "NORMAL";
-  const ratio = current / safety;
-  if (ratio < 0.5) return "SHORTAGE";
-  if (ratio < 1) return "LOW";
+  if (current <= 0) return "NONE";
+  // 안전재고 미만이면 부족 (status의 0<가용<안전 SHORTAGE와 동일 기준).
+  if (safety > 0 && current < safety) return "SHORTAGE";
   return "NORMAL";
 }
 
 // 백엔드 재고 status → 화면 StockLevel. 인식 불가 값은 null(→ levelFromStock으로 폴백).
+// status는 가용(현재고 − 예약) 기준 generated column: 가용≤0 NONE / 0<가용<안전 SHORTAGE / 그 외 NORMAL.
 function statusToLevel(status: string | null | undefined): StockLevel | null {
   switch (status) {
-    case "SHORTAGE":
+    case "NONE":
     case "OUT_OF_STOCK":
+      return "NONE";
+    case "SHORTAGE":
       return "SHORTAGE";
-    case "LOW":
-      return "LOW";
     case "NORMAL":
     case "SUFFICIENT":
       return "NORMAL";
@@ -226,7 +227,11 @@ export function useHqKpis(enabled = true) {
   });
 }
 
-// ───────── 수신(출고) 창고 옵션 (본사 승인 화면) ─────────
+// ───────── 창고 옵션 (인벤토리 도메인 GET /warehouses/options) ─────────
+// operation으로 용도별 창고 목록을 받는다: OUTBOUND=수신(출고) 창고(본사 승인),
+// BRANCH_INBOUND=지점(입고) 창고(본사 목록 지점 필터).
+export type WarehouseOperation = "OUTBOUND" | "BRANCH_INBOUND";
+
 export interface WarehouseOption {
   code: string;
   name: string;
@@ -235,12 +240,12 @@ interface WarehouseOptionsApiResponse {
   content: { id: number; code: string; name: string }[];
 }
 
-export function useWarehouseOptions(enabled = true) {
+export function useWarehouseOptions(operation: WarehouseOperation = "OUTBOUND", enabled = true) {
   return useQuery({
-    queryKey: ["warehouse-options", "OUTBOUND"],
+    queryKey: ["warehouse-options", operation],
     queryFn: async (): Promise<WarehouseOption[]> => {
       const { data } = await api.get<WarehouseOptionsApiResponse>("/warehouses/options", {
-        params: { operation: "OUTBOUND" },
+        params: { operation },
       });
       return data.content.map((w) => ({ code: w.code, name: w.name }));
     },
