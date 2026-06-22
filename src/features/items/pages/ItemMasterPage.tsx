@@ -1,16 +1,15 @@
-import { Plus, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 
 import { Pagination } from "@/components/common/Pagination";
-import { Button } from "@/components/ui/button";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 
 import { useItems } from "../api/items";
+import { CreateItemDialog } from "../components/CreateItemDialog";
 import { ItemDetailPanel } from "../components/ItemDetailPanel";
 import { ItemFilters, type ItemFilterValue } from "../components/ItemFilters";
 import { ItemTable } from "../components/ItemTable";
 
-const PAGE_SIZE = 10;
 const INITIAL_FILTER: ItemFilterValue = {
   keyword: "",
   category: "ALL",
@@ -30,20 +29,13 @@ export function ItemMasterPage() {
     ...filter,
     keyword: debouncedKeyword,
     page,
-    pageSize: PAGE_SIZE,
   });
 
   const total = data?.total ?? 0;
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-
-  // 총 건수가 줄어 현재 page가 범위를 벗어나면 마지막 페이지로 보정한다.
-  // 조회 파라미터(page)와 UI를 같은 값으로 일치시키려면 page 자체가 유효해야 한다.
-  // React 공식 "렌더 중 파생 상태 보정" 패턴 — 조건부라 수렴(무한 루프 아님).
-  // (useEffect 동기화는 프로젝트 eslint react-hooks/set-state-in-effect 에 막혀 사용 불가)
-  // data 도착 후에만 보정 — 로딩 중 total=0(→totalPages=1)에 page가 잘못 리셋되는 것 방지.
-  if (data && page > totalPages) {
-    setPage(totalPages);
-  }
+  const totalPages = Math.max(1, data?.totalPages ?? 1);
+  // 렌더 중 setState(파생 상태 보정)는 네비게이션 transition을 bail시켜 라우팅을 멈추므로 금지.
+  // 대신 표시 페이지만 클램프한다(state는 그대로). 범위 밖이면 Pagination이 마지막 유효 페이지를 보여줌.
+  const displayPage = Math.min(page, totalPages);
 
   const changeFilter = (next: ItemFilterValue) => {
     setFilter(next);
@@ -59,11 +51,7 @@ export function ItemMasterPage() {
           <p className="text-sm text-muted-foreground">마스터 › 부품 마스터</p>
           <h1 className="mt-1 text-2xl font-bold">부품 마스터</h1>
         </div>
-        {/* 부품 추가 모달은 별도 담당 — 버튼 placeholder만 유지 (disabled) */}
-        <Button className="gap-1.5" disabled>
-          <Plus className="size-4" />
-          부품 추가
-        </Button>
+        <CreateItemDialog />
       </div>
 
       <ItemFilters
@@ -75,7 +63,7 @@ export function ItemMasterPage() {
       <div
         className={isSplit ? "grid grid-cols-1 gap-6 lg:grid-cols-[1fr_400px]" : "grid grid-cols-1"}
       >
-        <div className="rounded-xl border bg-card">
+        <div className="rounded-lg border border-border/40">
           <div className="flex items-center justify-between px-4 py-3">
             <span className="text-sm text-muted-foreground">
               총 {total.toLocaleString("ko-KR")}건
@@ -108,7 +96,7 @@ export function ItemMasterPage() {
             />
           )}
 
-          <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+          <Pagination page={displayPage} totalPages={totalPages} onChange={setPage} />
         </div>
 
         {isSplit && selectedCode && (

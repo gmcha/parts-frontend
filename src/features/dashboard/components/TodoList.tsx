@@ -31,7 +31,7 @@ export function TodoList({
   showBranch = true,
 }: Props) {
   return (
-    <div className="rounded-xl border bg-card">
+    <div className="rounded-lg border border-border/40">
       <div className="flex items-center justify-between px-5 py-4">
         <p className="text-sm font-medium">
           할 일 <span className="ml-1 text-muted-foreground">총 {totalCount}건</span>

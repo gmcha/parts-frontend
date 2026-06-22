@@ -104,7 +104,7 @@ export function OrderCreatePage() {
       )}
 
       {/* 주문 정보 */}
-      <div className="rounded-xl border bg-card p-5">
+      <div className="rounded-lg border border-border/40 p-5">
         <div className="mb-4 flex items-center gap-2">
           <p className="text-sm font-medium text-muted-foreground">주문 정보</p>
           <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
@@ -120,12 +120,24 @@ export function OrderCreatePage() {
               onValueChange={(v) => setValue("vendorId", v ?? "", { shouldValidate: true })}
             >
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="공급사 선택" />
+                <SelectValue>
+                  {(value: string) => {
+                    const vendor = vendors.find((x) => x.id === value);
+                    if (!vendor) return <span className="text-muted-foreground">공급사 선택</span>;
+                    return (
+                      <span className="flex items-center gap-1.5">
+                        {vendor.label}
+                        <span className="text-xs text-muted-foreground">{vendor.id}</span>
+                      </span>
+                    );
+                  }}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {vendors.map((v) => (
                   <SelectItem key={v.id} value={v.id}>
                     {v.label}
+                    <span className="ml-1.5 text-xs text-muted-foreground">{v.id}</span>
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -146,12 +158,24 @@ export function OrderCreatePage() {
               onValueChange={(v) => setValue("warehouseId", v ?? "", { shouldValidate: true })}
             >
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="납품 창고 선택" />
+                <SelectValue>
+                  {(value: string) => {
+                    const w = warehouses.find((x) => x.id === value);
+                    if (!w) return <span className="text-muted-foreground">납품 창고 선택</span>;
+                    return (
+                      <span className="flex items-center gap-1.5">
+                        {w.label}
+                        <span className="text-xs text-muted-foreground">{w.id}</span>
+                      </span>
+                    );
+                  }}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {warehouses.map((w) => (
                   <SelectItem key={w.id} value={w.id}>
                     {w.label}
+                    <span className="ml-1.5 text-xs text-muted-foreground">{w.id}</span>
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -178,7 +202,7 @@ export function OrderCreatePage() {
       <FieldError errors={[errors.lines]} />
 
       {/* 합계 */}
-      <div className="flex items-end justify-between rounded-xl border bg-card px-5 py-4">
+      <div className="flex items-end justify-between rounded-lg border border-border/40 px-5 py-4">
         <p className="text-sm text-muted-foreground">
           총 라인 {lines.length}건 · 총 수량 {totalQty.toLocaleString("ko-KR")}
         </p>

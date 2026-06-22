@@ -51,7 +51,7 @@ export function ChatWidget() {
       {/* 챗 창 — 우하단에서 펼쳐짐 */}
       <div
         className={cn(
-          "fixed bottom-6 right-6 flex h-[28rem] w-80 flex-col rounded-xl border bg-card shadow-xl",
+          "fixed bottom-6 right-6 flex h-[28rem] w-80 flex-col rounded-lg border border-border/40 bg-card shadow-xl",
           "origin-bottom-right transition-all duration-200",
           isOpen ? "scale-100 opacity-100" : "pointer-events-none scale-95 opacity-0",
         )}

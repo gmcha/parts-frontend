@@ -1,7 +1,5 @@
 import { Ban } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-
 import { type Deactivation, DEACTIVATION_REASON_LABEL } from "../schemas/vendor";
 
 export function VendorInactiveBanner({ info }: { info: Deactivation | null }) {
@@ -24,9 +22,6 @@ export function VendorInactiveBanner({ info }: { info: Deactivation | null }) {
           </p>
         </div>
       </div>
-      <Button variant="outline" size="sm" className="shrink-0">
-        이력 보기
-      </Button>
     </div>
   );
 }

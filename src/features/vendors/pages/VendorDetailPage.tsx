@@ -1,11 +1,11 @@
-import { differenceInMonths, parseISO } from "date-fns";
 import { Calendar, MapPin, Phone, Power, User } from "lucide-react";
 import { Link, useParams } from "react-router";
 
 import { Button } from "@/components/ui/button";
+import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useActivateVendor } from "../api/vendorMutations";
-import { useVendor, useVendorSupplyItems } from "../api/vendors";
+import { useVendor, useVendorRecentPo, useVendorSupplyItems } from "../api/vendors";
 import { DeactivateVendorDialog } from "../components/DeactivateVendorDialog";
 import { EditVendorDialog } from "../components/EditVendorDialog";
 import { RecentPoList } from "../components/RecentPoList";
@@ -17,22 +17,16 @@ function formatRevenueK(amount: number): string {
   return `₩${Math.round(amount / 1000).toLocaleString("ko-KR")}K`;
 }
 
-function formatDuration(startedAt: string): string {
-  const parsed = parseISO(startedAt);
-  if (Number.isNaN(parsed.getTime())) return "약 0개월";
-  const months = Math.max(0, differenceInMonths(new Date(), parsed));
-  const y = Math.floor(months / 12);
-  const m = months % 12;
-  if (y > 0 && m > 0) return `약 ${y}년 ${m}개월`;
-  if (y > 0) return `약 ${y}년`;
-  return `약 ${m}개월`;
-}
-
 export function VendorDetailPage() {
   const { vendorCode = "" } = useParams();
   const { data, isLoading } = useVendor(vendorCode);
   const { data: supplyItems } = useVendorSupplyItems(vendorCode);
-  const { mutate: activate, isPending: isActivating } = useActivateVendor();
+  const {
+    data: recentPo,
+    isLoading: recentPoLoading,
+    isError: recentPoError,
+  } = useVendorRecentPo(vendorCode);
+  const { mutate: activate, isPending: isActivating, error: activateError } = useActivateVendor();
 
   if (isLoading) {
     return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
@@ -46,7 +40,7 @@ export function VendorDetailPage() {
     );
   }
 
-  const { vendor, stats, recentPo } = data;
+  const { vendor, stats } = data;
   const items = supplyItems?.items ?? [];
   const itemCount = supplyItems?.total ?? 0;
 
@@ -70,7 +64,7 @@ export function VendorDetailPage() {
         <div className="flex gap-2">
           <EditVendorDialog vendor={vendor} />
           {vendor.status === "ACTIVE" ? (
-            <DeactivateVendorDialog vendor={vendor} />
+            <DeactivateVendorDialog vendor={vendor} activePoCount={stats.activePo} />
           ) : (
             <Button
               variant="outline"
@@ -85,6 +79,12 @@ export function VendorDetailPage() {
         </div>
       </div>
 
+      {activateError && (
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          {getApiErrorMessage(activateError)}
+        </div>
+      )}
+
       {vendor.status === "INACTIVE" && <VendorInactiveBanner info={vendor.deactivation} />}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
@@ -92,15 +92,15 @@ export function VendorDetailPage() {
         <div className="flex flex-col gap-6">
           {/* 요약 카드 */}
           <div className="grid grid-cols-3 gap-4">
-            <div className="rounded-xl border bg-card p-5">
+            <div className="rounded-lg border border-border/40 p-5">
               <p className="text-sm text-muted-foreground">진행중 PO</p>
               <p className="mt-2 text-3xl font-bold">{stats.activePo}</p>
             </div>
-            <div className="rounded-xl border bg-card p-5">
+            <div className="rounded-lg border border-border/40 p-5">
               <p className="text-sm text-muted-foreground">최근 30일 거래액</p>
               <p className="mt-2 text-3xl font-bold">{formatRevenueK(stats.tradeAmount30d)}</p>
             </div>
-            <div className="rounded-xl border bg-card p-5">
+            <div className="rounded-lg border border-border/40 p-5">
               <p className="text-sm text-muted-foreground">평균 리드 타임</p>
               <p className="mt-2 text-3xl font-bold">
                 {stats.avgLeadTimeDays === null ? (
@@ -116,7 +116,7 @@ export function VendorDetailPage() {
           </div>
 
           {/* 기본 정보 */}
-          <div className="rounded-xl border bg-card p-5">
+          <div className="rounded-lg border border-border/40 p-5">
             <div className="mb-4 flex items-center justify-between">
               <p className="text-sm font-medium">기본 정보</p>
               <p className="text-xs text-muted-foreground">
@@ -145,17 +145,16 @@ export function VendorDetailPage() {
             </div>
             <div className="mt-5 border-t pt-5">
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Calendar className="size-3.5" /> 거래 시작
+                <Calendar className="size-3.5" /> 생성일
               </p>
-              <p className="mt-1 text-sm">{vendor.startedAt || "—"}</p>
-              {vendor.startedAt && (
-                <p className="text-xs text-muted-foreground">{formatDuration(vendor.startedAt)}</p>
-              )}
+              <p className="mt-1 text-sm">
+                {vendor.createdAt ? vendor.createdAt.slice(0, 10) : "—"}
+              </p>
             </div>
           </div>
 
           {/* 공급 품목 */}
-          <div className="rounded-xl border bg-card">
+          <div className="rounded-lg border border-border/40">
             <div className="flex items-center gap-2 px-5 py-4">
               <p className="text-sm font-medium">공급 품목</p>
               <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
@@ -167,7 +166,7 @@ export function VendorDetailPage() {
         </div>
 
         {/* 우측 사이드 */}
-        <RecentPoList data={recentPo} />
+        <RecentPoList data={recentPo ?? []} isLoading={recentPoLoading} isError={recentPoError} />
       </div>
     </div>
   );

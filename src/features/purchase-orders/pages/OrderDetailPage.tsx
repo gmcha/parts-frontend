@@ -1,4 +1,4 @@
-import { Ban, Check, Pencil } from "lucide-react";
+import { Ban, Check, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
@@ -8,6 +8,7 @@ import { getApiErrorMessage } from "@/lib/apiError";
 import { useConfirmOrder } from "../api/orderMutations";
 import { useOrder } from "../api/orders";
 import { CancelOrderDialog } from "../components/CancelOrderDialog";
+import { DeleteOrderDialog } from "../components/DeleteOrderDialog";
 import { OrderDetailLines } from "../components/OrderDetailLines";
 import { OrderHistoryTimeline } from "../components/OrderHistoryTimeline";
 import { OrderStatusBadge } from "../components/OrderStatusBadge";
@@ -54,6 +55,7 @@ export function OrderDetailPage() {
   const { data, isLoading } = useOrder(id);
   const { mutate: confirmOrder, isPending: isConfirming, error: confirmError } = useConfirmOrder();
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   if (isLoading) {
     return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
@@ -71,9 +73,9 @@ export function OrderDetailPage() {
   const receivedTotal = data.lines.reduce((s, l) => s + l.receivedQty, 0);
   const receivingRate = orderedTotal === 0 ? 0 : Math.round((receivedTotal / orderedTotal) * 100);
   // 상태별 가능한 동작 (백엔드 가드와 일치)
-  const isDraft = data.status === "DRAFT"; // 수정·발주 확정
-  const isConfirmed = data.status === "CONFIRMED"; // 입고 처리
-  const canCancel = isDraft || isConfirmed;
+  const isDraft = data.status === "DRAFT"; // 수정·확정·삭제(물리)
+  const isConfirmed = data.status === "CONFIRMED"; // 입고·취소
+  const hasActions = isDraft || isConfirmed;
 
   return (
     <div className="flex flex-col gap-6">
@@ -92,7 +94,7 @@ export function OrderDetailPage() {
           </div>
         </div>
         {/* 동작 가능한 상태(DRAFT·CONFIRMED)에서만 액션 노출. RECEIVED·CANCELED는 버튼 없음 */}
-        {canCancel && (
+        {hasActions && (
           <div className="flex gap-2">
             {isDraft && (
               <Button
@@ -104,10 +106,19 @@ export function OrderDetailPage() {
                 수정
               </Button>
             )}
-            <Button variant="destructive" className="gap-1.5" onClick={() => setCancelOpen(true)}>
-              <Ban className="size-4" />
-              발주 취소
-            </Button>
+            {/* DRAFT 제거는 물리 삭제로만 (취소는 CONFIRMED 전용 — 백엔드 가드) */}
+            {isDraft && (
+              <Button variant="destructive" className="gap-1.5" onClick={() => setDeleteOpen(true)}>
+                <Trash2 className="size-4" />
+                삭제
+              </Button>
+            )}
+            {isConfirmed && (
+              <Button variant="destructive" className="gap-1.5" onClick={() => setCancelOpen(true)}>
+                <Ban className="size-4" />
+                발주 취소
+              </Button>
+            )}
             {isDraft && (
               <Button className="gap-1.5" disabled={isConfirming} onClick={() => confirmOrder(id)}>
                 <Check className="size-4" />
@@ -119,7 +130,13 @@ export function OrderDetailPage() {
         )}
       </div>
 
-      <CancelOrderDialog poNo={id} open={cancelOpen} onOpenChange={setCancelOpen} />
+      <CancelOrderDialog poNo={data.poNo} open={cancelOpen} onOpenChange={setCancelOpen} />
+      <DeleteOrderDialog
+        poNo={data.poNo}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        onDeleted={() => navigate("/purchase-orders")}
+      />
 
       {/* 발주 확정 실패 안내 */}
       {confirmError && (
@@ -132,7 +149,7 @@ export function OrderDetailPage() {
         {/* 좌측 본문 */}
         <div className="flex flex-col gap-6">
           {/* 주문 정보 */}
-          <div className="rounded-xl border bg-card p-5">
+          <div className="rounded-lg border border-border/40 p-5">
             <div className="mb-4 flex items-center justify-between">
               <p className="text-sm font-medium text-muted-foreground">주문 정보</p>
               <p className="text-xs text-muted-foreground">최종 수정 · {data.lastModifiedAt}</p>
@@ -175,7 +192,7 @@ export function OrderDetailPage() {
           </div>
 
           {/* 주문 품목 */}
-          <div className="rounded-xl border bg-card">
+          <div className="rounded-lg border border-border/40">
             <div className="flex items-center justify-between px-5 py-4">
               <div className="flex items-center gap-2">
                 <p className="text-sm font-medium">주문 품목</p>

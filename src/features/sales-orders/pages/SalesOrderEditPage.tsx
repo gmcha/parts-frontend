@@ -180,7 +180,7 @@ export function SalesOrderEditPage() {
       )}
 
       {/* 요청 정보 */}
-      <div className="rounded-xl border bg-card p-5">
+      <div className="rounded-lg border border-border/40 p-5">
         <div className="mb-4 flex items-center gap-2">
           <p className="text-sm font-medium text-muted-foreground">요청 정보</p>
           <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium">
@@ -217,7 +217,7 @@ export function SalesOrderEditPage() {
       <FieldError errors={[errors.lines]} />
 
       {/* 합계 */}
-      <div className="flex items-center justify-between rounded-xl border bg-card px-5 py-4">
+      <div className="flex items-center justify-between rounded-lg border border-border/40 px-5 py-4">
         <p className="text-sm text-muted-foreground">
           총 라인 {lines.length}건 · 총 수량 {totalQty.toLocaleString("ko-KR")}
         </p>

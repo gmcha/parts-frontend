@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useReceiveOrder } from "../api/orderMutations";
 import type { OrderDetail } from "../schemas/order";
@@ -29,7 +30,7 @@ export function ReceiveOrderDialog({
   const [open, setOpen] = useState(false);
   const [receivedAt, setReceivedAt] = useState(TODAY);
   const [quantities, setQuantities] = useState<number[]>([]);
-  const { mutateAsync, isPending } = useReceiveOrder();
+  const { mutateAsync, isPending, error, reset } = useReceiveOrder();
 
   // 라인별 잔여(=발주-기입고) 수량
   const remainings = useMemo(
@@ -42,6 +43,8 @@ export function ReceiveOrderDialog({
     if (next) {
       setReceivedAt(TODAY);
       setQuantities(remainings); // 기본값: 잔여 전량
+    } else {
+      reset(); // 이전 에러 초기화
     }
   };
 
@@ -55,12 +58,16 @@ export function ReceiveOrderDialog({
   const totalRemaining = remainings.reduce((s, q) => s + q, 0);
 
   const handleReceive = async () => {
-    await mutateAsync({
-      id: order.id,
-      receivedAt,
-      lines: order.lines.map((l, i) => ({ partCode: l.partCode, qty: quantities[i] ?? 0 })),
-    });
-    setOpen(false);
+    try {
+      await mutateAsync({
+        id: order.id,
+        receivedAt,
+        lines: order.lines.map((l, i) => ({ partCode: l.partCode, qty: quantities[i] ?? 0 })),
+      });
+      setOpen(false);
+    } catch {
+      // 실패 메시지는 아래 배너에서 표시
+    }
   };
 
   return (
@@ -150,6 +157,8 @@ export function ReceiveOrderDialog({
             </span>
           </div>
         </div>
+
+        {error && <p className="text-sm text-destructive">{getApiErrorMessage(error)}</p>}
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => setOpen(false)}>

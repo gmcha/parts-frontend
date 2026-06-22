@@ -1,5 +1,7 @@
 import { Check } from "lucide-react";
 
+import { StatusBadge } from "@/components/common/StatusBadge";
+
 import type { LineStatus } from "../schemas/order";
 
 const STATUS_MAP: Record<LineStatus, { label: string; text: string; bg: string; check: boolean }> =
@@ -11,12 +13,5 @@ const STATUS_MAP: Record<LineStatus, { label: string; text: string; bg: string; 
 
 export function LineStatusBadge({ status }: { status: LineStatus }) {
   const s = STATUS_MAP[status];
-  return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium ${s.bg} ${s.text}`}
-    >
-      {s.check && <Check className="size-3" />}
-      {s.label}
-    </span>
-  );
+  return <StatusBadge bg={s.bg} text={s.text} label={s.label} icon={s.check ? Check : undefined} />;
 }

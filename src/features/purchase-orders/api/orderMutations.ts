@@ -121,20 +121,17 @@ export function useCancelOrder() {
   });
 }
 
-// ───────── 임시 목업 (백엔드 연동 전까지) ─────────
 export interface ReceiveOrderInput {
   id: string;
   receivedAt: string;
   lines: { partCode: string; qty: number }[];
 }
 
+// PATCH /api/purchase-orders/{poNumber}/receive — CONFIRMED→RECEIVED 전이(204).
+// 백엔드가 모든 라인을 전량 입고 처리하므로 receivedAt만 전송한다(lines는 백엔드 미사용).
 async function receiveOrder(input: ReceiveOrderInput): Promise<void> {
-  // ▼ 실제 백엔드 연동 시엔 이 줄로 교체:
-  //   await api.post(`/purchase-orders/${input.id}/receive`, input)
-  await new Promise((r) => setTimeout(r, 400));
-  void input;
+  await api.patch(`/purchase-orders/${input.id}/receive`, { receivedAt: input.receivedAt });
 }
-// ──────────────────────────────────────────────────
 
 export function useReceiveOrder() {
   const qc = useQueryClient();
@@ -153,6 +150,11 @@ export function useDeleteOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: deleteOrder,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["purchase-orders"], refetchType: "all" }),
+    onSuccess: (_data, poNo) => {
+      // 삭제된 상세는 캐시에서 제거 — 무효화가 삭제된 PO를 다시 GET해 404나는 것 방지
+      qc.removeQueries({ queryKey: ["purchase-orders", poNo] });
+      // 목록·통계 갱신
+      qc.invalidateQueries({ queryKey: ["purchase-orders"], refetchType: "all" });
+    },
   });
 }

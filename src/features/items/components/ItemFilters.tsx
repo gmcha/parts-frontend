@@ -1,7 +1,8 @@
-import { RotateCcw, Search } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 
+import { FilterBar } from "@/components/common/FilterBar";
+import { SearchInput } from "@/components/common/SearchInput";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -29,7 +30,6 @@ const STATUS_LABEL: Record<ItemFilterValue["status"], string> = {
 
 const SORT_LABEL: Record<ItemSort, string> = {
   recentCreated: "최근 등록 순",
-  recentUpdated: "최근 수정 순",
   code: "부품코드 순",
 };
 
@@ -41,16 +41,13 @@ interface Props {
 
 export function ItemFilters({ value, onChange, onReset }: Props) {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
-      <div className="relative min-w-64 flex-1">
-        <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          placeholder="부품명 또는 코드"
-          value={value.keyword}
-          onChange={(e) => onChange({ ...value, keyword: e.target.value })}
-          className="pl-9"
-        />
-      </div>
+    <FilterBar>
+      <SearchInput
+        placeholder="부품명 또는 코드"
+        value={value.keyword}
+        onChange={(keyword) => onChange({ ...value, keyword })}
+        className="min-w-64 flex-1"
+      />
 
       <Select
         value={value.category}
@@ -101,11 +98,10 @@ export function ItemFilters({ value, onChange, onReset }: Props) {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="recentCreated">{SORT_LABEL.recentCreated}</SelectItem>
-            <SelectItem value="recentUpdated">{SORT_LABEL.recentUpdated}</SelectItem>
             <SelectItem value="code">{SORT_LABEL.code}</SelectItem>
           </SelectContent>
         </Select>
       </div>
-    </div>
+    </FilterBar>
   );
 }

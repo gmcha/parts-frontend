@@ -48,8 +48,8 @@ export function HqOrderListView() {
 
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  // data 도착 후에만 보정 — 로딩 중 total=0(→totalPages=1)에 page가 잘못 리셋되는 것 방지.
-  if (data && page > totalPages) setPage(totalPages);
+  // 렌더 중 setState는 네비게이션 transition을 bail시키므로 금지. 표시 페이지만 클램프(state 불변).
+  const displayPage = Math.min(page, totalPages);
 
   const startIdx = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const endIdx = Math.min(page * PAGE_SIZE, total);
@@ -75,7 +75,7 @@ export function HqOrderListView() {
         branches={branches}
       />
 
-      <div className="rounded-xl border bg-card">
+      <div className="rounded-lg border border-border/40">
         <div className="flex items-center justify-between px-4 py-3">
           <span className="text-sm text-muted-foreground">
             전체 {total}건 중 {startIdx}-{endIdx}
@@ -99,7 +99,7 @@ export function HqOrderListView() {
           <HqSalesOrderTable data={data?.items ?? []} />
         )}
 
-        <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+        <Pagination page={displayPage} totalPages={totalPages} onChange={setPage} />
       </div>
     </div>
   );

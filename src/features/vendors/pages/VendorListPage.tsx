@@ -1,7 +1,7 @@
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { Pagination } from "@/components/common/Pagination";
 
 import { useVendors } from "../api/vendors";
 import { CreateVendorDialog } from "../components/CreateVendorDialog";
@@ -24,11 +24,8 @@ export function VendorListPage() {
 
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-
-  // 총 건수가 줄어 현재 page가 범위를 벗어나면 마지막 페이지로 보정 (렌더 중 상태 조정)
-  if (page > totalPages) {
-    setPage(totalPages);
-  }
+  // 렌더 중 setState는 네비게이션 transition을 bail시키므로 금지. 표시 페이지만 클램프(state 불변).
+  const displayPage = Math.min(page, totalPages);
 
   const startIdx = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const endIdx = Math.min(page * PAGE_SIZE, total);
@@ -52,7 +49,7 @@ export function VendorListPage() {
 
       <VendorFilters value={filter} onChange={changeFilter} />
 
-      <div className="rounded-xl border bg-card">
+      <div className="rounded-lg border border-border/40">
         <div className="flex items-center justify-between px-4 py-3">
           <span className="text-sm text-muted-foreground">
             전체 {total}건 중 {startIdx}-{endIdx}
@@ -76,41 +73,7 @@ export function VendorListPage() {
           <VendorTable data={data.items} />
         )}
 
-        <div className="flex items-center justify-center gap-1 px-4 py-4">
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => p - 1)}
-          >
-            이전
-          </Button>
-          {Array.from({ length: totalPages }, (_, i) => i + 1)
-            .filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1)
-            .map((p, idx, arr) => (
-              <span key={p} className="flex items-center">
-                {idx > 0 && p - arr[idx - 1] > 1 && (
-                  <span className="px-1 text-muted-foreground">…</span>
-                )}
-                <Button
-                  variant={p === page ? "default" : "ghost"}
-                  size="sm"
-                  className="min-w-9"
-                  onClick={() => setPage(p)}
-                >
-                  {p}
-                </Button>
-              </span>
-            ))}
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={page >= totalPages}
-            onClick={() => setPage((p) => p + 1)}
-          >
-            다음
-          </Button>
-        </div>
+        <Pagination page={displayPage} totalPages={totalPages} onChange={setPage} />
       </div>
     </div>
   );
