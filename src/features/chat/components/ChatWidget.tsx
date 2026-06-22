@@ -18,14 +18,45 @@ const DEFAULT_WIDTH = 320;
 const DEFAULT_HEIGHT = 448;
 const MIN_WIDTH = 300;
 const MIN_HEIGHT = 360;
+const SIZE_STORAGE_KEY = "erp-chat-window-size";
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
+
+interface ChatSize {
+  width: number;
+  height: number;
+}
+
+// 저장된 크기를 읽되 현재 화면을 벗어나지 않게 클램프 — 없거나 깨졌으면 기본값
+function loadSize(): ChatSize {
+  try {
+    const raw = localStorage.getItem(SIZE_STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw) as Partial<ChatSize>;
+      return {
+        width: clamp(Number(saved.width) || DEFAULT_WIDTH, MIN_WIDTH, window.innerWidth - 48),
+        height: clamp(Number(saved.height) || DEFAULT_HEIGHT, MIN_HEIGHT, window.innerHeight - 48),
+      };
+    }
+  } catch {
+    // 파싱 실패·localStorage 비활성 — 기본값으로 진행
+  }
+  return { width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT };
+}
+
+function saveSize(size: ChatSize) {
+  try {
+    localStorage.setItem(SIZE_STORAGE_KEY, JSON.stringify(size));
+  } catch {
+    // 프라이빗 모드 등 저장 불가 — 무시
+  }
+}
 
 export function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const { mutate, isPending } = useSendChatMessage();
-  const [size, setSize] = useState({ width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT });
+  const [size, setSize] = useState<ChatSize>(loadSize);
 
   // 우하단 고정이라 위·왼쪽·좌상단 모서리를 끌면 그만큼 창이 커진다(화면 밖으로는 못 나감).
   const startResize = (event: ReactPointerEvent<HTMLDivElement>, axis: "x" | "y" | "xy") => {
@@ -36,9 +67,10 @@ export function ChatWidget() {
     const startHeight = size.height;
     const maxWidth = window.innerWidth - 48;
     const maxHeight = window.innerHeight - 48;
+    let next: ChatSize = { width: startWidth, height: startHeight };
 
     const handleMove = (moveEvent: PointerEvent) => {
-      setSize({
+      next = {
         width:
           axis === "y"
             ? startWidth
@@ -47,12 +79,14 @@ export function ChatWidget() {
           axis === "x"
             ? startHeight
             : clamp(startHeight - (moveEvent.clientY - startY), MIN_HEIGHT, maxHeight),
-      });
+      };
+      setSize(next);
     };
     const stopResize = () => {
       window.removeEventListener("pointermove", handleMove);
       window.removeEventListener("pointerup", stopResize);
       document.body.style.userSelect = "";
+      saveSize(next); // 드래그 끝에 한 번만 저장(이동 중 매번 쓰지 않음)
     };
     document.body.style.userSelect = "none";
     window.addEventListener("pointermove", handleMove);
@@ -110,8 +144,23 @@ export function ChatWidget() {
         />
         <div
           onPointerDown={(event) => startResize(event, "xy")}
-          className="absolute -left-1 -top-1 z-10 size-4 cursor-nwse-resize"
-        />
+          className="group absolute -left-1 -top-1 z-10 flex size-7 cursor-nwse-resize items-start justify-start p-1.5"
+        >
+          {/* 좌상단 grip — 직선 없이 매끄러운 호 하나. 평소도 보이고 마우스 올리면 진해진다 */}
+          <svg
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            className="size-full text-muted-foreground/70 transition-colors group-hover:text-foreground"
+          >
+            <path
+              d="M2 11 Q2 2 11 2"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          </svg>
+        </div>
 
         <div className="flex items-center justify-between border-b px-4 py-3">
           <span className="font-medium">ERP 어시스턴트</span>
