@@ -79,7 +79,13 @@
 
 - 창고 목록 필터(클라 필터, A2) · 총 안전재고(창고별 합산, B5) · 메모→reason 합침(C3) · 부품 메타는 category만(B6)
 
-> **백엔드에 요청할 항목: 현재 없음.** 모든 갭을 컬럼 제거 또는 프론트 우회로 해소.
+**🔧 백엔드(inventory) 요청 — dev CORS (PO와 동일 패턴)**
+
+- inventory-backend만 유일하게 자체 `CorsConfig`를 들고 `allowedOrigins=localhost:5173`만 허용 → vite dev(5174)에서 `/api/warehouses`·`/api/stock-movements` 등이 "Invalid CORS request"로 거부됨.
+- procurement-backend처럼 **CorsConfig 제거(게이트웨이 위임)** 또는 **5174 허용**(user-backend는 이미 5173+5174)하면 해결.
+- 그때까지 프론트는 `vite.config.ts`에서 인벤토리 경로 Origin 헤더 제거(임시 stopgap, 백엔드 위임되면 `/api/stocks` 포함 통째 삭제).
+
+> 데이터 갭은 백엔드 작업 없이 컬럼 제거/프론트 우회로 해소. 위 CORS 1건만 inventory 백엔드 담당 몫.
 > C2(조정 증감 기록방식)는 폐기 — 재고 조정은 항상 ADJUST, 입고/출고 이력은 발주·판매 흐름에서 자동 생성되는 별개 이벤트.
 
 > 나머지(창고 필터/메모/총안전재고/부품메타)는 프론트에서 우회 처리하고 진행 가능.
