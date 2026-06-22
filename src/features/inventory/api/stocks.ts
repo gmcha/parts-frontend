@@ -67,9 +67,11 @@ async function fetchStockList(params: StockListParams): Promise<StockListResult>
   };
 }
 
-// GET /api/stocks/counts — 전사 재고 상태 집계(상단 카드). 창고 필터와 무관한 전체 수치.
-async function fetchStockCounts(): Promise<StockStatusCount> {
-  const { data } = await api.get<StockStatusCount>("/stocks/counts");
+// GET /api/stocks/counts — 재고 상태 집계. warehouseCode 주면 그 창고만, 없으면 전사.
+async function fetchStockCounts(warehouseCode?: string): Promise<StockStatusCount> {
+  const { data } = await api.get<StockStatusCount>("/stocks/counts", {
+    params: { warehouseCode },
+  });
   return stockStatusCountSchema.parse(data);
 }
 
@@ -97,16 +99,21 @@ async function fetchRecentMovementsBySku(sku: string): Promise<Movement[]> {
   return data.content.map((it) => movementSchema.parse(it));
 }
 
-export function useStockList(params: StockListParams) {
+export function useStockList(params: StockListParams, enabled = true) {
   return useQuery({
     queryKey: ["stocks", "list", params],
     queryFn: () => fetchStockList(params),
     placeholderData: keepPreviousData,
+    enabled,
   });
 }
 
-export function useStockCounts() {
-  return useQuery({ queryKey: ["stocks", "counts"], queryFn: fetchStockCounts });
+// warehouseCode 주면 그 창고 집계(창고 상세), 없으면 전사(재고 조회 상단 카드)
+export function useStockCounts(warehouseCode?: string) {
+  return useQuery({
+    queryKey: ["stocks", "counts", warehouseCode ?? null],
+    queryFn: () => fetchStockCounts(warehouseCode),
+  });
 }
 
 export function useRecentAdjustCount() {

@@ -37,6 +37,12 @@ async function fetchAllWarehouses(): Promise<Warehouse[]> {
   return items;
 }
 
+// GET /api/warehouses/{code} — 단건 조회 (창고 상세)
+async function fetchWarehouse(code: string): Promise<Warehouse> {
+  const { data } = await api.get<unknown>(`/warehouses/${encodeURIComponent(code)}`);
+  return warehouseSchema.parse(data);
+}
+
 // 백엔드 옵션 응답 (WarehouseOptionListResponse)
 interface WarehouseOptionListApiResponse {
   content: unknown[];
@@ -53,6 +59,14 @@ export function useWarehouses() {
     queryKey: ["warehouses"],
     queryFn: fetchAllWarehouses,
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useWarehouse(code: string) {
+  return useQuery({
+    queryKey: ["warehouses", "detail", code],
+    queryFn: () => fetchWarehouse(code),
+    enabled: Boolean(code),
   });
 }
 

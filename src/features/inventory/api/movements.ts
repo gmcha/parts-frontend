@@ -57,10 +57,11 @@ async function fetchMovementReport(params: MovementReportParams): Promise<Moveme
   };
 }
 
-export function useMovementReport(params: MovementReportParams) {
+export function useMovementReport(params: MovementReportParams, enabled = true) {
   return useQuery({
     queryKey: ["stock-movements", "report", params],
     queryFn: () => fetchMovementReport(params),
     placeholderData: keepPreviousData,
+    enabled,
   });
 }

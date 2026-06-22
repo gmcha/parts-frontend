@@ -1,4 +1,5 @@
 import { createColumnHelper } from "@tanstack/react-table";
+import { useNavigate } from "react-router";
 
 import { DataTable } from "@/components/common/DataTable";
 
@@ -38,5 +39,12 @@ const columns = [
 ];
 
 export function WarehouseTable({ data }: { data: Warehouse[] }) {
-  return <DataTable data={data} columns={columns} />;
+  const navigate = useNavigate();
+  return (
+    <DataTable
+      data={data}
+      columns={columns}
+      onRowClick={(w) => navigate(`/warehouses/${encodeURIComponent(w.code)}`)}
+    />
+  );
 }
