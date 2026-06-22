@@ -149,36 +149,34 @@ export function WarehouseDetailPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
-        {/* 보유 재고 */}
-        <div className="rounded-lg border border-border/40">
-          <div className="flex items-center gap-2 px-5 py-4">
-            <p className="text-sm font-medium">보유 재고</p>
-            <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-              {fmt(stockTotal)}종
-            </span>
+      {/* 보유 재고 */}
+      <div className="rounded-lg border border-border/40">
+        <div className="flex items-center gap-2 px-5 py-4">
+          <p className="text-sm font-medium">보유 재고</p>
+          <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+            {fmt(stockTotal)}종
+          </span>
+        </div>
+        {stockTotal === 0 ? (
+          <div className="p-10 text-center text-sm text-muted-foreground">
+            보유 중인 재고가 없습니다.
           </div>
-          {stockTotal === 0 ? (
-            <div className="p-10 text-center text-sm text-muted-foreground">
-              보유 중인 재고가 없습니다.
-            </div>
-          ) : (
-            <WarehouseStockTable data={stocks?.items ?? []} />
-          )}
-          <Pagination page={displayPage} totalPages={stockTotalPages} onChange={setPage} />
-        </div>
+        ) : (
+          <WarehouseStockTable data={stocks?.items ?? []} />
+        )}
+        <Pagination page={displayPage} totalPages={stockTotalPages} onChange={setPage} />
+      </div>
 
-        {/* 최근 입출고 */}
-        <div className="rounded-lg border border-border/40">
-          <p className="px-5 py-4 text-sm font-medium">최근 입출고</p>
-          {recentMovements.length === 0 ? (
-            <div className="p-10 text-center text-sm text-muted-foreground">
-              최근 이동 내역이 없습니다.
-            </div>
-          ) : (
-            <MovementHistoryList items={recentMovements} />
-          )}
-        </div>
+      {/* 최근 입출고 */}
+      <div className="rounded-lg border border-border/40">
+        <p className="px-5 py-4 text-sm font-medium">최근 입출고</p>
+        {recentMovements.length === 0 ? (
+          <div className="p-10 text-center text-sm text-muted-foreground">
+            최근 이동 내역이 없습니다.
+          </div>
+        ) : (
+          <MovementHistoryList items={recentMovements} />
+        )}
       </div>
 
       <EditWarehouseDialog warehouse={warehouse} open={editOpen} onOpenChange={setEditOpen} />
