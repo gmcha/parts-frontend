@@ -1,4 +1,6 @@
+import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router";
 
 import { Pagination } from "@/components/common/Pagination";
 import {
@@ -46,8 +48,23 @@ export function MovementHistoryPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="text-sm text-muted-foreground">물류 관리 › 재고 › 재고 이력</p>
-        <h1 className="mt-1 text-2xl font-bold">재고 이력</h1>
+        <p className="text-sm text-muted-foreground">
+          물류 관리 ›{" "}
+          <Link to="/stocks" className="hover:underline">
+            재고 조회
+          </Link>{" "}
+          › 재고 이력
+        </p>
+        <div className="mt-1 flex items-center gap-3">
+          <Link
+            to="/stocks"
+            aria-label="재고 조회로"
+            className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <ChevronLeft className="size-5" />
+          </Link>
+          <h1 className="text-2xl font-bold">재고 이력</h1>
+        </div>
       </div>
 
       <MovementFilters

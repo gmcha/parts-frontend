@@ -9,8 +9,9 @@ import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useMovementReport } from "../api/movements";
 import { useStockCounts, useStockList } from "../api/stocks";
-import { useActivateWarehouse, useDeactivateWarehouse } from "../api/warehouseMutations";
+import { useActivateWarehouse } from "../api/warehouseMutations";
 import { useWarehouse } from "../api/warehouses";
+import { DeactivateWarehouseDialog } from "../components/DeactivateWarehouseDialog";
 import { EditWarehouseDialog } from "../components/EditWarehouseDialog";
 import { MovementHistoryList } from "../components/MovementHistoryList";
 import { WarehouseStatusBadge } from "../components/WarehouseStatusBadge";
@@ -23,6 +24,7 @@ const fmt = (n?: number) => (n === undefined ? "—" : n.toLocaleString("ko-KR")
 export function WarehouseDetailPage() {
   const { code = "" } = useParams();
   const [editOpen, setEditOpen] = useState(false);
+  const [deactivateOpen, setDeactivateOpen] = useState(false);
   const [page, setPage] = useState(1);
 
   const { data: warehouse, isLoading } = useWarehouse(code);
@@ -37,8 +39,7 @@ export function WarehouseDetailPage() {
     Boolean(warehouseId),
   );
   const activate = useActivateWarehouse();
-  const deactivate = useDeactivateWarehouse();
-  const toggleError = activate.error ?? deactivate.error;
+  const toggleError = activate.error;
 
   if (isLoading) {
     return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
@@ -90,8 +91,7 @@ export function WarehouseDetailPage() {
             <Button
               variant="outline"
               className="gap-1.5 text-destructive hover:text-destructive"
-              disabled={deactivate.isPending}
-              onClick={() => deactivate.mutate(warehouse.code)}
+              onClick={() => setDeactivateOpen(true)}
             >
               <Ban className="size-4" />
               비활성화
@@ -180,6 +180,11 @@ export function WarehouseDetailPage() {
       </div>
 
       <EditWarehouseDialog warehouse={warehouse} open={editOpen} onOpenChange={setEditOpen} />
+      <DeactivateWarehouseDialog
+        code={warehouse.code}
+        open={deactivateOpen}
+        onOpenChange={setDeactivateOpen}
+      />
     </div>
   );
 }

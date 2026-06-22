@@ -2,15 +2,15 @@ import { Menu } from "@base-ui/react/menu";
 import { Ban, MoreVertical, Pencil, RotateCcw } from "lucide-react";
 import { useState } from "react";
 
-import { useActivateWarehouse, useDeactivateWarehouse } from "../api/warehouseMutations";
+import { useActivateWarehouse } from "../api/warehouseMutations";
 import type { Warehouse } from "../schemas/warehouse";
+import { DeactivateWarehouseDialog } from "./DeactivateWarehouseDialog";
 import { EditWarehouseDialog } from "./EditWarehouseDialog";
 
 export function WarehouseRowActions({ warehouse }: { warehouse: Warehouse }) {
   const [editOpen, setEditOpen] = useState(false);
+  const [deactivateOpen, setDeactivateOpen] = useState(false);
   const activate = useActivateWarehouse();
-  const deactivate = useDeactivateWarehouse();
-  const busy = activate.isPending || deactivate.isPending;
 
   return (
     <>
@@ -37,10 +37,9 @@ export function WarehouseRowActions({ warehouse }: { warehouse: Warehouse }) {
               </Menu.Item>
               {warehouse.active ? (
                 <Menu.Item
-                  disabled={busy}
                   onClick={(e) => {
                     e.stopPropagation();
-                    deactivate.mutate(warehouse.code);
+                    setDeactivateOpen(true);
                   }}
                   className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-destructive outline-none data-[highlighted]:bg-destructive/10"
                 >
@@ -49,7 +48,7 @@ export function WarehouseRowActions({ warehouse }: { warehouse: Warehouse }) {
                 </Menu.Item>
               ) : (
                 <Menu.Item
-                  disabled={busy}
+                  disabled={activate.isPending}
                   onClick={(e) => {
                     e.stopPropagation();
                     activate.mutate(warehouse.code);
@@ -66,6 +65,11 @@ export function WarehouseRowActions({ warehouse }: { warehouse: Warehouse }) {
       </Menu.Root>
 
       <EditWarehouseDialog warehouse={warehouse} open={editOpen} onOpenChange={setEditOpen} />
+      <DeactivateWarehouseDialog
+        code={warehouse.code}
+        open={deactivateOpen}
+        onOpenChange={setDeactivateOpen}
+      />
     </>
   );
 }
