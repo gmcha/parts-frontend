@@ -22,8 +22,11 @@ export const SALES_ORDER_STATUS_LABEL: Record<z.infer<typeof salesOrderStatusSch
   CANCELED: "취소",
 };
 
-/** 현재고 수준 — 현재고 vs 안전재고 표시용 (현재고/안전재고로 산출) */
-export const stockLevelSchema = z.enum(["SHORTAGE", "LOW", "NORMAL"]);
+/**
+ * 재고 수준 표시용 — 인벤토리 status(가용 기준) 우선, 없으면 현재고/안전재고로 산출.
+ * NONE(품절)=가용 0, SHORTAGE(부족)=안전재고 미만, NORMAL(정상).
+ */
+export const stockLevelSchema = z.enum(["NONE", "SHORTAGE", "NORMAL"]);
 
 /** 거절 사유 (백엔드 RejectCause enum) */
 export const rejectCauseSchema = z.enum([
