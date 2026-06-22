@@ -1,5 +1,5 @@
 import { MessageCircle, Send, X } from "lucide-react";
-import { useState } from "react";
+import { type PointerEvent as ReactPointerEvent, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,11 +13,51 @@ interface ChatMessage {
   text: string;
 }
 
+// 채팅 창 기본 크기(w-80 / h-[28rem])와 드래그로 줄일 수 있는 하한
+const DEFAULT_WIDTH = 320;
+const DEFAULT_HEIGHT = 448;
+const MIN_WIDTH = 300;
+const MIN_HEIGHT = 360;
+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
+
 export function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const { mutate, isPending } = useSendChatMessage();
+  const [size, setSize] = useState({ width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT });
+
+  // 우하단 고정이라 위·왼쪽·좌상단 모서리를 끌면 그만큼 창이 커진다(화면 밖으로는 못 나감).
+  const startResize = (event: ReactPointerEvent<HTMLDivElement>, axis: "x" | "y" | "xy") => {
+    event.preventDefault();
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const startWidth = size.width;
+    const startHeight = size.height;
+    const maxWidth = window.innerWidth - 48;
+    const maxHeight = window.innerHeight - 48;
+
+    const handleMove = (moveEvent: PointerEvent) => {
+      setSize({
+        width:
+          axis === "y"
+            ? startWidth
+            : clamp(startWidth - (moveEvent.clientX - startX), MIN_WIDTH, maxWidth),
+        height:
+          axis === "x"
+            ? startHeight
+            : clamp(startHeight - (moveEvent.clientY - startY), MIN_HEIGHT, maxHeight),
+      });
+    };
+    const stopResize = () => {
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerup", stopResize);
+      document.body.style.userSelect = "";
+    };
+    document.body.style.userSelect = "none";
+    window.addEventListener("pointermove", handleMove);
+    window.addEventListener("pointerup", stopResize);
+  };
 
   const handleSend = () => {
     const text = input.trim();
@@ -51,12 +91,28 @@ export function ChatWidget() {
 
       {/* 챗 창 — 우하단에서 펼쳐짐 */}
       <div
+        style={{ width: size.width, height: size.height }}
         className={cn(
-          "fixed bottom-6 right-6 flex h-[28rem] w-80 flex-col rounded-lg border border-border/40 bg-card shadow-xl",
-          "origin-bottom-right transition-all duration-200",
+          "fixed bottom-6 right-6 flex flex-col rounded-lg border border-border/40 bg-card shadow-xl",
+          // transform·opacity만 애니메이션 — width/height에 transition이 걸리면 드래그가 끊겨 보임
+          "origin-bottom-right transition-[transform,opacity] duration-200",
           isOpen ? "scale-100 opacity-100" : "pointer-events-none scale-95 opacity-0",
         )}
       >
+        {/* 리사이즈 핸들 — 위(높이)·왼쪽(너비)·좌상단(둘 다)을 끌어 조절 */}
+        <div
+          onPointerDown={(event) => startResize(event, "y")}
+          className="absolute inset-x-3 -top-1 h-2 cursor-ns-resize"
+        />
+        <div
+          onPointerDown={(event) => startResize(event, "x")}
+          className="absolute inset-y-3 -left-1 w-2 cursor-ew-resize"
+        />
+        <div
+          onPointerDown={(event) => startResize(event, "xy")}
+          className="absolute -left-1 -top-1 z-10 size-4 cursor-nwse-resize"
+        />
+
         <div className="flex items-center justify-between border-b px-4 py-3">
           <span className="font-medium">ERP 어시스턴트</span>
           <Button
