@@ -86,19 +86,20 @@ function loadPersisted(): Persisted {
  * 메인 옆 dock 영역의 크기를 transition으로 0↔dockSize 애니메이션해, 도킹/해제 시 메인이 부드럽게 reflow된다.
  */
 export function ChatDockLayout({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(() => loadPersisted().open);
-  const [mode, setMode] = useState<Mode>(() => loadPersisted().mode);
-  const [floatSize, setFloatSize] = useState<Size>(() => loadPersisted().floatSize);
-  const [dockSize, setDockSize] = useState<Size>(() => loadPersisted().dockSize);
-  const [floatPos, setFloatPos] = useState<Point | null>(() => loadPersisted().floatPos);
-  const [pinned, setPinned] = useState(() => loadPersisted().pinned);
+  // 저장값은 마운트 시 1회만 읽어 모든 초기 상태가 공유한다(localStorage·JSON.parse 반복 제거).
+  const [persisted] = useState(loadPersisted);
+  const [open, setOpen] = useState(persisted.open);
+  const [mode, setMode] = useState<Mode>(persisted.mode);
+  const [floatSize, setFloatSize] = useState<Size>(persisted.floatSize);
+  const [dockSize, setDockSize] = useState<Size>(persisted.dockSize);
+  const [floatPos, setFloatPos] = useState<Point | null>(persisted.floatPos);
+  const [pinned, setPinned] = useState(persisted.pinned);
   const [dragZone, setDragZone] = useState<Side | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   // dock 영역이 0으로 접힐 때도 마지막 변의 축(가로/세로)으로 애니메이션하기 위해 방향을 기억한다.
-  const [orientSide, setOrientSide] = useState<Side>(() => {
-    const m = loadPersisted().mode;
-    return isDockedMode(m) ? m : "right";
-  });
+  const [orientSide, setOrientSide] = useState<Side>(
+    isDockedMode(persisted.mode) ? persisted.mode : "right",
+  );
 
   const areaRef = useRef<HTMLDivElement>(null);
   const chatBoxRef = useRef<HTMLDivElement>(null);

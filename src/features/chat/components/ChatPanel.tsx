@@ -1,8 +1,8 @@
 import { MessageSquarePlus, Pin, Send, X } from "lucide-react";
-import type { PointerEvent as ReactPointerEvent } from "react";
+import { type PointerEvent as ReactPointerEvent, useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 import { MarkdownMessage } from "./MarkdownMessage";
@@ -46,6 +46,13 @@ export function ChatPanel({
   onNewChat,
   onHeaderPointerDown,
 }: ChatPanelProps) {
+  // 새 메시지·타이핑 표시가 생기면 최신이 보이도록 목록을 맨 아래로 스크롤한다.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages, isPending]);
+
   return (
     <div className="flex size-full flex-col">
       <div
@@ -94,7 +101,7 @@ export function ChatPanel({
         </div>
       </div>
 
-      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
+      <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
         {messages.length === 0 && (
           <p className="text-sm text-muted-foreground">무엇을 도와드릴까요?</p>
         )}
@@ -139,15 +146,21 @@ export function ChatPanel({
         )}
       </div>
 
-      <div className="flex shrink-0 items-center gap-2 border-t p-3">
-        <Input
+      <div className="flex shrink-0 items-end gap-2 border-t p-3">
+        <Textarea
           value={input}
           onChange={(event) => onInputChange(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === "Enter") onSend();
+            // Enter 전송 / Shift+Enter 줄바꿈
+            if (event.key === "Enter" && !event.shiftKey) {
+              event.preventDefault();
+              onSend();
+            }
           }}
           placeholder="메시지를 입력하세요"
           disabled={isPending}
+          rows={1}
+          className="max-h-32 min-h-9 py-2"
         />
         <Button type="button" size="icon" onClick={onSend} disabled={isPending}>
           <Send className="size-4" />

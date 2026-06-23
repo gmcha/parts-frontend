@@ -60,5 +60,5 @@ function isChatMessage(value: unknown): value is ChatMessage {
   if (typeof value !== "object" || value === null) return false;
   const role = (value as { role?: unknown }).role;
   const text = (value as { text?: unknown }).text;
-  return (role === "user" || role === "assistant") && typeof text === "string";
+  return (role === "user" || role === "assistant") && typeof text === "string" && text.length > 0;
 }
