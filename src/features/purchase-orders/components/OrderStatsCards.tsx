@@ -17,7 +17,7 @@ const CARDS: {
   highlight?: boolean;
   status?: OrderStatus; // 지정 시 카드 클릭 → 해당 상태로 목록 필터
 }[] = [
-  { key: "total", label: "전체 PO", unit: "건", hint: "취소 제외" },
+  { key: "total", label: "전체 PO", unit: "건", hint: "취소·반려 제외" },
   { key: "pendingApproval", label: "승인 대기", unit: "건", status: "DRAFT" },
   {
     key: "arriving",
