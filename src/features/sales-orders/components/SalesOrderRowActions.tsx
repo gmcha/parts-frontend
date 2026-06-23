@@ -41,7 +41,7 @@ export function SalesOrderRowActions({ order }: { order: SalesOrder }) {
     <>
       <Menu.Root>
         <Menu.Trigger
-          aria-label="발주 요청 동작 메뉴"
+          aria-label="주문 동작 메뉴"
           onClick={(e) => e.stopPropagation()}
           className="rounded-md p-1 text-muted-foreground hover:bg-muted"
         >
@@ -78,7 +78,7 @@ export function SalesOrderRowActions({ order }: { order: SalesOrder }) {
       <Dialog open={confirmOpen} onOpenChange={handleOpenChange}>
         <DialogContent className="sm:max-w-md" onClick={(e) => e.stopPropagation()}>
           <DialogHeader>
-            <DialogTitle>발주 요청 삭제</DialogTitle>
+            <DialogTitle>주문 삭제</DialogTitle>
             <DialogDescription>
               {order.soNumber} 요청을 삭제하시겠어요? 이 작업은 되돌릴 수 없습니다.
             </DialogDescription>

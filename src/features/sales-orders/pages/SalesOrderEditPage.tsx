@@ -95,7 +95,7 @@ export function SalesOrderEditPage() {
   if (!sessionLoading && !isBranch) {
     return (
       <div className="p-10 text-center text-sm text-muted-foreground">
-        지점 발주 요청 수정은 지점 직원(BRANCH) 전용입니다.
+        지점 주문 수정은 지점 직원(BRANCH) 전용입니다.
       </div>
     );
   }
@@ -107,7 +107,7 @@ export function SalesOrderEditPage() {
   if (!order) {
     return (
       <div className="p-10 text-center text-sm text-muted-foreground">
-        발주 요청을 불러오지 못했습니다.
+        주문을 불러오지 못했습니다.
       </div>
     );
   }
@@ -134,7 +134,7 @@ export function SalesOrderEditPage() {
       {/* 헤더 */}
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">발주 › 내 지점 발주 요청 › 수정</p>
+          <p className="text-sm text-muted-foreground">지점 주문 › 내 지점 주문 › 수정</p>
           <div className="mt-1 flex items-center gap-3">
             <button
               type="button"
@@ -144,7 +144,7 @@ export function SalesOrderEditPage() {
             >
               <ChevronLeft className="size-5" />
             </button>
-            <h1 className="text-2xl font-bold">발주 요청 수정</h1>
+            <h1 className="text-2xl font-bold">주문 수정</h1>
             <span className="rounded-md bg-muted px-2 py-0.5 text-sm font-medium">
               {order.soNumber}
             </span>
@@ -227,7 +227,7 @@ export function SalesOrderEditPage() {
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>발주 요청 삭제</DialogTitle>
+            <DialogTitle>주문 삭제</DialogTitle>
             <DialogDescription>
               {order.soNumber} 요청을 삭제하시겠어요? 이 작업은 되돌릴 수 없습니다.
             </DialogDescription>

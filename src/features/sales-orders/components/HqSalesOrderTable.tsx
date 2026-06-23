@@ -46,7 +46,7 @@ const columns = [
   }),
 ];
 
-// 본사 발주 요청 목록 — 모든 행 클릭 시 상세로 이동(상세에서 역할·상태에 따라 승인/상세 분기).
+// 본사 주문 목록 — 모든 행 클릭 시 상세로 이동(상세에서 역할·상태에 따라 승인/상세 분기).
 export function HqSalesOrderTable({ data }: { data: SalesOrder[] }) {
   const navigate = useNavigate();
   return (

@@ -39,7 +39,7 @@ export const orderLineInputSchema = z.object({
 export const createOrderSchema = z.object({
   vendorId: z.string().min(1, "공급사를 선택하세요"),
   expectedAt: z.string().min(1, "도착 예정일을 선택하세요"),
-  warehouseId: z.string().min(1, "납품 창고를 선택하세요"),
+  warehouseId: z.string().min(1, "필요 창고를 선택하세요"),
   memo: z.string().optional(),
   lines: z.array(orderLineInputSchema).min(1, "주문 품목을 1개 이상 추가하세요"),
 });

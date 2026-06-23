@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// 발주 상태 — 단순화 흐름: DRAFT → REQUESTED → SHIPPED → DELIVERED (+ 거절/취소)
+// 주문 상태 — 단순화 흐름: DRAFT → REQUESTED → SHIPPED → DELIVERED (+ 거절/취소)
 // APPROVED는 백엔드에서 제거 예정이나 시드에 남아있을 수 있어 파싱·표시를 위해 유지한다.
 export const salesOrderStatusSchema = z.enum([
   "DRAFT",
@@ -43,9 +43,9 @@ export const REJECT_CAUSE_LABEL: Record<z.infer<typeof rejectCauseSchema>, strin
   OTHER: "기타",
 };
 
-/** 발주 요청 목록 행 (GET /sales-orders content[] 에서 화면이 쓰는 필드) */
+/** 주문 목록 행 (GET /sales-orders content[] 에서 화면이 쓰는 필드) */
 export const salesOrderSchema = z.object({
-  soNumber: z.string(), // 발주번호
+  soNumber: z.string(), // 주문번호
   warehouseName: z.string().nullable().default(null), // 요청 지점명 (본사 목록 표시용)
   warehouseCode: z.string().nullable().default(null), // 요청 지점 코드
   requesterName: z.string().nullable().default(null), // 요청자 (본사 목록 표시용)
@@ -66,7 +66,7 @@ export const salesOrderLineInputSchema = z.object({
   stockLevel: stockLevelSchema.nullable(),
 });
 
-/** 입력 폼 - 발주 요청 (출고창고는 서버가 내 소속으로 결정하므로 입력에 없음) */
+/** 입력 폼 - 주문 (출고창고는 서버가 내 소속으로 결정하므로 입력에 없음) */
 export const salesOrderInputSchema = z.object({
   note: z.string().optional(),
   lines: z.array(salesOrderLineInputSchema).min(1, "요청 품목을 1개 이상 추가하세요"),

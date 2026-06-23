@@ -49,13 +49,13 @@ export function ApprovalView({ order }: { order: SalesOrderDetail }) {
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm text-muted-foreground">
-            발주 ›{" "}
+            지점 주문 ›{" "}
             <button
               type="button"
               onClick={() => navigate("/sales-orders")}
               className="hover:text-foreground hover:underline"
             >
-              발주 요청
+              주문
             </button>{" "}
             › {order.soNumber}
           </p>

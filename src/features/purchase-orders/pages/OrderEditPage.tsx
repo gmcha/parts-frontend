@@ -201,7 +201,7 @@ export function OrderEditPage() {
           </Field>
 
           <Field>
-            <FieldLabel>납품 창고 *</FieldLabel>
+            <FieldLabel>필요 창고 *</FieldLabel>
             <Select
               value={warehouseId}
               onValueChange={(v) => setValue("warehouseId", v ?? "", { shouldValidate: true })}
@@ -210,7 +210,7 @@ export function OrderEditPage() {
                 <SelectValue>
                   {(value: string) => {
                     const w = warehouses.find((x) => x.id === value);
-                    if (!w) return <span className="text-muted-foreground">납품 창고 선택</span>;
+                    if (!w) return <span className="text-muted-foreground">필요 창고 선택</span>;
                     return (
                       <span className="flex items-center gap-1.5">
                         {w.label}

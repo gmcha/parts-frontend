@@ -58,13 +58,13 @@ export function DraftDetailView({ order }: { order: SalesOrderDetail }) {
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm text-muted-foreground">
-            발주 ›{" "}
+            지점 주문 ›{" "}
             <button
               type="button"
               onClick={() => navigate("/sales-orders")}
               className="hover:text-foreground hover:underline"
             >
-              내 지점 발주 요청
+              내 지점 주문
             </button>{" "}
             › {order.soNumber}
           </p>
@@ -155,7 +155,7 @@ export function DraftDetailView({ order }: { order: SalesOrderDetail }) {
       <Dialog open={deleteOpen} onOpenChange={handleDeleteOpenChange}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>발주 요청 삭제</DialogTitle>
+            <DialogTitle>주문 삭제</DialogTitle>
             <DialogDescription>
               {order.soNumber} 요청을 삭제하시겠어요? 이 작업은 되돌릴 수 없습니다.
             </DialogDescription>
