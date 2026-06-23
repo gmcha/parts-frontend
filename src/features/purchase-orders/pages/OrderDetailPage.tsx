@@ -73,6 +73,7 @@ export function OrderDetailPage() {
   const isDraft = data.status === "DRAFT"; // 수정·확정·삭제(물리)
   const isConfirmed = data.status === "CONFIRMED"; // 입고·취소
   const hasActions = isDraft || isConfirmed;
+  const rejectedEntry = data.history.find((h) => h.status === "REJECTED"); // 반려자·시간(이력에서)
 
   return (
     <div className="flex flex-col gap-6">
@@ -160,10 +161,19 @@ export function OrderDetailPage() {
         </div>
       )}
 
-      {/* 반려됨 — 사유 표시 */}
-      {data.status === "REJECTED" && data.rejectReason && (
-        <div className="rounded-lg border border-amber-300/50 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          <span className="font-medium">반려 사유</span> · {data.rejectReason}
+      {/* 반려됨 — 사유·반려자·시간 (비활성화 배너처럼 상시 표시) */}
+      {data.status === "REJECTED" && (
+        <div className="rounded-lg border border-amber-300/60 bg-amber-50 px-4 py-3 text-amber-900">
+          <div className="flex items-center gap-1.5 text-sm font-medium">
+            <XCircle className="size-4" />
+            반려된 발주입니다
+          </div>
+          {data.rejectReason && <p className="mt-1 text-sm">사유 · {data.rejectReason}</p>}
+          {rejectedEntry && (
+            <p className="mt-0.5 text-xs text-amber-700">
+              반려자 {rejectedEntry.by} · {rejectedEntry.at}
+            </p>
+          )}
         </div>
       )}
 
