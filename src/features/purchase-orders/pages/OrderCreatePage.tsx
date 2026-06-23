@@ -1,12 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { format } from "date-fns";
 import { AlertTriangle, Save, X } from "lucide-react";
 import { FormProvider, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -37,7 +35,6 @@ const EMPTY_LINE: CreateOrderInput["lines"][number] = {
 
 const DEFAULT_VALUES: CreateOrderInput = {
   vendorId: "",
-  expectedAt: "",
   warehouseId: "",
   memo: "",
   lines: [EMPTY_LINE],
@@ -133,8 +130,6 @@ export function OrderCreatePage() {
     }
   });
 
-  const todayStr = format(new Date(), "yyyy-MM-dd"); // 로컬 기준(UTC 변환 시 하루 밀림 방지)
-
   return (
     <form onSubmit={submit} className="flex flex-col gap-6">
       {/* 헤더 */}
@@ -207,12 +202,6 @@ export function OrderCreatePage() {
               </SelectContent>
             </Select>
             <FieldError errors={[errors.vendorId]} />
-          </Field>
-
-          <Field>
-            <FieldLabel htmlFor="po-expected">도착 예정일 *</FieldLabel>
-            <Input id="po-expected" type="date" min={todayStr} {...register("expectedAt")} />
-            <FieldError errors={[errors.expectedAt]} />
           </Field>
 
           <Field>

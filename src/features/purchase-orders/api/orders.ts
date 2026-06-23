@@ -5,7 +5,7 @@ import { api } from "@/lib/axios";
 import type { Order, OrderDetail, OrderStatus } from "../schemas/order";
 import { orderDetailSchema, orderSchema } from "../schemas/order";
 
-export type OrderSort = "orderedAt" | "expectedArrival" | "createdAt" | "updatedAt";
+export type OrderSort = "orderedAt" | "createdAt" | "updatedAt";
 
 export const DEFAULT_ORDER_SORT: OrderSort = "updatedAt";
 
@@ -22,8 +22,7 @@ export interface OrderListParams {
 export interface OrderStats {
   total: number;
   pendingApproval: number; // 승인 대기 (DRAFT)
-  arriving: number; // 도착 예정 (CONFIRMED)
-  overdueCount: number; // 지연 (미입고 & 도착 예정일 경과)
+  arriving: number; // 입고 처리 필요 (CONFIRMED)
 }
 
 export interface OrderListResult {
@@ -38,7 +37,6 @@ interface PoListApiItem {
   vendorCode: string;
   vendorName: string;
   orderedAt: string; // OffsetDateTime
-  expectedArrival: string | null;
   lineCount: number;
   totalQuantity: number;
   totalAmount: number;
@@ -56,7 +54,6 @@ interface PoStatsApiResponse {
   activeCount: number;
   pendingCount: number;
   expectedArrivalCount: number;
-  overdueCount: number;
 }
 
 // OffsetDateTime("2026-05-20T14:32:00+09:00") → "2026-05-20"
@@ -70,7 +67,6 @@ function toOrder(it: PoListApiItem): Order {
     vendorName: it.vendorName,
     vendorCode: it.vendorCode,
     orderedAt,
-    expectedAt: toDate(it.expectedArrival),
     lineCount: it.lineCount,
     totalQty: it.totalQuantity,
     totalAmount: it.totalAmount,
@@ -100,7 +96,6 @@ async function fetchOrders(params: OrderListParams): Promise<OrderListResult> {
     total: statsRes.data.activeCount,
     pendingApproval: statsRes.data.pendingCount,
     arriving: statsRes.data.expectedArrivalCount,
-    overdueCount: statsRes.data.overdueCount,
   };
 
   return {
@@ -127,7 +122,6 @@ interface PoDetailApiResponse {
   vendorName: string;
   targetWarehouseCode: string;
   targetWarehouseName: string;
-  expectedArrival: string | null;
   receivedAt: string | null;
   note: string | null;
   totalAmount: number;
@@ -185,7 +179,6 @@ async function fetchOrderDetail(id: string): Promise<OrderDetail> {
     warehouseCode: d.targetWarehouseCode,
     memo: d.note ?? null,
     createdAt: toDate(d.createdAt) ?? "",
-    expectedAt: toDate(d.expectedArrival),
     receivedAt: toDate(d.receivedAt),
     author: d.createdName,
     authorCode: d.createdBy,

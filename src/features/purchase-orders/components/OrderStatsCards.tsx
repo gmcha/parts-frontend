@@ -26,12 +26,11 @@ const CARDS: {
     hint: "승인됨·미입고",
     status: "CONFIRMED",
   },
-  { key: "overdueCount", label: "지연", unit: "건", highlight: true },
 ];
 
 export function OrderStatsCards({ stats, isLoading, onStatusClick }: Props) {
   return (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
       {CARDS.map((c) => {
         const card = (
           <StatCard

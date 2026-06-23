@@ -16,7 +16,6 @@ export const orderSchema = z.object({
   vendorName: z.string(),
   vendorCode: z.string(), // SUP-014
   orderedAt: z.string(), // 발주일 (YYYY-MM-DD)
-  expectedAt: z.string().nullable(), // 도착 예정일
   lineCount: z.number(), // 품목 수량(라인 수)
   totalQty: z.number(), // 총 수량 (라인별 단위가 섞일 수 있어 합계 단위는 표시 안 함)
   totalAmount: z.number(), // 총 금액
@@ -38,7 +37,6 @@ export const orderLineInputSchema = z.object({
 /** 등록 폼 - 구매 발주 입력 */
 export const createOrderSchema = z.object({
   vendorId: z.string().min(1, "공급사를 선택하세요"),
-  expectedAt: z.string().min(1, "도착 예정일을 선택하세요"),
   warehouseId: z.string().min(1, "입고 창고를 선택하세요"),
   memo: z.string().optional(),
   lines: z.array(orderLineInputSchema).min(1, "주문 품목을 1개 이상 추가하세요"),
@@ -80,7 +78,6 @@ export const orderDetailSchema = z.object({
   warehouseCode: z.string(),
   memo: z.string().nullable(), // 비고/메모 (수정 시 프리필)
   createdAt: z.string(),
-  expectedAt: z.string().nullable(),
   receivedAt: z.string().nullable(), // 입고 완료일 (status === "RECEIVED"일 때)
   author: z.string(), // 작성자 이름
   authorCode: z.string(), // 작성자 식별자(사번)

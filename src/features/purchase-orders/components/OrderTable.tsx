@@ -1,5 +1,4 @@
 import { createColumnHelper } from "@tanstack/react-table";
-import { format } from "date-fns";
 import { useNavigate } from "react-router";
 
 import { DataTable } from "@/components/common/DataTable";
@@ -9,14 +8,6 @@ import { OrderRowActions } from "./OrderRowActions";
 import { OrderStatusBadge } from "./OrderStatusBadge";
 
 const ch = createColumnHelper<Order>();
-
-const TODAY = format(new Date(), "yyyy-MM-dd"); // 로컬 기준(UTC 변환 시 자정 근처 하루 밀림 방지)
-
-/** 확정(발주)됐는데 도착 예정일이 지난 경우 강조 — 납기 지연. DRAFT(미발주)·RECEIVED·CANCELED는 제외 */
-function isOverdue(order: Order): boolean {
-  if (order.status !== "CONFIRMED") return false;
-  return order.expectedAt !== null && order.expectedAt < TODAY;
-}
 
 const columns = [
   ch.accessor("poNo", {
@@ -34,16 +25,6 @@ const columns = [
   ch.accessor("orderedAt", {
     header: "발주일",
     cell: (c) => <span className="text-muted-foreground">{c.getValue()}</span>,
-  }),
-  ch.accessor("expectedAt", {
-    header: "도착 예정일",
-    cell: (c) => {
-      const value = c.getValue();
-      if (!value) return <span className="text-muted-foreground">—</span>;
-      return (
-        <span className={isOverdue(c.row.original) ? "font-medium text-red-600" : ""}>{value}</span>
-      );
-    },
   }),
   ch.accessor("lineCount", { header: "품목 수량" }),
   ch.accessor("totalQty", {

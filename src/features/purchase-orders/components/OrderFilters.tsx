@@ -15,7 +15,6 @@ import { ORDER_STATUS_LABEL, type OrderStatus, orderStatusSchema } from "../sche
 const SORT_LABEL: Record<OrderSort, string> = {
   updatedAt: "최근 수정순",
   orderedAt: "최근 발주순",
-  expectedArrival: "도착 임박순",
   createdAt: "최근 생성순",
 };
 

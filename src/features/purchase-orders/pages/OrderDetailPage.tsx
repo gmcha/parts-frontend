@@ -166,7 +166,6 @@ export function OrderDetailPage() {
                 <div className="text-xs text-muted-foreground">{data.warehouseCode}</div>
               </Field>
               <Field label="등록일">{data.createdAt}</Field>
-              <Field label="도착 예정일">{data.expectedAt ?? "—"}</Field>
               <Field label="작성자">
                 {data.author}
                 <div className="text-xs text-muted-foreground">{data.authorCode}</div>

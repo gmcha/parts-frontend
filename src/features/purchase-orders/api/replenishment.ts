@@ -94,19 +94,13 @@ export interface ReplenishOrderGroup {
   lines: { sku: string; quantity: number }[];
 }
 
-// 도착 예정일 기본값 — 오늘+7일 (KST OffsetDateTime). 발주는 DRAFT로 생성.
-function defaultArrival(): string {
-  const ymd = new Date(Date.now() + 7 * 86_400_000).toLocaleDateString("sv-SE");
-  return `${ymd}T00:00:00+09:00`;
-}
-
+// 발주는 DRAFT로 생성.
 async function createReplenishOrders(groups: ReplenishOrderGroup[]): Promise<number> {
   await Promise.all(
     groups.map((g) =>
       api.post("/purchase-orders", {
         vendorCode: g.vendorCode,
         targetWarehouseCode: g.warehouseCode,
-        expectedArrival: defaultArrival(),
         confirm: false,
         lines: g.lines,
       }),

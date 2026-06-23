@@ -235,7 +235,7 @@ export function ReplenishWorklistPage() {
             <DialogTitle>발주를 생성할까요?</DialogTitle>
             <DialogDescription>
               선택한 {selectedLines}개 품목을 공급사·창고별 {groups.length}건의 발주로 만듭니다.
-              발주는 <b>임시저장(DRAFT)</b> 상태로 생성되며, 도착 예정일은 오늘 +7일로 설정됩니다.
+              발주는 <b>임시저장(DRAFT)</b> 상태로 생성됩니다.
             </DialogDescription>
           </DialogHeader>
           {create.error && (
