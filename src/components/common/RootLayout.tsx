@@ -8,12 +8,13 @@ import { useSession } from "@/features/auth/api/session";
 import { useRole } from "@/features/auth/hooks/useRole";
 import { ChatDockLayout } from "@/features/chat/components/ChatDockLayout";
 
-// branchOnly: 지점(BRANCH_*)만, adminOnly: 관리자(ADMIN)만 노출.
+// branchOnly: 지점(BRANCH_*)만, hqOnly: 본사(비-지점)만, adminOnly: 관리자(ADMIN)만 노출.
 // children이 있으면 펼침(아코디언) 부모 — 부모는 to 없이 라벨만, 클릭 시 하위 토글.
 interface MenuItem {
   to?: string;
   label: string;
   branchOnly?: boolean;
+  hqOnly?: boolean;
   adminOnly?: boolean;
   children?: MenuItem[];
 }
@@ -45,7 +46,7 @@ const sections: MenuSection[] = [
     title: "공통 정보",
     items: [
       { to: "/items", label: "부품 마스터" },
-      { to: "/vendors", label: "공급사" },
+      { to: "/vendors", label: "공급사", hqOnly: true },
       { to: "/warehouses", label: "창고" },
     ],
   },
@@ -66,7 +67,7 @@ const sections: MenuSection[] = [
 
 export function RootLayout() {
   const { data: user } = useSession();
-  const { isBranch, isAdmin } = useRole();
+  const { isBranch, isHq, isAdmin } = useRole();
   const logout = useLogout();
 
   return (
@@ -76,7 +77,8 @@ export function RootLayout() {
         <nav className="flex flex-col gap-6">
           {sections.map((section, i) => {
             const items = section.items.filter(
-              (m) => (!m.branchOnly || isBranch) && (!m.adminOnly || isAdmin),
+              (m) =>
+                (!m.branchOnly || isBranch) && (!m.hqOnly || isHq) && (!m.adminOnly || isAdmin),
             );
             if (items.length === 0) return null;
             return (
