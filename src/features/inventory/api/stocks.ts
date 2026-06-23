@@ -47,8 +47,6 @@ interface MovementPageApiResponse {
   totalPages: number;
 }
 
-const daysAgoIso = (days: number): string => new Date(Date.now() - days * 86_400_000).toISOString();
-
 // GET /api/stocks — condition은 flat 바인딩(warehouseId/status/keyword), page 1-base→0-base
 async function fetchStockList(params: StockListParams): Promise<StockListResult> {
   const { data } = await api.get<StockPageApiResponse>("/stocks", {
@@ -73,14 +71,6 @@ async function fetchStockCounts(warehouseCode?: string): Promise<StockStatusCoun
     params: { warehouseCode },
   });
   return stockStatusCountSchema.parse(data);
-}
-
-// 최근 7일 조정(ADJUST) 건수 — 전용 API 없이 report의 totalElements로 산출 (docs B2)
-async function fetchRecentAdjustCount(): Promise<number> {
-  const { data } = await api.get<MovementPageApiResponse>("/stock-movements/report", {
-    params: { type: "ADJUST", from: daysAgoIso(7), size: 1 },
-  });
-  return data.totalElements;
 }
 
 // 특정 sku의 전 창고 재고 행 (상세 패널: 창고별 바 + 총계 계산). keyword 검색 후 sku 정확매칭만.
@@ -114,10 +104,6 @@ export function useStockCounts(warehouseCode?: string) {
     queryKey: ["stocks", "counts", warehouseCode ?? null],
     queryFn: () => fetchStockCounts(warehouseCode),
   });
-}
-
-export function useRecentAdjustCount() {
-  return useQuery({ queryKey: ["stocks", "recent-adjust-count"], queryFn: fetchRecentAdjustCount });
 }
 
 export function useStocksBySku(sku: string | null) {

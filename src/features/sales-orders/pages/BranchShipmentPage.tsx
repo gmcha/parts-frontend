@@ -84,7 +84,7 @@ export function BranchShipmentPage() {
       {/* 헤더 */}
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">발주 › 내 지점 출고</p>
+          <p className="text-sm text-muted-foreground">지점 주문 › 내 지점 출고</p>
           <div className="mt-1 flex items-center gap-3">
             <h1 className="text-2xl font-bold">내 지점 출고</h1>
             {warehouse && (

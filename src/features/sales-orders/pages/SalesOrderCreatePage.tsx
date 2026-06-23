@@ -67,7 +67,7 @@ export function SalesOrderCreatePage() {
   if (!sessionLoading && !isBranch) {
     return (
       <div className="p-10 text-center text-sm text-muted-foreground">
-        지점 발주 요청 등록은 지점 직원(BRANCH) 전용입니다.
+        지점 주문 등록은 지점 직원(BRANCH) 전용입니다.
       </div>
     );
   }
@@ -77,7 +77,7 @@ export function SalesOrderCreatePage() {
       {/* 헤더 */}
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">발주 › 내 지점 발주 요청 › 신규 등록</p>
+          <p className="text-sm text-muted-foreground">지점 주문 › 내 지점 주문 › 신규 등록</p>
           <div className="mt-1 flex items-center gap-3">
             <button
               type="button"
@@ -87,7 +87,7 @@ export function SalesOrderCreatePage() {
             >
               <ChevronLeft className="size-5" />
             </button>
-            <h1 className="text-2xl font-bold">발주 요청 등록</h1>
+            <h1 className="text-2xl font-bold">주문 등록</h1>
           </div>
         </div>
         <div className="flex gap-2">

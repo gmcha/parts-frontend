@@ -8,7 +8,7 @@ import { DraftDetailView } from "./DraftDetailView";
 import { InboundConfirmView } from "./InboundConfirmView";
 import { RequestedDetailView } from "./RequestedDetailView";
 
-// 발주 상세 라우트(/sales-orders/:soNumber). 상태 + 역할로 화면을 분기한다.
+// 주문 상세 라우트(/sales-orders/:soNumber). 상태 + 역할로 화면을 분기한다.
 //  - DRAFT(지점)                → 임시저장 상세 (수정/제출/삭제)
 //  - REQUESTED + ADMIN/HQ_MANAGER → 승인 화면 (수신창고/가용성/승인·거절)
 //  - REQUESTED + 그 외(HQ_STAFF, BRANCH_*) → REQUESTED 상세 (BRANCH_MANAGER는 취소)
@@ -28,7 +28,7 @@ export function SalesOrderDetailPage() {
   if (!isBranch && !isHq) {
     return (
       <div className="p-10 text-center text-sm text-muted-foreground">
-        발주 요청 접근 권한이 없습니다.
+        주문 접근 권한이 없습니다.
       </div>
     );
   }
@@ -36,7 +36,7 @@ export function SalesOrderDetailPage() {
   if (!order) {
     return (
       <div className="p-10 text-center text-sm text-muted-foreground">
-        발주 요청을 불러오지 못했습니다.
+        주문을 불러오지 못했습니다.
       </div>
     );
   }

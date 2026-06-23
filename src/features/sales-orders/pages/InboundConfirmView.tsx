@@ -30,7 +30,7 @@ function formatShipDateTime(v: string | null): string {
   return `${y}·${m}·${d}${weekday}${time ? ` · ${time}` : ""}`;
 }
 
-// 입고 처리 (SHIPPED, BRANCH_*) — 본사가 출고한 발주를 지점이 입고 확인한다.
+// 입고 처리 (SHIPPED, BRANCH_*) — 본사가 출고한 주문를 지점이 입고 확인한다.
 // 입고 등록 시 SHIPPED → DELIVERED (전량 입고, 지점창고 재고 자동 반영).
 export function InboundConfirmView({ order }: { order: SalesOrderDetail }) {
   const navigate = useNavigate();
@@ -61,13 +61,13 @@ export function InboundConfirmView({ order }: { order: SalesOrderDetail }) {
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm text-muted-foreground">
-            발주 ›{" "}
+            지점 주문 ›{" "}
             <button
               type="button"
               onClick={() => navigate("/sales-orders")}
               className="hover:text-foreground hover:underline"
             >
-              내 지점 발주 요청
+              내 지점 주문
             </button>{" "}
             › {order.soNumber} › 도착 입고 확인
           </p>
@@ -94,9 +94,9 @@ export function InboundConfirmView({ order }: { order: SalesOrderDetail }) {
         )}
       </div>
 
-      {/* 발주 요약 */}
+      {/* 주문 요약 */}
       <div className="rounded-lg border border-border/40 p-5">
-        <p className="mb-4 text-sm font-medium text-muted-foreground">발주 요약</p>
+        <p className="mb-4 text-sm font-medium text-muted-foreground">주문 요약</p>
         <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
             <span className="text-xs text-muted-foreground">▤ 본사 출고 일자</span>

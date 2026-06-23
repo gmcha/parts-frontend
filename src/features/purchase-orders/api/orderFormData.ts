@@ -7,7 +7,7 @@ export interface VendorOption {
   label: string; // (주)동성정밀 VD-014
 }
 
-// 창고 옵션 — id는 발주 요청의 targetWarehouseCode로 쓰이므로 백엔드 warehouse code를 담는다
+// 창고 옵션 — id는 주문의 targetWarehouseCode로 쓰이므로 백엔드 warehouse code를 담는다
 export interface WarehouseOption {
   id: string; // 창고 코드 (WH-...)
   label: string; // 창고명

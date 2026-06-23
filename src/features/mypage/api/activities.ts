@@ -3,16 +3,26 @@ import { z } from "zod";
 
 import { api } from "@/lib/axios";
 
-const activitySchema = z.object({
-  id: z.string(),
-  action: z.string(),
-  category: z.string(),
-  quantity: z.number().nullable(),
+const activityItemSchema = z.object({
+  activityId: z.string(),
+  itemId: z.number().nullable(),
   itemSku: z.string().nullable(),
   itemName: z.string().nullable(),
+  quantity: z.number().nullable(),
+});
+
+/** /activities/me 는 문서(targetCode)+action 단위로 묶인 그룹을 반환한다. */
+const activitySchema = z.object({
+  action: z.string(),
+  category: z.string(),
   targetCode: z.string().nullable(),
+  actorEmployeeNumber: z.string(),
   actorName: z.string(),
+  tenancyType: z.string(),
+  tenancyCode: z.string(),
+  totalQuantity: z.number().nullable(),
   createdAt: z.string(),
+  items: z.array(activityItemSchema),
 });
 
 const cursorPageSchema = z.object({
@@ -29,6 +39,7 @@ export const ACTION_LABEL: Record<string, string> = {
   PO_UPDATE: "발주 수정",
   PO_CONFIRM: "발주 확정",
   PO_CANCEL: "발주 취소",
+  PO_REJECT: "발주 거절",
   SO_CREATE: "판매주문 생성",
   SO_UPDATE: "판매주문 수정",
   SO_APPROVE: "판매주문 승인",

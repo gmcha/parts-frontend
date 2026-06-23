@@ -21,7 +21,7 @@ const INITIAL: SalesOrderFilterValue = {
   endDate: "",
 };
 
-// 지점(BRANCH_*) 발주 요청 목록.
+// 지점(BRANCH_*) 주문 목록.
 export function BranchOrderListView() {
   const navigate = useNavigate();
   const [filter, setFilter] = useState<SalesOrderFilterValue>(INITIAL);
@@ -55,18 +55,18 @@ export function BranchOrderListView() {
   const endIdx = Math.min(page * PAGE_SIZE, total);
 
   const cards: StatCard[] = [
-    { label: "전체 요청", value: stats?.total, hint: "취소 제외" },
-    { label: "승인 대기", value: stats?.requested },
-    { label: "도착 대기", value: stats?.shipped },
+    { label: "진행 중인 구매", value: stats?.total, hint: "취소 제외" },
+    { label: "본사 구매 승인 대기", value: stats?.requested },
+    { label: "입고 처리 대기", value: stats?.shipped },
   ];
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">발주 › 내 지점 발주 요청</p>
+          <p className="text-sm text-muted-foreground">지점 주문 › 내 지점 주문</p>
           <div className="mt-1 flex items-center gap-3">
-            <h1 className="text-2xl font-bold">내 지점 발주 요청</h1>
+            <h1 className="text-2xl font-bold">내 지점 주문</h1>
             {branch && (
               <span className="rounded-md bg-muted px-2 py-0.5 text-sm font-medium">
                 {branch.name} · {branch.code}
@@ -76,7 +76,7 @@ export function BranchOrderListView() {
         </div>
         <Button className="gap-1.5" onClick={() => navigate("/sales-orders/new")}>
           <Plus className="size-4" />
-          발주 요청 등록
+          주문 등록
         </Button>
       </div>
 

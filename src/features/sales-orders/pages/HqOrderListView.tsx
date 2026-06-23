@@ -19,7 +19,7 @@ const INITIAL: SalesOrderFilterValue = {
   endDate: "",
 };
 
-// 본사(ADMIN/HQ_*) 발주 요청 목록.
+// 본사(ADMIN/HQ_*) 주문 목록.
 export function HqOrderListView() {
   const [filter, setFilter] = useState<SalesOrderFilterValue>(INITIAL);
   const [page, setPage] = useState(1);
@@ -55,15 +55,15 @@ export function HqOrderListView() {
   const endIdx = Math.min(page * PAGE_SIZE, total);
 
   const cards: StatCard[] = [
-    { label: "전체 요청", value: stats?.total },
-    { label: "승인 대기", value: stats?.requested },
+    { label: "전체 판매 요청", value: stats?.total },
+    { label: "판매 승인 대기", value: stats?.requested },
   ];
 
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="text-sm text-muted-foreground">발주 › 발주 요청</p>
-        <h1 className="mt-1 text-2xl font-bold">발주 요청 본사</h1>
+        <p className="text-sm text-muted-foreground">지점 주문 › 전체</p>
+        <h1 className="mt-1 text-2xl font-bold">지점 주문</h1>
       </div>
 
       <SalesOrderStatsCards cards={cards} isLoading={kpiLoading} />

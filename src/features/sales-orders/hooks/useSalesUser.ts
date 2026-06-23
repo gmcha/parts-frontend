@@ -1,6 +1,6 @@
 import { useSession } from "@/features/auth/api/session";
 
-// 지점 발주 화면의 권한 판별. 역할 명명이 BRANCH_*/HQ_* 또는 (tenancyType + MANAGER/STAFF)
+// 지점 주문 화면의 권한 판별. 역할 명명이 BRANCH_*/HQ_* 또는 (tenancyType + MANAGER/STAFF)
 // 둘 다 가능해 모두 수용한다.
 export function useSalesUser() {
   const { data: user, isLoading } = useSession();

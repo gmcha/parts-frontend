@@ -1,10 +1,11 @@
-import { History } from "lucide-react";
+import { History, PackagePlus } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 
 import { Pagination } from "@/components/common/Pagination";
+import { useRole } from "@/features/auth/hooks/useRole";
 
-import { useRecentAdjustCount, useStockCounts, useStockList } from "../api/stocks";
+import { useStockCounts, useStockList } from "../api/stocks";
 import { StockDetailPanel } from "../components/StockDetailPanel";
 import { StockFilters, type StockFilterValue } from "../components/StockFilters";
 import { StockSummaryCards } from "../components/StockSummaryCards";
@@ -21,12 +22,12 @@ const FILTER_INITIAL: StockFilterValue = {
 };
 
 export function StockListPage() {
+  const { isBranch } = useRole();
   const [filter, setFilter] = useState<StockFilterValue>(FILTER_INITIAL);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<StockListItem | null>(null);
 
   const { data: counts, isLoading: countsLoading } = useStockCounts();
-  const { data: recentAdjust } = useRecentAdjustCount();
   const { data, isLoading } = useStockList({ ...filter, page, pageSize: PAGE_SIZE });
 
   const total = data?.total ?? 0;
@@ -45,23 +46,30 @@ export function StockListPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">물류 관리 › 재고 › 재고 조회</p>
-          <h1 className="mt-1 text-2xl font-bold">재고 조회</h1>
+          <p className="text-sm text-muted-foreground">업무 › 재고 관리</p>
+          <h1 className="mt-1 text-2xl font-bold">재고 관리</h1>
         </div>
-        <Link
-          to="/stock-movements"
-          className="flex items-center gap-1.5 rounded-md border border-border/40 px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
-        >
-          <History className="size-4" />
-          재고 이력
-        </Link>
+        <div className="flex items-center gap-2">
+          {isBranch && (
+            <Link
+              to="/sales-orders/new"
+              className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            >
+              <PackagePlus className="size-4" />
+              부족 재고 주문
+            </Link>
+          )}
+          <Link
+            to="/stock-movements"
+            className="flex items-center gap-1.5 rounded-md border border-border/40 px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <History className="size-4" />
+            재고 이력
+          </Link>
+        </div>
       </div>
 
-      <StockSummaryCards
-        counts={counts}
-        recentAdjustCount={recentAdjust}
-        isLoading={countsLoading}
-      />
+      <StockSummaryCards counts={counts} isLoading={countsLoading} />
 
       <StockFilters
         value={filter}
