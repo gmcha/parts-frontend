@@ -10,6 +10,13 @@ export const userRoleSchema = z.enum([
 
 export const userStatusSchema = z.enum(["ACTIVE", "PENDING", "SUSPENDED"]);
 
+/** 상태 한글 라벨. PENDING은 활성/비활성 어느 쪽도 아닌 첫 로그인 대기 상태. */
+export const USER_STATUS_LABEL: Record<z.infer<typeof userStatusSchema>, string> = {
+  ACTIVE: "활성",
+  PENDING: "대기",
+  SUSPENDED: "비활성",
+};
+
 export const tenancyTypeSchema = z.enum(["HQ", "BRANCH"]);
 
 export const userSchema = z.object({

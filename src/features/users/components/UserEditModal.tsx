@@ -189,7 +189,7 @@ export function UserEditModal({ user, tenancyOptions, onClose }: Props) {
             <div className="text-xs">
               {tempPw ? (
                 <span>
-                  임시 비밀번호: <code className="font-medium">{tempPw}</code> (계정 PENDING 전환)
+                  임시 비밀번호: <code className="font-medium">{tempPw}</code> (계정 대기 전환)
                 </span>
               ) : (
                 <span className="text-muted-foreground">

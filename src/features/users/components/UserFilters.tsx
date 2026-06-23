@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/select";
 
 import { SORT_LABEL, type UserFilterValue, type UserSort } from "../filters";
+import { USER_STATUS_LABEL } from "../schemas/user";
 
 interface Props {
   value: UserFilterValue;
@@ -71,9 +72,9 @@ export function UserFilters({ value, tenancyOptions, onChange, onReset }: Props)
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="ALL">상태: 전체</SelectItem>
-          <SelectItem value="ACTIVE">ACTIVE</SelectItem>
-          <SelectItem value="PENDING">PENDING</SelectItem>
-          <SelectItem value="SUSPENDED">SUSPENDED</SelectItem>
+          <SelectItem value="ACTIVE">{USER_STATUS_LABEL.ACTIVE}</SelectItem>
+          <SelectItem value="PENDING">{USER_STATUS_LABEL.PENDING}</SelectItem>
+          <SelectItem value="SUSPENDED">{USER_STATUS_LABEL.SUSPENDED}</SelectItem>
         </SelectContent>
       </Select>
       <Select value={value.sort} onValueChange={(v) => onChange({ ...value, sort: v as UserSort })}>
