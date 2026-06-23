@@ -1,4 +1,6 @@
 import { Chart as ChartJS, type ChartData, type ChartOptions, registerables } from "chart.js";
+import { Download } from "lucide-react";
+import { useRef } from "react";
 import { Bar, Doughnut, Line, Pie } from "react-chartjs-2";
 
 // Chart.js v4는 사용하는 컨트롤러/스케일/엘리먼트를 등록해야 한다(전체 등록 — 4종 타입 모두 커버).
@@ -65,6 +67,7 @@ function parseSpec(raw: string): ChartSpec | null {
  * JSON이 깨졌거나 형식이 어긋나면 원문을 코드블록으로 폴백 노출(깨진 화면 방지).
  */
 export function ChartMessage({ json }: { json: string }) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const spec = parseSpec(json);
   if (!spec) {
     return (
@@ -111,6 +114,24 @@ export function ChartMessage({ json }: { json: string }) {
         },
   };
 
+  // 차트 캔버스를 흰 배경 PNG로 저장한다(제목·범례·차트만 — 텍스트 리스트는 캔버스 밖이라 포함되지 않음).
+  const downloadChart = () => {
+    const source = containerRef.current?.querySelector("canvas");
+    if (!source) return;
+    const out = document.createElement("canvas");
+    out.width = source.width;
+    out.height = source.height;
+    const ctx = out.getContext("2d");
+    if (!ctx) return;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(source, 0, 0);
+    const link = document.createElement("a");
+    link.download = `${spec.title ?? "chart"}.png`;
+    link.href = out.toDataURL("image/png");
+    link.click();
+  };
+
   const renderChart = () => {
     switch (spec.type) {
       case "bar":
@@ -131,5 +152,18 @@ export function ChartMessage({ json }: { json: string }) {
     }
   };
 
-  return <div className="my-1 h-48 w-full">{renderChart()}</div>;
+  return (
+    <div ref={containerRef} className="group relative my-1 h-48 w-full">
+      {renderChart()}
+      <button
+        type="button"
+        onClick={downloadChart}
+        aria-label="차트 이미지 저장"
+        title="차트 이미지 저장"
+        className="absolute right-1 top-1 rounded-md bg-card/80 p-1 text-muted-foreground opacity-0 shadow-sm transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100"
+      >
+        <Download className="size-4" />
+      </button>
+    </div>
+  );
 }
