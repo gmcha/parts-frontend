@@ -112,26 +112,77 @@ export function useSoKpis() {
   });
 }
 
+// ── 최근 N일 활동 집계 (GET /api/activities/summary/daily) — userbackend(8081) ──
+// actor 소속(tenancyCode) 단위 일별 입고/출고/조정 건수. 본사·지점 공용.
+// 조정(adjust)은 현재 백엔드 ActivityCategory에 없어 항상 0 (인벤토리 서비스 소관).
+const dailyActivitySchema = z.object({
+  days: z.array(
+    z.object({
+      date: z.string(), // YYYY-MM-DD
+      inbound: z.number(),
+      outbound: z.number(),
+      adjust: z.number(),
+    }),
+  ),
+  inbound: z.number(),
+  outbound: z.number(),
+  adjust: z.number(),
+  total: z.number(),
+});
+export type DailyActivitySummary = z.infer<typeof dailyActivitySchema>;
+
+export function useActivitySummary(days = 7) {
+  return useQuery({
+    queryKey: ["dashboard", "activity-summary", days],
+    queryFn: async (): Promise<DailyActivitySummary> => {
+      const { data } = await api.get("/activities/summary/daily", { params: { days } });
+      return dailyActivitySchema.parse(data);
+    },
+    staleTime: 60 * 1000,
+  });
+}
+
 // ── mock: 백엔드 집계 엔드포인트 부재 (TODO 실연동) ───────────────────────────
 // 부족 재고: 안전재고 미만 카운트 — /api/stocks condition에 안전재고 필터가 없어 집계 불가.
 //   TODO: 인벤토리에 부족재고 카운트 엔드포인트 생기면 교체.
 export const MOCK_LOW_STOCK = 317;
 
-// 최근 7일 활동(입고/출고/조정): 집계 엔드포인트 없음(raw movement만).
-//   TODO: /api/stock-movements 집계 엔드포인트 생기면 교체.
+// ActivityBars 입력 타입. useActivitySummary 응답(days[])을 이 형태로 매핑해 넘긴다.
 export interface DailyActivity {
   day: string;
   inbound: number;
   outbound: number;
   adjust: number;
 }
-export const MOCK_ACTIVITY_7D: DailyActivity[] = [
-  { day: "15", inbound: 90, outbound: 60, adjust: 12 },
-  { day: "16", inbound: 95, outbound: 70, adjust: 18 },
-  { day: "17", inbound: 100, outbound: 78, adjust: 14 },
-  { day: "18", inbound: 110, outbound: 95, adjust: 22 },
-  { day: "19", inbound: 85, outbound: 72, adjust: 16 },
-  { day: "20", inbound: 102, outbound: 88, adjust: 28 },
-  { day: "21", inbound: 98, outbound: 84, adjust: 20 },
-];
-export const MOCK_ACTIVITY_TOTAL = { inbound: 642, outbound: 530, adjust: 142, total: 1084 };
+
+// 로딩 중 blur용 스켈레톤 막대 (실데이터 아님, 시각 placeholder).
+const ACTIVITY_SKELETON: DailyActivity[] = Array.from({ length: 7 }, (_, i) => ({
+  day: String(i + 1),
+  inbound: 60,
+  outbound: 45,
+  adjust: 0,
+}));
+
+/** useActivitySummary 결과 → ActivityBars props. 로딩/미응답이면 스켈레톤. */
+export function activityBarsProps(summary: DailyActivitySummary | undefined, loading: boolean) {
+  if (loading || !summary) {
+    return {
+      data: ACTIVITY_SKELETON,
+      total: { inbound: 0, outbound: 0, adjust: 0, total: 0 },
+    };
+  }
+  return {
+    data: summary.days.map((d) => ({
+      day: d.date.slice(8, 10), // YYYY-MM-DD → DD
+      inbound: d.inbound,
+      outbound: d.outbound,
+      adjust: d.adjust,
+    })),
+    total: {
+      inbound: summary.inbound,
+      outbound: summary.outbound,
+      adjust: summary.adjust,
+      total: summary.total,
+    },
+  };
+}

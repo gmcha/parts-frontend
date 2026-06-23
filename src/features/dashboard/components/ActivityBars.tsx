@@ -21,10 +21,13 @@ export function ActivityBars({ data, total, blurred }: Props) {
       </div>
 
       <div className={`mt-4 ${blurred ? "pointer-events-none blur-sm select-none" : ""}`}>
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <Legend color="bg-blue-600" label="입고" />
-          <Legend color="bg-blue-300" label="출고" />
-          <Legend color="bg-amber-200" label="조정" />
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <div className="flex items-center gap-3">
+            <Legend color="bg-primary" label="입고" />
+            <Legend color="bg-primary/50" label="출고" />
+            <Legend color="bg-primary/20" label="조정" />
+          </div>
+          <span className="text-muted-foreground/70">조정·입출고 건수</span>
         </div>
 
         <div className="mt-3 flex h-40 items-end justify-between gap-2">
@@ -32,10 +35,20 @@ export function ActivityBars({ data, total, blurred }: Props) {
             const h = (n: number) => `${(n / max) * 100}%`;
             return (
               <div key={d.day} className="flex flex-1 flex-col items-center gap-1">
-                <div className="flex h-36 w-full flex-col-reverse overflow-hidden rounded-md">
-                  <div className="w-full bg-blue-600" style={{ height: h(d.inbound) }} />
-                  <div className="w-full bg-blue-300" style={{ height: h(d.outbound) }} />
-                  <div className="w-full bg-amber-200" style={{ height: h(d.adjust) }} />
+                {/* 그라데이션 + 그림자로 입체감 (2D 밋밋함 보완) */}
+                <div className="flex h-36 w-full flex-col-reverse overflow-hidden rounded-lg shadow-sm ring-1 ring-black/5">
+                  <div
+                    className="w-full bg-gradient-to-t from-primary to-primary/70"
+                    style={{ height: h(d.inbound) }}
+                  />
+                  <div
+                    className="w-full bg-gradient-to-t from-primary/55 to-primary/35"
+                    style={{ height: h(d.outbound) }}
+                  />
+                  <div
+                    className="w-full bg-gradient-to-t from-primary/25 to-primary/10"
+                    style={{ height: h(d.adjust) }}
+                  />
                 </div>
                 <span className="text-xs text-muted-foreground">{d.day}</span>
               </div>

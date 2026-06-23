@@ -4,10 +4,10 @@ import { Link } from "react-router";
 import { StatCard } from "@/components/common/StatCard";
 
 import {
+  activityBarsProps,
   type HqTodoTab,
-  MOCK_ACTIVITY_7D,
-  MOCK_ACTIVITY_TOTAL,
   MOCK_LOW_STOCK,
+  useActivitySummary,
   useHqTodos,
   usePoStats,
 } from "../api/dashboard";
@@ -19,6 +19,7 @@ export function HqDashboardPage({ embedded = false }: { embedded?: boolean }) {
   const [tab, setTab] = useState<HqTodoTab>("PENDING_APPROVAL");
   const { data: po } = usePoStats();
   const { data: todos, isLoading: todosLoading } = useHqTodos(tab);
+  const { data: activity, isLoading: activityLoading } = useActivitySummary(7);
 
   return (
     <div className="flex flex-col gap-6">
@@ -46,7 +47,7 @@ export function HqDashboardPage({ embedded = false }: { embedded?: boolean }) {
           items={todos?.items ?? []}
           loading={todosLoading}
         />
-        <ActivityBars data={MOCK_ACTIVITY_7D} total={MOCK_ACTIVITY_TOTAL} />
+        <ActivityBars {...activityBarsProps(activity, activityLoading)} blurred={activityLoading} />
       </div>
 
       <div className="flex justify-end gap-4 text-sm text-primary">

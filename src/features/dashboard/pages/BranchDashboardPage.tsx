@@ -4,9 +4,9 @@ import { Link } from "react-router";
 import { StatCard } from "@/components/common/StatCard";
 
 import {
-  MOCK_ACTIVITY_7D,
-  MOCK_ACTIVITY_TOTAL,
+  activityBarsProps,
   MOCK_LOW_STOCK,
+  useActivitySummary,
   useBranchTodos,
   useSoKpis,
 } from "../api/dashboard";
@@ -18,6 +18,7 @@ export function BranchDashboardPage({ embedded = false }: { embedded?: boolean }
   const [tab, setTab] = useState<"PENDING_APPROVAL" | "DELAYED_ARRIVAL">("PENDING_APPROVAL");
   const { data: so } = useSoKpis();
   const { data: todos, isLoading: todosLoading } = useBranchTodos(tab);
+  const { data: activity, isLoading: activityLoading } = useActivitySummary(7);
 
   return (
     <div className="flex flex-col gap-6">
@@ -29,18 +30,10 @@ export function BranchDashboardPage({ embedded = false }: { embedded?: boolean }
       )}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="부족 재고" value={MOCK_LOW_STOCK} sub="안전재고 미만" danger />
-        <StatCard
-          label="지점 구매 승인 대기"
-          value={so?.totalActiveCount ?? "—"}
-          sub="브랜치 매니저 승인 대기 중"
-        />
-        <StatCard
-          label="본사 구매 승인 대기"
-          value={so?.pendingApprovalCount ?? "—"}
-          sub="본사 승인 대기"
-        />
-        <StatCard label="입고 처리 대기" value="—" sub="집계 준비 중" />
+        <StatCard label="부족 재고" value={MOCK_LOW_STOCK} unit="건" sub="안전재고 미만" danger />
+        <StatCard label="지점 구매 승인 대기" value={so?.totalActiveCount ?? "—"} unit="건" />
+        <StatCard label="본사 구매 승인 대기" value={so?.pendingApprovalCount ?? "—"} unit="건" />
+        <StatCard label="입고 처리 대기" value="—" unit="건" />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -54,8 +47,7 @@ export function BranchDashboardPage({ embedded = false }: { embedded?: boolean }
           loading={todosLoading}
           showBranch={false}
         />
-        {/* 지점은 전사 활동 집계 접근 제한 → 블러 처리(목업) */}
-        <ActivityBars data={MOCK_ACTIVITY_7D} total={MOCK_ACTIVITY_TOTAL} blurred />
+        <ActivityBars {...activityBarsProps(activity, activityLoading)} blurred={activityLoading} />
       </div>
 
       <div className="flex justify-end gap-4 text-sm text-primary">
