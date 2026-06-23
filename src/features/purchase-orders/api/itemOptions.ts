@@ -43,6 +43,23 @@ export function useItemCategories() {
   });
 }
 
+// 단일 sku → 발주 라인용 ItemOption (부족재고 '담기'에서 라인 채우기). 정확 코드 매칭만, 없으면 null.
+export async function fetchItemOptionBySku(sku: string): Promise<ItemOption | null> {
+  const { data } = await api.get<ItemListApiResponse>("/items", {
+    params: { active: true, page: 0, search: sku },
+  });
+  const it = data.content.find((x) => x.sku === sku);
+  if (!it) return null;
+  return {
+    id: String(it.id),
+    code: it.sku,
+    name: it.name,
+    unit: it.unit,
+    unitPrice: it.unitPrice,
+    category: it.category,
+  };
+}
+
 // 품목 조회 — 카테고리·검색어 모두 서버 필터링에 위임(둘 다 optional).
 // 둘 다 비어있으면(둘러볼 기준 없음) 호출하지 않는다.
 export function useItemsByCategory(category: string, search: string) {
