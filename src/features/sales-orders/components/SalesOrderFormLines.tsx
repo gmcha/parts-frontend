@@ -67,22 +67,23 @@ export function SalesOrderFormLines({ warehouseCode }: { warehouseCode: string }
     setValue(`lines.${index}.stockLevel`, null);
   };
 
-  // 부족 재고 추천 → 라인에 담기. 첫 빈 라인을 재사용하고, 그 뒤로는 추가한다.
+  // 부족 재고 추천 → 라인에 담기. 빈 라인을 모두 모아 순차 재사용하고, 소진되면 추가한다.
   const addShortages = async (picks: ShortageStock[]) => {
     const existing = new Set(
       getValues("lines")
         .map((l) => l.sku)
         .filter(Boolean),
     );
-    let reuseEmpty = getValues("lines").findIndex((l) => !l.sku);
+    const emptyQueue = getValues("lines")
+      .map((l, i) => (l.sku ? -1 : i))
+      .filter((i) => i >= 0);
     for (const p of picks) {
       if (existing.has(p.sku)) continue;
-      if (getValues("lines").length >= MAX_LINES && reuseEmpty < 0) break;
+      if (getValues("lines").length >= MAX_LINES && emptyQueue.length === 0) break;
       existing.add(p.sku);
       let index: number;
-      if (reuseEmpty >= 0) {
-        index = reuseEmpty;
-        reuseEmpty = -1;
+      if (emptyQueue.length > 0) {
+        index = emptyQueue.shift()!;
       } else {
         append({ ...EMPTY_LINE });
         index = getValues("lines").length - 1;

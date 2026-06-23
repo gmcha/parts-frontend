@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 
 import { RootLayout } from "@/components/common/RootLayout";
+import { RequireAdmin } from "@/features/auth/components/RequireAdmin";
 import { RequireAuth } from "@/features/auth/components/RequireAuth";
 import { DashboardHome } from "@/features/dashboard/pages/DashboardHome";
 // [inventory] inventory 추가분 (병합 시 충돌 주의)
@@ -45,8 +46,14 @@ export const router = createBrowserRouter([
           { path: "warehouses/:code", element: <WarehouseDetailPage /> },
           { path: "stocks", element: <StockListPage /> },
           { path: "stock-movements", element: <MovementHistoryPage /> },
-          { path: "users", element: <UserListPage /> },
-          { path: "users/new", element: <UserCreatePage /> },
+          // 사용자 관리 = 관리자 전용 (URL 직접 접근도 가드)
+          {
+            element: <RequireAdmin />,
+            children: [
+              { path: "users", element: <UserListPage /> },
+              { path: "users/new", element: <UserCreatePage /> },
+            ],
+          },
           // [procurement] vendors 추가분 (병합 시 충돌 주의)
           { path: "vendors", element: <VendorListPage /> },
           { path: "vendors/:vendorCode", element: <VendorDetailPage /> },

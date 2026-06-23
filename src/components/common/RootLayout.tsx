@@ -200,6 +200,13 @@ function MenuGroup({
     }
   }
   const [open, setOpen] = useState(bestLen >= 0);
+  // 다른 화면에서 이 그룹의 하위 라우트로 이동하면 자동으로 펼친다.
+  // effect 대신 렌더 중 이전 매칭과 비교(React 권장)해 활성 전환 시점에만 펼친다.
+  const [prevBest, setPrevBest] = useState(bestLen);
+  if (bestLen !== prevBest) {
+    setPrevBest(bestLen);
+    if (bestLen >= 0) setOpen(true);
+  }
   if (children.length === 0) return null;
 
   return (
