@@ -1,4 +1,4 @@
-import { Ban, Check, ChevronLeft, Pencil, Trash2 } from "lucide-react";
+import { Ban, Check, ChevronLeft, Pencil, Trash2, XCircle } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
@@ -13,7 +13,8 @@ import { OrderDetailLines } from "../components/OrderDetailLines";
 import { OrderHistoryTimeline } from "../components/OrderHistoryTimeline";
 import { OrderStatusBadge } from "../components/OrderStatusBadge";
 import { ReceiveOrderDialog } from "../components/ReceiveOrderDialog";
-import type { OrderStatus } from "../schemas/order";
+import { RejectOrderDialog } from "../components/RejectOrderDialog";
+import { ORDER_STATUS_LABEL, type OrderStatus } from "../schemas/order";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -24,24 +25,19 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-const PROGRESS_STAGES = [
-  { status: "DRAFT", label: "발주 준비" },
-  { status: "CONFIRMED", label: "출고" },
-  { status: "RECEIVED", label: "입고" },
-] as const;
+// 진행 단계 (취소 제외). 라벨은 ORDER_STATUS_LABEL과 동기화.
+const PROGRESS_STAGES = ["DRAFT", "CONFIRMED", "RECEIVED"] as const;
 
 function ProgressStages({ status }: { status: OrderStatus }) {
   return (
     <div className="flex flex-wrap items-center gap-1">
       {PROGRESS_STAGES.map((stage, i) => (
-        <span key={stage.status} className="flex items-center gap-1">
+        <span key={stage} className="flex items-center gap-1">
           {i > 0 && <span className="text-muted-foreground">→</span>}
           <span
-            className={
-              stage.status === status ? "font-semibold text-blue-600" : "text-muted-foreground"
-            }
+            className={stage === status ? "font-semibold text-blue-600" : "text-muted-foreground"}
           >
-            {stage.label}
+            {ORDER_STATUS_LABEL[stage]}
           </span>
         </span>
       ))}
@@ -56,6 +52,7 @@ export function OrderDetailPage() {
   const { mutate: confirmOrder, isPending: isConfirming, error: confirmError } = useConfirmOrder();
   const [cancelOpen, setCancelOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [rejectOpen, setRejectOpen] = useState(false);
 
   if (isLoading) {
     return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
@@ -76,6 +73,7 @@ export function OrderDetailPage() {
   const isDraft = data.status === "DRAFT"; // 수정·확정·삭제(물리)
   const isConfirmed = data.status === "CONFIRMED"; // 입고·취소
   const hasActions = isDraft || isConfirmed;
+  const rejectedEntry = data.history.find((h) => h.status === "REJECTED"); // 반려자·시간(이력에서)
 
   return (
     <div className="flex flex-col gap-6">
@@ -127,6 +125,16 @@ export function OrderDetailPage() {
               </Button>
             )}
             {isDraft && (
+              <Button
+                variant="outline"
+                className="gap-1.5 border-amber-300 text-amber-700 hover:bg-amber-50 hover:text-amber-800"
+                onClick={() => setRejectOpen(true)}
+              >
+                <XCircle className="size-4" />
+                반려
+              </Button>
+            )}
+            {isDraft && (
               <Button className="gap-1.5" disabled={isConfirming} onClick={() => confirmOrder(id)}>
                 <Check className="size-4" />
                 {isConfirming ? "확정 중…" : "발주 확정"}
@@ -138,6 +146,7 @@ export function OrderDetailPage() {
       </div>
 
       <CancelOrderDialog poNo={data.poNo} open={cancelOpen} onOpenChange={setCancelOpen} />
+      <RejectOrderDialog poNo={data.poNo} open={rejectOpen} onOpenChange={setRejectOpen} />
       <DeleteOrderDialog
         poNo={data.poNo}
         open={deleteOpen}
@@ -149,6 +158,22 @@ export function OrderDetailPage() {
       {confirmError && (
         <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {getApiErrorMessage(confirmError)}
+        </div>
+      )}
+
+      {/* 반려됨 — 사유·반려자·시간 (비활성화 배너처럼 상시 표시) */}
+      {data.status === "REJECTED" && (
+        <div className="rounded-lg border border-amber-300/60 bg-amber-50 px-4 py-3 text-amber-900">
+          <div className="flex items-center gap-1.5 text-sm font-medium">
+            <XCircle className="size-4" />
+            반려된 발주입니다
+          </div>
+          {data.rejectReason && <p className="mt-1 text-sm">사유 · {data.rejectReason}</p>}
+          {rejectedEntry && (
+            <p className="mt-0.5 text-xs text-amber-700">
+              반려자 {rejectedEntry.by} · {rejectedEntry.at}
+            </p>
+          )}
         </div>
       )}
 
@@ -166,12 +191,11 @@ export function OrderDetailPage() {
                 {data.vendorName}
                 <div className="text-xs text-muted-foreground">{data.vendorCode}</div>
               </Field>
-              <Field label="납품 창고">
+              <Field label="입고 창고">
                 {data.warehouseName}
                 <div className="text-xs text-muted-foreground">{data.warehouseCode}</div>
               </Field>
               <Field label="등록일">{data.createdAt}</Field>
-              <Field label="도착 예정일">{data.expectedAt ?? "—"}</Field>
               <Field label="작성자">
                 {data.author}
                 <div className="text-xs text-muted-foreground">{data.authorCode}</div>

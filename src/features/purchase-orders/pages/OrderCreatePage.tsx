@@ -1,12 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { format } from "date-fns";
-import { Save, X } from "lucide-react";
-import { FormProvider, useForm, useWatch } from "react-hook-form";
+import { AlertTriangle, Save, X } from "lucide-react";
+import { FormProvider, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -17,24 +15,36 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { getApiErrorMessage } from "@/lib/apiError";
 
+import { fetchItemOptionBySku } from "../api/itemOptions";
 import { useVendorOptions, useWarehouseOptions } from "../api/orderFormData";
 import { useCreateOrder } from "../api/orderMutations";
+import { type ShortageStock, useWarehouseShortageCounts } from "../api/shortageStocks";
 import { OrderFormLines } from "../components/OrderFormLines";
+import { ShortageSuggestionPanel } from "../components/ShortageSuggestionPanel";
 import type { CreateOrderInput } from "../schemas/order";
 import { createOrderSchema } from "../schemas/order";
 
+const EMPTY_LINE: CreateOrderInput["lines"][number] = {
+  partId: "",
+  partCode: "",
+  partName: "",
+  unit: "",
+  qty: 1,
+  unitPrice: 0,
+};
+
 const DEFAULT_VALUES: CreateOrderInput = {
   vendorId: "",
-  expectedAt: "",
   warehouseId: "",
   memo: "",
-  lines: [{ partId: "", partCode: "", partName: "", unit: "", qty: 1, unitPrice: 0 }],
+  lines: [EMPTY_LINE],
 };
 
 export function OrderCreatePage() {
   const navigate = useNavigate();
   const { data: vendors = [] } = useVendorOptions();
   const { data: warehouses = [] } = useWarehouseOptions();
+  const { data: shortageCounts = {} } = useWarehouseShortageCounts();
   const { mutateAsync, isPending, error } = useCreateOrder();
 
   const form = useForm<CreateOrderInput>({
@@ -47,8 +57,12 @@ export function OrderCreatePage() {
     register,
     handleSubmit,
     setValue,
+    getValues,
     formState: { errors },
   } = form;
+
+  // 라인 배열 단일 소유 — OrderFormLines에 내려주고, 부족 제안 '담기'도 이 인스턴스를 공유(인스턴스 분리 금지).
+  const { fields, append, remove, replace } = useFieldArray({ control, name: "lines" });
 
   const vendorId = useWatch({ control, name: "vendorId" });
   const warehouseId = useWatch({ control, name: "warehouseId" });
@@ -59,6 +73,53 @@ export function OrderCreatePage() {
     0,
   );
 
+  // 부족 재고 제안: 선택된 입고 창고의 숫자 PK + 이미 담긴 라인 코드
+  const selectedWarehouse = warehouses.find((w) => w.id === warehouseId);
+  const lineCodes = (lines ?? []).map((l) => l.partCode).filter(Boolean);
+
+  // 채워진 라인(부품 선택된 것)만 추림 — 빈 검색 라인은 항상 맨 아래로 보낸다
+  const filledLines = () => getValues("lines").filter((l) => l.partCode);
+
+  // 제안 '담기' — 부품 해석 후 [채워진 라인 + 신규 + 빈 라인]으로 재구성(중복 제외, 빈 라인은 맨 아래)
+  const addShortage = async (item: ShortageStock) => {
+    const opt = await fetchItemOptionBySku(item.sku);
+    if (!opt) return; // 부품 마스터에 없으면 스킵
+    const filled = filledLines();
+    if (filled.some((l) => l.partCode === opt.code)) return; // 중복 방지
+    replace([
+      ...filled,
+      {
+        partId: opt.id,
+        partCode: opt.code,
+        partName: opt.name,
+        unit: opt.unit,
+        qty: item.shortageQty,
+        unitPrice: opt.unitPrice,
+      },
+      { ...EMPTY_LINE },
+    ]);
+  };
+
+  // 전체 담기 — 부품 일괄 해석 후 중복 제외하고 한 번에 재구성, 빈 검색 라인은 맨 아래
+  const addAllShortage = async (items: ShortageStock[]) => {
+    const opts = await Promise.all(items.map((it) => fetchItemOptionBySku(it.sku)));
+    const filled = filledLines();
+    const existing = new Set(filled.map((l) => l.partCode));
+    const newLines = items
+      .map((it, i) => ({ it, opt: opts[i] }))
+      .filter(({ it, opt }) => opt !== null && !existing.has(it.sku))
+      .map(({ it, opt }) => ({
+        partId: opt!.id,
+        partCode: opt!.code,
+        partName: opt!.name,
+        unit: opt!.unit,
+        qty: it.shortageQty,
+        unitPrice: opt!.unitPrice,
+      }));
+    if (newLines.length === 0) return;
+    replace([...filled, ...newLines, { ...EMPTY_LINE }]);
+  };
+
   // 발주 등록은 항상 DRAFT 생성. 확정(CONFIRMED 전이)은 상세의 "발주 확정"에서 수행.
   const submit = handleSubmit(async (values: CreateOrderInput) => {
     try {
@@ -68,8 +129,6 @@ export function OrderCreatePage() {
       // 실패 메시지는 아래 에러 배너(mutation.error)에서 표시
     }
   });
-
-  const todayStr = format(new Date(), "yyyy-MM-dd"); // 로컬 기준(UTC 변환 시 하루 밀림 방지)
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-6">
@@ -146,13 +205,7 @@ export function OrderCreatePage() {
           </Field>
 
           <Field>
-            <FieldLabel htmlFor="po-expected">도착 예정일 *</FieldLabel>
-            <Input id="po-expected" type="date" min={todayStr} {...register("expectedAt")} />
-            <FieldError errors={[errors.expectedAt]} />
-          </Field>
-
-          <Field>
-            <FieldLabel>납품 창고 *</FieldLabel>
+            <FieldLabel>입고 창고 *</FieldLabel>
             <Select
               value={warehouseId}
               onValueChange={(v) => setValue("warehouseId", v ?? "", { shouldValidate: true })}
@@ -161,23 +214,38 @@ export function OrderCreatePage() {
                 <SelectValue>
                   {(value: string) => {
                     const w = warehouses.find((x) => x.id === value);
-                    if (!w) return <span className="text-muted-foreground">납품 창고 선택</span>;
+                    if (!w) return <span className="text-muted-foreground">입고 창고 선택</span>;
                     return (
                       <span className="flex items-center gap-1.5">
                         {w.label}
                         <span className="text-xs text-muted-foreground">{w.id}</span>
+                        {(shortageCounts[w.id] ?? 0) > 0 && (
+                          <span className="inline-flex items-center gap-1 rounded bg-amber-50 px-1.5 py-0.5 text-xs text-amber-700">
+                            <AlertTriangle className="size-3" />
+                            부족 {shortageCounts[w.id]}
+                          </span>
+                        )}
                       </span>
                     );
                   }}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                {warehouses.map((w) => (
-                  <SelectItem key={w.id} value={w.id}>
-                    {w.label}
-                    <span className="ml-1.5 text-xs text-muted-foreground">{w.id}</span>
-                  </SelectItem>
-                ))}
+                {warehouses.map((w) => {
+                  const sc = shortageCounts[w.id] ?? 0;
+                  return (
+                    <SelectItem key={w.id} value={w.id}>
+                      {w.label}
+                      <span className="ml-1.5 text-xs text-muted-foreground">{w.id}</span>
+                      {sc > 0 && (
+                        <span className="ml-2 inline-flex items-center gap-1 rounded bg-amber-50 px-1.5 py-0.5 text-xs text-amber-700">
+                          <AlertTriangle className="size-3" />
+                          부족 {sc}
+                        </span>
+                      )}
+                    </SelectItem>
+                  );
+                })}
               </SelectContent>
             </Select>
             <FieldError errors={[errors.warehouseId]} />
@@ -195,9 +263,17 @@ export function OrderCreatePage() {
         </FieldGroup>
       </div>
 
+      {/* 부족 재고 제안 — 입고 창고 선택 시 그 아래 노출 (보조, 무시 가능) */}
+      <ShortageSuggestionPanel
+        warehouseId={selectedWarehouse?.warehouseId}
+        addedCodes={lineCodes}
+        onAdd={addShortage}
+        onAddAll={addAllShortage}
+      />
+
       {/* 주문 품목 */}
       <FormProvider {...form}>
-        <OrderFormLines />
+        <OrderFormLines fields={fields} append={append} remove={remove} />
       </FormProvider>
       <FieldError errors={[errors.lines]} />
 
