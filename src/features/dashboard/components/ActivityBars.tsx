@@ -30,30 +30,40 @@ export function ActivityBars({ data, total, blurred }: Props) {
           <span className="text-muted-foreground/70">조정·입출고 건수</span>
         </div>
 
+        {/* 막대: 빈 트랙 박스 없이, 막대 자체를 데이터 합계 높이만큼만 그린다. */}
         <div className="mt-3 flex h-40 items-end justify-between gap-2">
           {data.map((d) => {
-            const h = (n: number) => `${(n / max) * 100}%`;
+            const sum = d.inbound + d.outbound + d.adjust;
+            // 박스 높이 = 그날 합계 / 전체 최댓값. 세그먼트는 박스 안에서 제 비율만큼.
+            const seg = (n: number) => (sum > 0 ? `${(n / sum) * 100}%` : "0%");
             return (
-              <div key={d.day} className="flex flex-1 flex-col items-center gap-1">
-                {/* 그라데이션 + 그림자로 입체감 (2D 밋밋함 보완) */}
-                <div className="flex h-36 w-full flex-col-reverse overflow-hidden rounded-lg shadow-sm ring-1 ring-black/5">
-                  <div
-                    className="w-full bg-gradient-to-t from-primary to-primary/70"
-                    style={{ height: h(d.inbound) }}
-                  />
-                  <div
-                    className="w-full bg-gradient-to-t from-primary/55 to-primary/35"
-                    style={{ height: h(d.outbound) }}
-                  />
-                  <div
-                    className="w-full bg-gradient-to-t from-primary/25 to-primary/10"
-                    style={{ height: h(d.adjust) }}
-                  />
-                </div>
-                <span className="text-xs text-muted-foreground">{d.day}</span>
+              <div
+                key={d.day}
+                className="flex w-full flex-1 flex-col-reverse overflow-hidden rounded-t-lg shadow-sm ring-1 ring-black/5"
+                style={{ height: `${(sum / max) * 100}%` }}
+              >
+                <div
+                  className="w-full bg-gradient-to-t from-primary to-primary/70"
+                  style={{ height: seg(d.inbound) }}
+                />
+                <div
+                  className="w-full bg-gradient-to-t from-primary/55 to-primary/35"
+                  style={{ height: seg(d.outbound) }}
+                />
+                <div
+                  className="w-full bg-gradient-to-t from-primary/25 to-primary/10"
+                  style={{ height: seg(d.adjust) }}
+                />
               </div>
             );
           })}
+        </div>
+        <div className="mt-1.5 flex justify-between gap-2 text-xs text-muted-foreground">
+          {data.map((d) => (
+            <span key={d.day} className="flex-1 text-center">
+              {d.day}
+            </span>
+          ))}
         </div>
 
         <div className="mt-4 grid grid-cols-3 gap-2 border-t pt-3 text-center">
