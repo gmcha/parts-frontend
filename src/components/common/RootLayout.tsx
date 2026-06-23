@@ -143,16 +143,37 @@ function leafClass(isActive: boolean, nested = false) {
   }`;
 }
 
-function NavLeaf({ item, nested = false }: { item: MenuItem; nested?: boolean }) {
+// active를 명시로 받으면 그걸 쓰고(그룹 하위), 없으면 NavLink 기본 매칭(최상위 항목).
+function NavLeaf({
+  item,
+  nested = false,
+  active,
+}: {
+  item: MenuItem;
+  nested?: boolean;
+  active?: boolean;
+}) {
   return (
     <NavLink
       to={item.to!}
       end={item.to === "/"}
-      className={({ isActive }) => leafClass(isActive, nested)}
+      className={({ isActive }) => leafClass(active ?? isActive, nested)}
     >
       {item.label}
     </NavLink>
   );
+}
+
+/**
+ * 현재 경로가 to에 매칭되는 길이(긴 prefix일수록 우선). 미매칭은 -1.
+ * /purchase-orders 와 /purchase-orders/new 처럼 한쪽이 다른쪽 prefix면
+ * 최장 매칭만 active로 잡아 둘 다 켜지는 문제를 막는다.
+ */
+function matchLen(pathname: string, to?: string): number {
+  if (!to) return -1;
+  if (pathname === to) return to.length;
+  const base = to.endsWith("/") ? to : to + "/";
+  return pathname.startsWith(base) ? to.length : -1;
 }
 
 // 펼침(아코디언) 부모 — 하위 라우트에 들어와 있으면 기본 펼침. 클릭으로 토글.
@@ -169,8 +190,17 @@ function MenuGroup({
   const children = (item.children ?? []).filter(
     (c) => (!c.branchOnly || isBranch) && (!c.adminOnly || isAdmin),
   );
-  const hasActiveChild = children.some((c) => c.to && pathname.startsWith(c.to));
-  const [open, setOpen] = useState(hasActiveChild);
+  // 최장 매칭 하위 1개만 active.
+  let activeTo: string | undefined;
+  let bestLen = -1;
+  for (const c of children) {
+    const len = matchLen(pathname, c.to);
+    if (len > bestLen) {
+      bestLen = len;
+      activeTo = c.to;
+    }
+  }
+  const [open, setOpen] = useState(bestLen >= 0);
   if (children.length === 0) return null;
 
   return (
@@ -183,7 +213,8 @@ function MenuGroup({
         {item.label}
         <ChevronDown className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
-      {open && children.map((c) => <NavLeaf key={c.to} item={c} nested />)}
+      {open &&
+        children.map((c) => <NavLeaf key={c.to} item={c} nested active={c.to === activeTo} />)}
     </div>
   );
 }
