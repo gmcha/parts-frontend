@@ -122,6 +122,22 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Tailwind v4는 버튼 기본 cursor:pointer를 제거함 → 인터랙티브 요소에 복원.
+     onClick을 단 div/span 등은 클래스로 cursor-pointer를 따로 단다. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  label[for],
+  summary,
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
   body {
     @apply text-foreground;
     min-height: 100svh;
