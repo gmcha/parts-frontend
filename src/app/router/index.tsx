@@ -16,6 +16,7 @@ import { OrderDetailPage } from "@/features/purchase-orders/pages/OrderDetailPag
 import { OrderEditPage } from "@/features/purchase-orders/pages/OrderEditPage";
 import { PurchaseRequestIntakePage } from "@/features/purchase-orders/pages/PurchaseRequestIntakePage";
 import { PurchaseRequestStatusPage } from "@/features/purchase-orders/pages/PurchaseRequestStatusPage";
+import { ReplenishWorklistPage } from "@/features/purchase-orders/pages/ReplenishWorklistPage";
 // [sales] sales-orders 추가분 (병합 시 충돌 주의)
 import { SalesOrderCreatePage } from "@/features/sales-orders/pages/SalesOrderCreatePage";
 import { SalesOrderDetailPage } from "@/features/sales-orders/pages/SalesOrderDetailPage";
@@ -51,6 +52,7 @@ export const router = createBrowserRouter([
           { path: "vendors/:vendorCode", element: <VendorDetailPage /> },
           // [procurement] purchase-orders 추가분 (병합 시 충돌 주의)
           { path: "purchase-orders", element: <PurchaseRequestStatusPage /> },
+          { path: "purchase-orders/replenish", element: <ReplenishWorklistPage /> },
           { path: "purchase-orders/new", element: <PurchaseRequestIntakePage /> },
           { path: "purchase-orders/:id", element: <OrderDetailPage /> },
           { path: "purchase-orders/:id/edit", element: <OrderEditPage /> },

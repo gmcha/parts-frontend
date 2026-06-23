@@ -1,5 +1,6 @@
 import { Plus, X } from "lucide-react";
-import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
+import type { FieldArrayWithId, UseFieldArrayAppend, UseFieldArrayRemove } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 
 import { Input } from "@/components/ui/input";
 
@@ -7,7 +8,8 @@ import type { ItemOption } from "../api/itemOptions";
 import type { CreateOrderInput } from "../schemas/order";
 import { ItemPicker } from "./ItemPicker";
 
-export const MAX_LINES = 30;
+// 백엔드 제약과 일치 — PurchaseOrderCreateRequest.lines @Size(max = 100)
+export const MAX_LINES = 100;
 
 const EMPTY_LINE: CreateOrderInput["lines"][number] = {
   partId: "",
@@ -18,9 +20,16 @@ const EMPTY_LINE: CreateOrderInput["lines"][number] = {
   unitPrice: 0,
 };
 
-export function OrderFormLines() {
+// 라인 배열(fields/append/remove)은 부모 페이지가 단일 useFieldArray로 소유하고 내려준다.
+// (부족 제안 '담기'가 같은 인스턴스로 append해야 리스트에 반영되므로 — 인스턴스 분리 금지)
+interface Props {
+  fields: FieldArrayWithId<CreateOrderInput, "lines", "id">[];
+  append: UseFieldArrayAppend<CreateOrderInput, "lines">;
+  remove: UseFieldArrayRemove;
+}
+
+export function OrderFormLines({ fields, append, remove }: Props) {
   const { control, register, setValue } = useFormContext<CreateOrderInput>();
-  const { fields, append, remove } = useFieldArray({ control, name: "lines" });
   const lines = useWatch({ control, name: "lines" });
 
   const selectItem = (index: number, item: ItemOption) => {

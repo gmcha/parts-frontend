@@ -8,7 +8,6 @@ import type { CreateOrderInput } from "../schemas/order";
 interface PoCreateApiRequest {
   vendorCode: string;
   targetWarehouseCode: string;
-  expectedArrival: string; // OffsetDateTime
   note?: string;
   confirm: boolean; // false → DRAFT, true → CONFIRMED
   lines: { sku: string; quantity: number }[];
@@ -23,16 +22,10 @@ export interface CreateOrderArgs {
   confirm: boolean;
 }
 
-// "2026-06-20"(date input) → "2026-06-20T00:00:00+09:00" (KST OffsetDateTime)
-function toExpectedArrival(date: string): string {
-  return `${date}T00:00:00+09:00`;
-}
-
 async function createOrder({ input, confirm }: CreateOrderArgs): Promise<{ poNo: string }> {
   const payload: PoCreateApiRequest = {
     vendorCode: input.vendorId,
     targetWarehouseCode: input.warehouseId,
-    expectedArrival: toExpectedArrival(input.expectedAt),
     note: input.memo?.trim() || undefined,
     confirm,
     lines: input.lines.map((l) => ({ sku: l.partCode, quantity: l.qty })),
@@ -54,7 +47,6 @@ export function useCreateOrder() {
 interface PoUpdateApiRequest {
   vendorCode: string;
   targetWarehouseCode: string;
-  expectedArrival: string;
   note?: string;
   lines: { sku: string; quantity: number }[];
 }
@@ -68,7 +60,6 @@ async function updateOrder({ poNo, input }: UpdateOrderArgs): Promise<{ poNo: st
   const payload: PoUpdateApiRequest = {
     vendorCode: input.vendorId,
     targetWarehouseCode: input.warehouseId,
-    expectedArrival: toExpectedArrival(input.expectedAt),
     note: input.memo?.trim() || undefined,
     lines: input.lines.map((l) => ({ sku: l.partCode, quantity: l.qty })),
   };
@@ -114,6 +105,29 @@ export function useCancelOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: cancelOrder,
+    onSuccess: ({ poNo }) => {
+      qc.invalidateQueries({ queryKey: ["purchase-orders"], refetchType: "all" });
+      qc.invalidateQueries({ queryKey: ["purchase-orders", poNo] });
+    },
+  });
+}
+
+// 발주 반려 — DRAFT → REJECTED (PATCH /{poNumber}/reject, 사유 필수)
+async function rejectOrder({
+  poNo,
+  reason,
+}: {
+  poNo: string;
+  reason: string;
+}): Promise<{ poNo: string }> {
+  await api.patch(`/purchase-orders/${poNo}/reject`, { reason });
+  return { poNo };
+}
+
+export function useRejectOrder() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: rejectOrder,
     onSuccess: ({ poNo }) => {
       qc.invalidateQueries({ queryKey: ["purchase-orders"], refetchType: "all" });
       qc.invalidateQueries({ queryKey: ["purchase-orders", poNo] });

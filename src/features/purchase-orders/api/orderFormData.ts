@@ -11,6 +11,7 @@ export interface VendorOption {
 export interface WarehouseOption {
   id: string; // 창고 코드 (WH-...)
   label: string; // 창고명
+  warehouseId: number; // 숫자 PK — 부족재고 조회(/stocks?warehouseId=)에 필요
 }
 
 // 공급사 목록 응답 (CommonResponse.Offset<VendorResponse>)
@@ -50,7 +51,7 @@ export function useWarehouseOptions() {
     queryKey: ["warehouse-options"],
     queryFn: async (): Promise<WarehouseOption[]> => {
       const { data } = await api.get<WarehouseOptionListApiResponse>("/warehouses/options");
-      return data.content.map((w) => ({ id: w.code, label: w.name }));
+      return data.content.map((w) => ({ id: w.code, label: w.name, warehouseId: w.id }));
     },
   });
 }

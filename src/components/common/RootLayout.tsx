@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useLogout } from "@/features/auth/api/logout";
 import { useSession } from "@/features/auth/api/session";
 import { useRole } from "@/features/auth/hooks/useRole";
-import { ChatWidget } from "@/features/chat/components/ChatWidget";
+import { ChatDockLayout } from "@/features/chat/components/ChatDockLayout";
 
 // branchOnly: 지점(BRANCH_*)만, adminOnly: 관리자(ADMIN)만 노출.
 // children이 있으면 펼침(아코디언) 부모 — 부모는 to 없이 라벨만, 클릭 시 하위 토글.
@@ -126,10 +126,9 @@ export function RootLayout() {
           </Button>
         </div>
       </aside>
-      <main className="flex-1 overflow-y-auto rounded-xl border border-border/40 bg-card/55 p-8 backdrop-blur-xl">
+      <ChatDockLayout>
         <Outlet />
-      </main>
-      <ChatWidget />
+      </ChatDockLayout>
     </div>
   );
 }
