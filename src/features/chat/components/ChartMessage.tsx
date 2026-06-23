@@ -42,7 +42,11 @@ function parseSpec(raw: string): ChartSpec | null {
       .filter((d) => d && Array.isArray(d.data))
       .map((d) => ({
         label: typeof d.label === "string" ? d.label : undefined,
-        data: (d.data as unknown[]).map(Number),
+        // 숫자로 변환 안 되는 값(NaN·Infinity)은 0으로 — 라벨과 길이를 맞춰 차트가 깨지지 않게.
+        data: (d.data as unknown[]).map((v) => {
+          const n = Number(v);
+          return Number.isFinite(n) ? n : 0;
+        }),
       }));
     if (datasets.length === 0) return null;
     return {

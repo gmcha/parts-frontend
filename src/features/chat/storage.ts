@@ -10,20 +10,30 @@ const MAX_PERSISTED_MESSAGES = 50;
 // 사용자별 대화 식별자 — 멀티턴 메모리를 같은 대화로 잇기 위해 1회 생성·유지한다.
 // 서버가 이를 다시 인증 주체 아래로 네임스페이스하므로 위조 위험 없는 하위 세션 라벨 역할만 한다.
 export function getConversationId(userId: string): string {
+  if (!userId) return randomId(); // userId 미확정 시 비영속 임시 id — 빈 키("...:") 충돌 방지
   const key = CONVERSATION_PREFIX + userId;
   try {
     let id = localStorage.getItem(key);
     if (!id) {
-      id = crypto.randomUUID();
+      id = randomId();
       localStorage.setItem(key, id);
     }
     return id;
   } catch {
-    return "session";
+    return randomId(); // localStorage 불가 시에도 사용자 간 공유되지 않는 고유 id(세션 한정)
+  }
+}
+
+function randomId(): string {
+  try {
+    return crypto.randomUUID();
+  } catch {
+    return `chat-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   }
 }
 
 export function loadMessages(userId: string): ChatMessage[] {
+  if (!userId) return [];
   try {
     const raw = localStorage.getItem(MESSAGES_PREFIX + userId);
     if (!raw) return [];
@@ -35,6 +45,7 @@ export function loadMessages(userId: string): ChatMessage[] {
 }
 
 export function saveMessages(userId: string, items: ChatMessage[]): void {
+  if (!userId) return; // userId 미확정 시 저장 보류 — 빈 키 저장/덮어쓰기 방지
   try {
     localStorage.setItem(
       MESSAGES_PREFIX + userId,
