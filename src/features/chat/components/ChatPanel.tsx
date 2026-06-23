@@ -1,4 +1,4 @@
-import { MessageSquarePlus, Pin, Send, X } from "lucide-react";
+import { MessageSquarePlus, Pin, Send, Sparkles, X } from "lucide-react";
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,21 @@ import { MarkdownMessage } from "./MarkdownMessage";
 export interface ChatMessage {
   role: "user" | "assistant";
   text: string;
+}
+
+// 대화 시작 전 미리 띄우는 웰컴 메시지(어시스턴트 말풍선). 저장·전송되지 않는 안내용 정적 텍스트.
+const WELCOME_MESSAGE = ["안녕하세요! 현대파츠 ERP 어시스턴트입니다."].join("\n");
+
+// 어시스턴트(상대방) 말풍선 좌상단에 붙는 AI 아바타 — 둥근 프레임에 로고.
+function AssistantAvatar() {
+  return (
+    <div
+      aria-hidden="true"
+      className="flex size-6 shrink-0 items-center justify-center self-start rounded-full border border-primary/20 bg-primary/10 text-primary"
+    >
+      <Sparkles className="size-3.5" />
+    </div>
+  );
 }
 
 interface ChatPanelProps {
@@ -52,6 +67,14 @@ export function ChatPanel({
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages, isPending]);
+
+  // 전송(응답 대기)이 끝나면 입력창으로 포커스를 되돌려 바로 다음 메시지를 칠 수 있게 한다.
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const wasPendingRef = useRef(false);
+  useEffect(() => {
+    if (wasPendingRef.current && !isPending) inputRef.current?.focus();
+    wasPendingRef.current = isPending;
+  }, [isPending]);
 
   return (
     <div className="flex size-full flex-col">
@@ -102,28 +125,29 @@ export function ChatPanel({
       </div>
 
       <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
-        {messages.length === 0 && (
-          <p className="text-sm text-muted-foreground">무엇을 도와드릴까요?</p>
-        )}
+        {/* 웰컴 메시지는 대화 맨 위에 항상 표시(메시지 배열 밖이라 저장·전송엔 무관). */}
+        <div className="flex justify-start gap-2">
+          <AssistantAvatar />
+          <div className="max-w-[80%] rounded-lg rounded-tl-none bg-foreground/10 px-3 py-2 text-sm text-foreground">
+            <MarkdownMessage text={WELCOME_MESSAGE} />
+          </div>
+        </div>
 
         {messages.map((message, index) => {
           const isUser = message.role === "user";
           return (
-            <div key={index} className={cn("flex", isUser ? "justify-end" : "justify-start")}>
+            <div key={index} className={cn("flex gap-2", isUser ? "justify-end" : "justify-start")}>
+              {!isUser && <AssistantAvatar />}
               <div
                 className={cn(
-                  "relative max-w-[80%] rounded-lg px-3 py-2 text-sm",
-                  isUser ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
+                  "max-w-[80%] rounded-lg px-3 py-2 text-sm",
+                  isUser
+                    ? "rounded-tr-none bg-primary text-primary-foreground"
+                    : "rounded-tl-none bg-foreground/10 text-foreground",
                 )}
               >
-                <span
-                  className={cn(
-                    "absolute top-1.5 size-2 rotate-45",
-                    isUser ? "-right-0.5 bg-primary" : "-left-0.5 bg-muted",
-                  )}
-                />
                 {isUser ? (
-                  <span className="relative whitespace-pre-wrap">{message.text}</span>
+                  <span className="whitespace-pre-wrap">{message.text}</span>
                 ) : (
                   <MarkdownMessage text={message.text} />
                 )}
@@ -133,10 +157,10 @@ export function ChatPanel({
         })}
 
         {isPending && (
-          <div className="flex justify-start">
-            <div className="relative rounded-lg bg-muted px-3 py-2">
-              <span className="absolute -left-0.5 top-1.5 size-2 rotate-45 bg-muted" />
-              <span className="relative flex gap-1">
+          <div className="flex justify-start gap-2">
+            <AssistantAvatar />
+            <div className="rounded-lg rounded-tl-none bg-foreground/10 px-3 py-2">
+              <span className="flex gap-1">
                 <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.3s]" />
                 <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:-0.15s]" />
                 <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground" />
@@ -148,17 +172,18 @@ export function ChatPanel({
 
       <div className="flex shrink-0 items-end gap-2 border-t p-3">
         <Textarea
+          ref={inputRef}
           value={input}
           onChange={(event) => onInputChange(event.target.value)}
           onKeyDown={(event) => {
-            // Enter 전송 / Shift+Enter 줄바꿈
-            if (event.key === "Enter" && !event.shiftKey) {
+            // Enter 전송 / Shift+Enter 줄바꿈. 한글 등 IME 조합 중 Enter는 전송하지 않는다(조합 확정용)
+            // — 안 그러면 전송 직후 조합 확정이 마지막 글자를 빈 입력창에 다시 넣어 잔류한다.
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault();
               onSend();
             }
           }}
           placeholder="메시지를 입력하세요"
-          disabled={isPending}
           rows={1}
           className="max-h-32 min-h-9 py-2"
         />

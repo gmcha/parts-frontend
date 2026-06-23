@@ -166,6 +166,7 @@ export function ChatDockLayout({ children }: { children: ReactNode }) {
 
   // "새 대화" — 로컬 transcript 비우고 서버 대화 메모리도 clear(같은 conversationId 재사용).
   const handleNewChat = () => {
+    if (messages.length === 0) return; // 이미 빈 대화면 아무것도 안 함(중복 DELETE 방지)
     setMessages([]);
     resetConversation(conversationId).catch(() => {
       // 서버 clear 실패는 무시 — 로컬은 이미 초기화됨
