@@ -8,7 +8,7 @@ import { SalesOrderHistory } from "../components/SalesOrderHistory";
 import { SalesOrderLinesReadonly } from "../components/SalesOrderLinesReadonly";
 import { SalesOrderStatusBadge } from "../components/SalesOrderStatusBadge";
 
-// 종료된 발주 상세 (CANCELED/REJECTED, BRANCH_*) — DRAFT 상세와 동일한 레이아웃의 읽기 전용.
+// 종료된 주문 상세 (CANCELED/REJECTED, BRANCH_*) — DRAFT 상세와 동일한 레이아웃의 읽기 전용.
 // 취소/반려 사유·담당자·일시는 우측 변경 이력 타임라인에서 확인한다.
 export function ClosedDetailView({ order }: { order: SalesOrderDetail }) {
   const navigate = useNavigate();
@@ -19,13 +19,13 @@ export function ClosedDetailView({ order }: { order: SalesOrderDetail }) {
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm text-muted-foreground">
-            발주 ›{" "}
+            지점 주문 ›{" "}
             <button
               type="button"
               onClick={() => navigate("/sales-orders")}
               className="hover:text-foreground hover:underline"
             >
-              내 지점 발주 요청
+              내 지점 주문
             </button>{" "}
             › {order.soNumber}
           </p>

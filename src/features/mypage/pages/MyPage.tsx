@@ -101,7 +101,10 @@ export function MyPage() {
             <div className="px-6 py-10 text-center text-sm text-muted-foreground">불러오는 중…</div>
           ) : activities && activities.content.length > 0 ? (
             activities.content.map((a) => (
-              <div key={a.id} className="flex items-center gap-4 px-6 py-3">
+              <div
+                key={`${a.targetCode ?? a.items[0]?.activityId}-${a.action}-${a.createdAt}`}
+                className="flex items-center gap-4 px-6 py-3"
+              >
                 <span className="w-36 shrink-0 text-sm text-muted-foreground">
                   {fmtDateTime(a.createdAt)}
                 </span>
@@ -111,9 +114,12 @@ export function MyPage() {
                   {ACTION_LABEL[a.action] ?? a.action}
                 </span>
                 <span className="truncate text-sm">
-                  {a.itemName ?? a.targetCode ?? DASH}
-                  {a.quantity != null && (
-                    <span className="text-muted-foreground"> · {a.quantity}</span>
+                  {a.targetCode ?? a.items[0]?.itemName ?? DASH}
+                  {a.items.length > 1 && (
+                    <span className="text-muted-foreground"> 외 {a.items.length - 1}건</span>
+                  )}
+                  {a.totalQuantity != null && (
+                    <span className="text-muted-foreground"> · {a.totalQuantity}</span>
                   )}
                 </span>
               </div>

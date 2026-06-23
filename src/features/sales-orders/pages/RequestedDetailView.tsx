@@ -79,7 +79,7 @@ export function RequestedDetailView({ order }: { order: SalesOrderDetail }) {
   const cfg = infoConfig(order);
   const isOwner = user?.tenancyCode === order.warehouse.code;
   const canCancel = order.status === "REQUESTED" && isBranchManager && isOwner;
-  const listLabel = isBranch ? "내 지점 발주 요청" : "발주 요청";
+  const listLabel = isBranch ? "내 지점 주문" : "주문";
 
   const handleCancelOpenChange = (next: boolean) => {
     if (!next) cancel.reset(); // 닫을 때 이전 에러 초기화
@@ -101,7 +101,7 @@ export function RequestedDetailView({ order }: { order: SalesOrderDetail }) {
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm text-muted-foreground">
-            발주 ›{" "}
+            지점 주문 ›{" "}
             <button
               type="button"
               onClick={() => navigate("/sales-orders")}
@@ -182,7 +182,7 @@ export function RequestedDetailView({ order }: { order: SalesOrderDetail }) {
       <Dialog open={cancelOpen} onOpenChange={handleCancelOpenChange}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>발주 요청 취소</DialogTitle>
+            <DialogTitle>주문 취소</DialogTitle>
             <DialogDescription>
               {order.soNumber} 요청을 취소하시겠어요? 취소 후에는 되돌릴 수 없습니다.
             </DialogDescription>

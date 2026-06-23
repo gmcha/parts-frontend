@@ -73,7 +73,7 @@ export function OrderCreatePage() {
     0,
   );
 
-  // 부족 재고 제안: 선택된 입고 창고의 숫자 PK + 이미 담긴 라인 코드
+  // 부족 재고 제안: 선택된 필요 창고의 숫자 PK + 이미 담긴 라인 코드
   const selectedWarehouse = warehouses.find((w) => w.id === warehouseId);
   const lineCodes = (lines ?? []).map((l) => l.partCode).filter(Boolean);
 
@@ -205,7 +205,7 @@ export function OrderCreatePage() {
           </Field>
 
           <Field>
-            <FieldLabel>입고 창고 *</FieldLabel>
+            <FieldLabel>필요 창고 *</FieldLabel>
             <Select
               value={warehouseId}
               onValueChange={(v) => setValue("warehouseId", v ?? "", { shouldValidate: true })}
@@ -214,7 +214,7 @@ export function OrderCreatePage() {
                 <SelectValue>
                   {(value: string) => {
                     const w = warehouses.find((x) => x.id === value);
-                    if (!w) return <span className="text-muted-foreground">입고 창고 선택</span>;
+                    if (!w) return <span className="text-muted-foreground">필요 창고 선택</span>;
                     return (
                       <span className="flex items-center gap-1.5">
                         {w.label}
@@ -263,7 +263,7 @@ export function OrderCreatePage() {
         </FieldGroup>
       </div>
 
-      {/* 부족 재고 제안 — 입고 창고 선택 시 그 아래 노출 (보조, 무시 가능) */}
+      {/* 부족 재고 제안 — 필요 창고 선택 시 그 아래 노출 (보조, 무시 가능) */}
       <ShortageSuggestionPanel
         warehouseId={selectedWarehouse?.warehouseId}
         addedCodes={lineCodes}

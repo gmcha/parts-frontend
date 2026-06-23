@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 
 import { RootLayout } from "@/components/common/RootLayout";
+import { RequireAdmin } from "@/features/auth/components/RequireAdmin";
 import { RequireAuth } from "@/features/auth/components/RequireAuth";
 import { DashboardHome } from "@/features/dashboard/pages/DashboardHome";
 // [inventory] inventory 추가분 (병합 시 충돌 주의)
@@ -12,17 +13,17 @@ import { WarehouseListPage } from "@/features/inventory/pages/WarehouseListPage"
 import { ItemMasterPage } from "@/features/items/pages/ItemMasterPage";
 import { MyPage } from "@/features/mypage/pages/MyPage";
 // [procurement] purchase-orders 추가분 (병합 시 충돌 주의)
-import { OrderCreatePage } from "@/features/purchase-orders/pages/OrderCreatePage";
 import { OrderDetailPage } from "@/features/purchase-orders/pages/OrderDetailPage";
 import { OrderEditPage } from "@/features/purchase-orders/pages/OrderEditPage";
-import { OrderListPage } from "@/features/purchase-orders/pages/OrderListPage";
+import { PurchaseRequestIntakePage } from "@/features/purchase-orders/pages/PurchaseRequestIntakePage";
+import { PurchaseRequestStatusPage } from "@/features/purchase-orders/pages/PurchaseRequestStatusPage";
 import { ReplenishWorklistPage } from "@/features/purchase-orders/pages/ReplenishWorklistPage";
 // [sales] sales-orders 추가분 (병합 시 충돌 주의)
-import { BranchShipmentPage } from "@/features/sales-orders/pages/BranchShipmentPage";
 import { SalesOrderCreatePage } from "@/features/sales-orders/pages/SalesOrderCreatePage";
 import { SalesOrderDetailPage } from "@/features/sales-orders/pages/SalesOrderDetailPage";
 import { SalesOrderEditPage } from "@/features/sales-orders/pages/SalesOrderEditPage";
 import { SalesOrderListPage } from "@/features/sales-orders/pages/SalesOrderListPage";
+import { UserCreatePage } from "@/features/users/pages/UserCreatePage";
 import { UserListPage } from "@/features/users/pages/UserListPage";
 // [procurement] vendors 추가분 (병합 시 충돌 주의)
 import { VendorDetailPage } from "@/features/vendors/pages/VendorDetailPage";
@@ -45,19 +46,25 @@ export const router = createBrowserRouter([
           { path: "warehouses/:code", element: <WarehouseDetailPage /> },
           { path: "stocks", element: <StockListPage /> },
           { path: "stock-movements", element: <MovementHistoryPage /> },
-          { path: "users", element: <UserListPage /> },
+          // 사용자 관리 = 관리자 전용 (URL 직접 접근도 가드)
+          {
+            element: <RequireAdmin />,
+            children: [
+              { path: "users", element: <UserListPage /> },
+              { path: "users/new", element: <UserCreatePage /> },
+            ],
+          },
           // [procurement] vendors 추가분 (병합 시 충돌 주의)
           { path: "vendors", element: <VendorListPage /> },
           { path: "vendors/:vendorCode", element: <VendorDetailPage /> },
           // [procurement] purchase-orders 추가분 (병합 시 충돌 주의)
-          { path: "purchase-orders", element: <OrderListPage /> },
+          { path: "purchase-orders", element: <PurchaseRequestStatusPage /> },
           { path: "purchase-orders/replenish", element: <ReplenishWorklistPage /> },
-          { path: "purchase-orders/new", element: <OrderCreatePage /> },
+          { path: "purchase-orders/new", element: <PurchaseRequestIntakePage /> },
           { path: "purchase-orders/:id", element: <OrderDetailPage /> },
           { path: "purchase-orders/:id/edit", element: <OrderEditPage /> },
           // [sales] sales-orders 추가분 (병합 시 충돌 주의)
           { path: "sales-orders", element: <SalesOrderListPage /> },
-          { path: "sales-shipments", element: <BranchShipmentPage /> },
           { path: "sales-orders/new", element: <SalesOrderCreatePage /> },
           { path: "sales-orders/:soNumber", element: <SalesOrderDetailPage /> },
           { path: "sales-orders/:soNumber/edit", element: <SalesOrderEditPage /> },

@@ -38,7 +38,7 @@ export const orderLineInputSchema = z.object({
 /** 등록 폼 - 구매 발주 입력 */
 export const createOrderSchema = z.object({
   vendorId: z.string().min(1, "공급사를 선택하세요"),
-  warehouseId: z.string().min(1, "입고 창고를 선택하세요"),
+  warehouseId: z.string().min(1, "필요 창고를 선택하세요"),
   memo: z.string().optional(),
   lines: z.array(orderLineInputSchema).min(1, "주문 품목을 1개 이상 추가하세요"),
 });
