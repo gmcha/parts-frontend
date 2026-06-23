@@ -118,14 +118,15 @@ export function ChartMessage({ json }: { json: string }) {
   const downloadChart = () => {
     const source = containerRef.current?.querySelector("canvas");
     if (!source) return;
+    const padY = Math.round(source.height * 0.12); // 상하 여백 추가(좌우 대비 좁아 보이는 것 보정)
     const out = document.createElement("canvas");
     out.width = source.width;
-    out.height = source.height;
+    out.height = source.height + padY * 2;
     const ctx = out.getContext("2d");
     if (!ctx) return;
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, out.width, out.height);
-    ctx.drawImage(source, 0, 0);
+    ctx.drawImage(source, 0, padY);
     const link = document.createElement("a");
     link.download = `${spec.title ?? "chart"}.png`;
     link.href = out.toDataURL("image/png");
