@@ -1,4 +1,4 @@
-import { Ban, Check, ChevronLeft, Pencil, Trash2 } from "lucide-react";
+import { Ban, Check, ChevronLeft, Pencil, Trash2, XCircle } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
@@ -13,6 +13,7 @@ import { OrderDetailLines } from "../components/OrderDetailLines";
 import { OrderHistoryTimeline } from "../components/OrderHistoryTimeline";
 import { OrderStatusBadge } from "../components/OrderStatusBadge";
 import { ReceiveOrderDialog } from "../components/ReceiveOrderDialog";
+import { RejectOrderDialog } from "../components/RejectOrderDialog";
 import { ORDER_STATUS_LABEL, type OrderStatus } from "../schemas/order";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -51,6 +52,7 @@ export function OrderDetailPage() {
   const { mutate: confirmOrder, isPending: isConfirming, error: confirmError } = useConfirmOrder();
   const [cancelOpen, setCancelOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [rejectOpen, setRejectOpen] = useState(false);
 
   if (isLoading) {
     return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
@@ -122,6 +124,16 @@ export function OrderDetailPage() {
               </Button>
             )}
             {isDraft && (
+              <Button
+                variant="outline"
+                className="gap-1.5 border-amber-300 text-amber-700 hover:bg-amber-50 hover:text-amber-800"
+                onClick={() => setRejectOpen(true)}
+              >
+                <XCircle className="size-4" />
+                반려
+              </Button>
+            )}
+            {isDraft && (
               <Button className="gap-1.5" disabled={isConfirming} onClick={() => confirmOrder(id)}>
                 <Check className="size-4" />
                 {isConfirming ? "확정 중…" : "발주 확정"}
@@ -133,6 +145,7 @@ export function OrderDetailPage() {
       </div>
 
       <CancelOrderDialog poNo={data.poNo} open={cancelOpen} onOpenChange={setCancelOpen} />
+      <RejectOrderDialog poNo={data.poNo} open={rejectOpen} onOpenChange={setRejectOpen} />
       <DeleteOrderDialog
         poNo={data.poNo}
         open={deleteOpen}
@@ -144,6 +157,13 @@ export function OrderDetailPage() {
       {confirmError && (
         <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {getApiErrorMessage(confirmError)}
+        </div>
+      )}
+
+      {/* 반려됨 — 사유 표시 */}
+      {data.status === "REJECTED" && data.rejectReason && (
+        <div className="rounded-lg border border-amber-300/50 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <span className="font-medium">반려 사유</span> · {data.rejectReason}
         </div>
       )}
 

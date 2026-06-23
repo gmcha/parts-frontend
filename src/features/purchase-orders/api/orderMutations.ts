@@ -112,6 +112,29 @@ export function useCancelOrder() {
   });
 }
 
+// 발주 반려 — DRAFT → REJECTED (PATCH /{poNumber}/reject, 사유 필수)
+async function rejectOrder({
+  poNo,
+  reason,
+}: {
+  poNo: string;
+  reason: string;
+}): Promise<{ poNo: string }> {
+  await api.patch(`/purchase-orders/${poNo}/reject`, { reason });
+  return { poNo };
+}
+
+export function useRejectOrder() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: rejectOrder,
+    onSuccess: ({ poNo }) => {
+      qc.invalidateQueries({ queryKey: ["purchase-orders"], refetchType: "all" });
+      qc.invalidateQueries({ queryKey: ["purchase-orders", poNo] });
+    },
+  });
+}
+
 export interface ReceiveOrderInput {
   id: string;
   receivedAt: string;

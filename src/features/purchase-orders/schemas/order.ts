@@ -1,12 +1,13 @@
 import { z } from "zod";
 
-export const orderStatusSchema = z.enum(["DRAFT", "CONFIRMED", "RECEIVED", "CANCELED"]);
+export const orderStatusSchema = z.enum(["DRAFT", "CONFIRMED", "RECEIVED", "CANCELED", "REJECTED"]);
 
 export const ORDER_STATUS_LABEL: Record<z.infer<typeof orderStatusSchema>, string> = {
   DRAFT: "임시저장",
   CONFIRMED: "승인됨",
   RECEIVED: "입고완료",
   CANCELED: "취소",
+  REJECTED: "반려",
 };
 
 /** 구매 발주(PO) 목록 행 (서버 응답 모양) */
@@ -79,6 +80,7 @@ export const orderDetailSchema = z.object({
   memo: z.string().nullable(), // 비고/메모 (수정 시 프리필)
   createdAt: z.string(),
   receivedAt: z.string().nullable(), // 입고 완료일 (status === "RECEIVED"일 때)
+  rejectReason: z.string().nullable(), // 반려 사유 (status === "REJECTED"일 때)
   author: z.string(), // 작성자 이름
   authorCode: z.string(), // 작성자 식별자(사번)
   confirmer: z.string().nullable(), // 확정자 이름

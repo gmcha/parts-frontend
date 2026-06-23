@@ -123,6 +123,7 @@ interface PoDetailApiResponse {
   targetWarehouseCode: string;
   targetWarehouseName: string;
   receivedAt: string | null;
+  rejectReason: string | null;
   note: string | null;
   totalAmount: number;
   createdBy: string;
@@ -180,6 +181,7 @@ async function fetchOrderDetail(id: string): Promise<OrderDetail> {
     memo: d.note ?? null,
     createdAt: toDate(d.createdAt) ?? "",
     receivedAt: toDate(d.receivedAt),
+    rejectReason: d.rejectReason ?? null,
     author: d.createdName,
     authorCode: d.createdBy,
     confirmer: d.approvedName,
