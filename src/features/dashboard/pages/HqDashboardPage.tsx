@@ -31,9 +31,9 @@ export function HqDashboardPage({ embedded = false }: { embedded?: boolean }) {
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="부족 재고" value={MOCK_LOW_STOCK} sub="안전재고 미만" danger />
-        <StatCard label="진행 중인 구매 PO" value={po?.activeCount ?? "—"} />
-        <StatCard label="도착 예정 PO" value={po?.expectedArrivalCount ?? "—"} />
-        <StatCard label="승인 대기 발주" value={po?.pendingCount ?? "—"} />
+        <StatCard label="구매 승인 대기" value={po?.activeCount ?? "—"} />
+        <StatCard label="입고 처리 대기" value={po?.expectedArrivalCount ?? "—"} />
+        <StatCard label="판매 승인 대기" value={po?.pendingCount ?? "—"} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

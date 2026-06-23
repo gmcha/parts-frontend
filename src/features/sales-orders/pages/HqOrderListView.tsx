@@ -55,8 +55,8 @@ export function HqOrderListView() {
   const endIdx = Math.min(page * PAGE_SIZE, total);
 
   const cards: StatCard[] = [
-    { label: "전체 요청", value: stats?.total },
-    { label: "승인 대기", value: stats?.requested },
+    { label: "전체 판매 요청", value: stats?.total },
+    { label: "판매 승인 대기", value: stats?.requested },
   ];
 
   return (

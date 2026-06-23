@@ -13,12 +13,12 @@ export const salesOrderStatusSchema = z.enum([
 ]);
 
 export const SALES_ORDER_STATUS_LABEL: Record<z.infer<typeof salesOrderStatusSchema>, string> = {
-  DRAFT: "임시저장",
-  REQUESTED: "승인 대기",
+  DRAFT: "지점 승인 대기",
+  REQUESTED: "본사 승인 대기",
   APPROVED: "승인됨",
-  SHIPPED: "출고",
-  DELIVERED: "도착 완료",
-  REJECTED: "반려",
+  SHIPPED: "출고 완료",
+  DELIVERED: "입고 완료",
+  REJECTED: "본사 승인 거절",
   CANCELED: "취소",
 };
 

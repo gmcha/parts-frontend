@@ -55,9 +55,9 @@ export function BranchOrderListView() {
   const endIdx = Math.min(page * PAGE_SIZE, total);
 
   const cards: StatCard[] = [
-    { label: "전체 요청", value: stats?.total, hint: "취소 제외" },
-    { label: "승인 대기", value: stats?.requested },
-    { label: "도착 대기", value: stats?.shipped },
+    { label: "진행 중인 구매", value: stats?.total, hint: "취소 제외" },
+    { label: "본사 구매 승인 대기", value: stats?.requested },
+    { label: "입고 처리 대기", value: stats?.shipped },
   ];
 
   return (

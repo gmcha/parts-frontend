@@ -14,9 +14,9 @@ const CARDS: {
   hint?: string;
   highlight?: boolean;
 }[] = [
-  { key: "total", label: "전체 PO", unit: "건", hint: "취소 제외" },
-  { key: "pendingApproval", label: "승인 대기", unit: "건" },
-  { key: "arriving", label: "도착 예정", unit: "건" },
+  { key: "total", label: "진행 중인 구매", unit: "건", hint: "취소 제외" },
+  { key: "pendingApproval", label: "구매 승인 대기", unit: "건" },
+  { key: "arriving", label: "입고 처리 대기", unit: "건" },
   { key: "overdueCount", label: "지연", unit: "건", highlight: true },
 ];
 

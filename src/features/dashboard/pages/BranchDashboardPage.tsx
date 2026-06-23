@@ -31,16 +31,16 @@ export function BranchDashboardPage({ embedded = false }: { embedded?: boolean }
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="부족 재고" value={MOCK_LOW_STOCK} sub="안전재고 미만" danger />
         <StatCard
-          label="진행 중인 주문"
+          label="지점 구매 승인 대기"
           value={so?.totalActiveCount ?? "—"}
           sub="브랜치 매니저 승인 대기 중"
         />
         <StatCard
-          label="승인 대기 주문"
+          label="본사 구매 승인 대기"
           value={so?.pendingApprovalCount ?? "—"}
           sub="본사 승인 대기"
         />
-        <StatCard label="도착 예정" value="—" sub="집계 준비 중" />
+        <StatCard label="입고 처리 대기" value="—" sub="집계 준비 중" />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
