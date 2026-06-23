@@ -38,10 +38,10 @@ export function TodoList({
         </p>
         <div className="flex gap-1">
           <Tab active={tab === "PENDING_APPROVAL"} onClick={() => onTab("PENDING_APPROVAL")}>
-            승인 대기 {pendingCount}
+            지점 구매 승인 {pendingCount}
           </Tab>
           <Tab active={tab === "DELAYED_ARRIVAL"} onClick={() => onTab("DELAYED_ARRIVAL")}>
-            도착 미확 {delayedCount}
+            입고 대기 {delayedCount}
           </Tab>
         </div>
       </div>
