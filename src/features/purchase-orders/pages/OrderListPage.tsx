@@ -1,9 +1,7 @@
-import { Plus, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router";
 
 import { Pagination } from "@/components/common/Pagination";
-import { Button } from "@/components/ui/button";
 
 import { DEFAULT_ORDER_SORT, useOrders } from "../api/orders";
 import { OrderFilters, type OrderFilterValue } from "../components/OrderFilters";
@@ -20,7 +18,6 @@ const INITIAL: OrderFilterValue = {
 };
 
 export function OrderListPage() {
-  const navigate = useNavigate();
   const [filter, setFilter] = useState<OrderFilterValue>(INITIAL);
   const [page, setPage] = useState(1);
 
@@ -45,15 +42,9 @@ export function OrderListPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">› 구매 발주</p>
-          <h1 className="mt-1 text-2xl font-bold">구매 주문</h1>
-        </div>
-        <Button className="gap-1.5" onClick={() => navigate("/purchase-orders/new")}>
-          <Plus className="size-4" />
-          구매 주문 등록
-        </Button>
+      <div>
+        <p className="text-sm text-muted-foreground">업무 › 구매 관리 › 구매 요청 현황</p>
+        <h1 className="mt-1 text-2xl font-bold">구매 요청 현황</h1>
       </div>
 
       <OrderStatsCards stats={data?.stats} isLoading={isLoading} />

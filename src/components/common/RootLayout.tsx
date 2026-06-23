@@ -1,4 +1,6 @@
-import { NavLink, Outlet } from "react-router";
+import { ChevronDown } from "lucide-react";
+import { useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { useLogout } from "@/features/auth/api/logout";
@@ -6,52 +8,95 @@ import { useSession } from "@/features/auth/api/session";
 import { useRole } from "@/features/auth/hooks/useRole";
 import { ChatWidget } from "@/features/chat/components/ChatWidget";
 
-// branchOnly 메뉴는 지점(BRANCH_*) 사용자에게만 노출한다.
-const menus = [
-  { to: "/", label: "대시보드" },
-  // [item] items 추가분 (병합 시 충돌 주의)
-  { to: "/items", label: "부품 마스터" },
-  // [inventory] inventory 추가분 (병합 시 충돌 주의)
-  { to: "/warehouses", label: "창고" },
-  { to: "/stocks", label: "재고" },
-  // [procurement] purchase-orders 추가분 (병합 시 충돌 주의)
-  { to: "/purchase-orders", label: "구매 발주" },
-  // [procurement] vendors 추가분 (병합 시 충돌 주의)
-  { to: "/vendors", label: "공급사" },
-  // [sales] sales-orders 추가분 (병합 시 충돌 주의)
-  { to: "/sales-orders", label: "지점 주문" },
-  { to: "/sales-shipments", label: "지점 출고", branchOnly: true },
-  { to: "/users", label: "사용자" },
+// branchOnly: 지점(BRANCH_*)만, adminOnly: 관리자(ADMIN)만 노출.
+// children이 있으면 펼침(아코디언) 부모 — 부모는 to 없이 라벨만, 클릭 시 하위 토글.
+interface MenuItem {
+  to?: string;
+  label: string;
+  branchOnly?: boolean;
+  adminOnly?: boolean;
+  children?: MenuItem[];
+}
+
+interface MenuSection {
+  title?: string; // 없으면 라벨 없는 그룹(최상단 대시보드)
+  items: MenuItem[];
+}
+
+// 데이터 성격으로 그룹화: 개요 / 업무(트랜잭션) / 공통 정보(마스터) / 관리.
+// 구매·판매 메뉴는 라벨 동일, 가리키는 화면은 역할별로 다르다(HQ=PO/SO관리, BRANCH=SO/출고).
+const sections: MenuSection[] = [
+  { items: [{ to: "/", label: "대시보드" }] },
+  {
+    title: "업무",
+    items: [
+      { to: "/stocks", label: "재고 관리" },
+      {
+        label: "구매 관리",
+        children: [
+          { to: "/purchase-orders", label: "구매 요청 현황" },
+          { to: "/purchase-orders/new", label: "구매 요청 접수" },
+        ],
+      },
+      { to: "/sales-orders", label: "판매 관리" },
+    ],
+  },
+  {
+    title: "공통 정보",
+    items: [
+      { to: "/items", label: "부품 마스터" },
+      { to: "/vendors", label: "공급사" },
+      { to: "/warehouses", label: "창고" },
+    ],
+  },
+  {
+    title: "관리",
+    items: [
+      {
+        label: "사용자",
+        adminOnly: true,
+        children: [
+          { to: "/users", label: "사용자 조회" },
+          { to: "/users/new", label: "사용자 등록" },
+        ],
+      },
+    ],
+  },
 ];
 
 export function RootLayout() {
   const { data: user } = useSession();
-  const { isBranch } = useRole();
+  const { isBranch, isAdmin } = useRole();
   const logout = useLogout();
-
-  const visibleMenus = menus.filter((m) => !m.branchOnly || isBranch);
 
   return (
     <div className="flex h-svh gap-4 p-4">
       <aside className="flex w-60 shrink-0 flex-col overflow-y-auto rounded-xl border border-border/40 bg-card/55 p-4 backdrop-blur-xl">
-        <div className="mb-6 px-2 text-lg font-bold">Partsworks</div>
-        <nav className="flex flex-col gap-1">
-          {visibleMenus.map((m) => (
-            <NavLink
-              key={m.to}
-              to={m.to}
-              end={m.to === "/"}
-              className={({ isActive }) =>
-                `rounded-lg px-3 py-2 text-sm transition-colors ${
-                  isActive
-                    ? "bg-primary/10 font-medium text-primary"
-                    : "text-muted-foreground hover:bg-muted"
-                }`
-              }
-            >
-              {m.label}
-            </NavLink>
-          ))}
+        <div className="mb-8 px-3 text-lg font-bold">Partsworks</div>
+        <nav className="flex flex-col gap-6">
+          {sections.map((section, i) => {
+            const items = section.items.filter(
+              (m) => (!m.branchOnly || isBranch) && (!m.adminOnly || isAdmin),
+            );
+            if (items.length === 0) return null;
+            return (
+              <div key={section.title ?? i} className="flex flex-col gap-1">
+                {/* 그룹 라벨: 정적 구분용. 항목보다 작고 흐려서 클릭 대상이 아님을 드러낸다. */}
+                {section.title && (
+                  <div className="px-3 pb-1 text-[13px] tracking-wide text-muted-foreground/70">
+                    {section.title}
+                  </div>
+                )}
+                {items.map((m) =>
+                  m.children ? (
+                    <MenuGroup key={m.label} item={m} isBranch={isBranch} isAdmin={isAdmin} />
+                  ) : (
+                    <NavLeaf key={m.to} item={m} />
+                  ),
+                )}
+              </div>
+            );
+          })}
         </nav>
 
         <div className="mt-auto border-t pt-4">
@@ -85,6 +130,60 @@ export function RootLayout() {
         <Outlet />
       </main>
       <ChatWidget />
+    </div>
+  );
+}
+
+// 단말 메뉴 링크 공통 스타일. nested(하위) 항목은 들여쓰기.
+function leafClass(isActive: boolean, nested = false) {
+  return `rounded-lg py-2 text-sm font-medium transition-colors ${nested ? "pl-9 pr-3" : "px-3"} ${
+    isActive
+      ? "bg-primary/10 text-primary"
+      : "text-foreground/75 hover:bg-muted hover:text-foreground"
+  }`;
+}
+
+function NavLeaf({ item, nested = false }: { item: MenuItem; nested?: boolean }) {
+  return (
+    <NavLink
+      to={item.to!}
+      end={item.to === "/"}
+      className={({ isActive }) => leafClass(isActive, nested)}
+    >
+      {item.label}
+    </NavLink>
+  );
+}
+
+// 펼침(아코디언) 부모 — 하위 라우트에 들어와 있으면 기본 펼침. 클릭으로 토글.
+function MenuGroup({
+  item,
+  isBranch,
+  isAdmin,
+}: {
+  item: MenuItem;
+  isBranch: boolean;
+  isAdmin: boolean;
+}) {
+  const { pathname } = useLocation();
+  const children = (item.children ?? []).filter(
+    (c) => (!c.branchOnly || isBranch) && (!c.adminOnly || isAdmin),
+  );
+  const hasActiveChild = children.some((c) => c.to && pathname.startsWith(c.to));
+  const [open, setOpen] = useState(hasActiveChild);
+  if (children.length === 0) return null;
+
+  return (
+    <div className="flex flex-col gap-1">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-foreground/75 transition-colors hover:bg-muted hover:text-foreground"
+      >
+        {item.label}
+        <ChevronDown className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && children.map((c) => <NavLeaf key={c.to} item={c} nested />)}
     </div>
   );
 }
