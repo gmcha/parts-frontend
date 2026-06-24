@@ -11,17 +11,39 @@ export const chatActionSchema = z.object({
 });
 export type ChatAction = z.infer<typeof chatActionSchema>;
 
-// LLM이 임의 경로로 못 보내게 하는 allowlist(쓰기 핸드오프 안전장치). 여기 없는 path는 무시한다.
-const ALLOWED_PATHS = [
+// LLM이 임의 경로로 못 보내게 하는 allowlist(쓰기 핸드오프 안전장치). 쿼리·해시는 떼고 pathname만 판정한다.
+// 정확 허용 — 생성폼(create-prefill) + 목록(filter-nav, ?status= 등 필터는 쿼리스트링으로).
+const ALLOWED_EXACT = new Set<string>([
+  // 생성폼
   "/purchase-orders/new",
   "/sales-orders/new",
+  "/items/new",
+  "/warehouses/new",
+  "/users/new",
+  "/purchase-orders/replenish",
+  // 목록
+  "/purchase-orders",
+  "/sales-orders",
   "/stocks",
   "/stock-movements",
   "/vendors",
-] as const;
+  "/items",
+  "/warehouses",
+  "/users",
+]);
+
+// 상세(detail-nav) 패턴 — id/code 단일 세그먼트만. 수정(/edit 등 2세그먼트 이상)은 일부러 제외.
+const ALLOWED_PATTERNS: RegExp[] = [
+  /^\/purchase-orders\/[^/]+$/, // /purchase-orders/:id (발주 상세)
+  /^\/purchase-orders\/requests\/[^/]+$/, // /purchase-orders/requests/:soNumber (지점 구매요청 상세)
+  /^\/sales-orders\/[^/]+$/, // /sales-orders/:soNumber
+  /^\/vendors\/[^/]+$/, // /vendors/:vendorCode
+  /^\/warehouses\/[^/]+$/, // /warehouses/:code
+];
 
 export function isAllowedActionPath(path: string): boolean {
-  return (ALLOWED_PATHS as readonly string[]).includes(path);
+  const pathname = path.split(/[?#]/)[0];
+  return ALLOWED_EXACT.has(pathname) || ALLOWED_PATTERNS.some((re) => re.test(pathname));
 }
 
 // 폼이 prefill을 읽는 react-router navigation state 키.
