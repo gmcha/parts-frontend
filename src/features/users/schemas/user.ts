@@ -8,6 +8,15 @@ export const userRoleSchema = z.enum([
   "BRANCH_STAFF",
 ]);
 
+/** 역할 한글 라벨. */
+export const USER_ROLE_LABEL: Record<z.infer<typeof userRoleSchema>, string> = {
+  ADMIN: "관리자",
+  HQ_MANAGER: "본사 매니저",
+  HQ_STAFF: "본사 직원",
+  BRANCH_MANAGER: "지점 매니저",
+  BRANCH_STAFF: "지점 직원",
+};
+
 export const userStatusSchema = z.enum(["ACTIVE", "PENDING", "SUSPENDED"]);
 
 /** 상태 한글 라벨. PENDING은 활성/비활성 어느 쪽도 아닌 첫 로그인 대기 상태. */

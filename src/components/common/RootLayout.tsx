@@ -1,4 +1,4 @@
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown, LogOut, User } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 
@@ -6,6 +6,7 @@ import { useLogout } from "@/features/auth/api/logout";
 import { useSession } from "@/features/auth/api/session";
 import { useRole } from "@/features/auth/hooks/useRole";
 import { ChatDockLayout } from "@/features/chat/components/ChatDockLayout";
+import { USER_ROLE_LABEL } from "@/features/users/schemas/user";
 
 // branchOnly: 지점(BRANCH_*)만, hqOnly: 본사(비-지점)만, adminOnly: 관리자(ADMIN)만 노출.
 // children이 있으면 펼침(아코디언) 부모 — 부모는 to 없이 라벨만, 클릭 시 하위 토글.
@@ -105,15 +106,23 @@ export function RootLayout() {
           {user && (
             <NavLink
               to="/mypage"
+              title="마이페이지"
               className={({ isActive }) =>
-                `block min-w-0 flex-1 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-muted ${
+                `flex min-w-0 flex-1 items-center gap-2 rounded-lg py-1.5 pl-1 pr-2 text-sm transition-colors hover:bg-muted ${
                   isActive ? "bg-primary/10" : ""
                 }`
               }
             >
-              <div className="truncate font-medium">{user.name}</div>
-              <div className="truncate text-xs text-muted-foreground">
-                {user.position ?? "-"} · {user.role}
+              {/* 사람 아이콘 아바타 — 프로필/마이페이지 진입임을 직관적으로 */}
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <User className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <div className="truncate font-medium">{user.name}</div>
+                <div className="truncate text-xs text-muted-foreground">
+                  {USER_ROLE_LABEL[user.role]}
+                  {user.position ? ` · ${user.position}` : ""}
+                </div>
               </div>
             </NavLink>
           )}
