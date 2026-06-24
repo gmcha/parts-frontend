@@ -21,6 +21,7 @@ const DEFAULT_VALUES: SalesOrderInput = {
       name: "",
       unit: "",
       qty: 1,
+      unitPrice: 0,
       currentStock: null,
       safetyStock: null,
       stockLevel: null,

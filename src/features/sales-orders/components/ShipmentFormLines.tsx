@@ -16,6 +16,7 @@ const EMPTY_LINE: SalesOrderInput["lines"][number] = {
   name: "",
   unit: "",
   qty: 1,
+  unitPrice: 0,
   currentStock: null,
   safetyStock: null,
   stockLevel: null,
@@ -130,6 +131,7 @@ export function ShipmentFormLines({ warehouseCode }: { warehouseCode: string }) 
                         name: line!.name,
                         unit: line!.unit,
                         category: "",
+                        unitPrice: line!.unitPrice,
                       }
                     : null
                 }

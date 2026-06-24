@@ -10,6 +10,7 @@ export interface ItemOption {
   name: string;
   unit: string;
   category: string;
+  unitPrice: number;
 }
 
 interface CategoriesApiResponse {
@@ -21,6 +22,7 @@ interface ItemApiItem {
   name: string;
   category: string;
   unit: string;
+  unitPrice: number;
   active: boolean;
 }
 interface ItemListApiResponse {
@@ -59,7 +61,16 @@ export function useItemSearch(category: string, search: string) {
         name: it.name,
         unit: it.unit,
         category: it.category,
+        unitPrice: it.unitPrice,
       }));
     },
   });
+}
+
+// 단일 sku → 단가. 부족 재고 '담기'처럼 카탈로그를 거치지 않는 경로의 가격 보강용. 없으면 0.
+export async function fetchItemPriceBySku(sku: string): Promise<number> {
+  const { data } = await api.get<ItemListApiResponse>("/items", {
+    params: { active: true, page: 0, search: sku },
+  });
+  return data.content.find((x) => x.sku === sku)?.unitPrice ?? 0;
 }
