@@ -151,22 +151,32 @@ export function ChatPanel({
         {messages.map((message, index) => {
           const isUser = message.role === "user";
           return (
-            <div key={index} className={cn("flex gap-2", isUser ? "justify-end" : "justify-start")}>
-              {!isUser && <AssistantAvatar />}
-              <div
-                className={cn(
-                  "max-w-[80%] rounded-lg px-3 py-2 text-sm",
-                  isUser
-                    ? "rounded-tr-none bg-primary text-primary-foreground"
-                    : "rounded-tl-none bg-foreground/10 text-foreground",
-                )}
-              >
-                {isUser ? (
-                  <span className="whitespace-pre-wrap">{message.text}</span>
-                ) : (
-                  <MarkdownMessage text={message.text} />
-                )}
+            <div key={index} className="space-y-2">
+              <div className={cn("flex gap-2", isUser ? "justify-end" : "justify-start")}>
+                {!isUser && <AssistantAvatar />}
+                <div
+                  className={cn(
+                    "max-w-[80%] rounded-lg px-3 py-2 text-sm",
+                    isUser
+                      ? "rounded-tr-none bg-primary text-primary-foreground"
+                      : "rounded-tl-none bg-foreground/10 text-foreground",
+                  )}
+                >
+                  {isUser ? (
+                    <span className="whitespace-pre-wrap">{message.text}</span>
+                  ) : (
+                    <MarkdownMessage text={message.text} />
+                  )}
+                </div>
               </div>
+              {/* AI(어시스턴트) 답변 아래마다 빠른실행 버튼 노출. */}
+              {!isUser && (
+                <QuickActions
+                  isBranch={isBranch}
+                  onQuery={onQuickQuery}
+                  onNavigate={onQuickNavigate}
+                />
+              )}
             </div>
           );
         })}
