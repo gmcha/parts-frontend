@@ -2,10 +2,16 @@ import { Menu } from "@base-ui/react/menu";
 import { MoreVertical, Pencil } from "lucide-react";
 import { useState } from "react";
 
+import { useRole } from "@/features/auth/hooks/useRole";
+
 import { EditItemDialog } from "./EditItemDialog";
 
 export function ItemRowActions({ sku }: { sku: string }) {
+  const { isHq } = useRole();
   const [editOpen, setEditOpen] = useState(false);
+
+  // 수정은 ADMIN·HQ_*만 — 지점은 메뉴 미노출
+  if (!isHq) return null;
 
   return (
     <>

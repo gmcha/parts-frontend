@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 
 import { Pagination } from "@/components/common/Pagination";
+import { useRole } from "@/features/auth/hooks/useRole";
 
 import { useWarehouses } from "../api/warehouses";
 import { CreateWarehouseDialog } from "../components/CreateWarehouseDialog";
@@ -29,6 +30,7 @@ function applyFilter(items: Warehouse[], f: WarehouseFilterValue): Warehouse[] {
 }
 
 export function WarehouseListPage() {
+  const { isHq } = useRole();
   const [filter, setFilter] = useState<WarehouseFilterValue>(FILTER_INITIAL);
   const [page, setPage] = useState(1);
 
@@ -53,7 +55,7 @@ export function WarehouseListPage() {
           <p className="text-sm text-muted-foreground">공통 정보 › 창고 마스터</p>
           <h1 className="mt-1 text-2xl font-bold">창고 마스터</h1>
         </div>
-        <CreateWarehouseDialog />
+        {isHq && <CreateWarehouseDialog />}
       </div>
 
       <WarehouseFilters
