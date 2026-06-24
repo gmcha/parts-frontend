@@ -44,6 +44,10 @@ export function StockListPage() {
     setPage(1);
   };
 
+  // KPI 카드 클릭 → 해당 상태로 목록 필터(같은 카드 재클릭 시 해제).
+  const selectStatus = (status: StockFilterValue["status"]) =>
+    changeFilter({ ...filter, status: filter.status === status ? "ALL" : status });
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between">
@@ -70,9 +74,19 @@ export function StockListPage() {
       </div>
 
       {isAdmin ? (
-        <StockSummaryCards byType={byType} isLoading={byTypeLoading} />
+        <StockSummaryCards
+          byType={byType}
+          isLoading={byTypeLoading}
+          activeStatus={filter.status}
+          onSelectStatus={selectStatus}
+        />
       ) : (
-        <StockSummaryCards counts={counts} isLoading={countsLoading} />
+        <StockSummaryCards
+          counts={counts}
+          isLoading={countsLoading}
+          activeStatus={filter.status}
+          onSelectStatus={selectStatus}
+        />
       )}
 
       <StockFilters
