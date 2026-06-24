@@ -1,8 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertTriangle, Maximize2, Minimize2, Save, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { CHAT_PREFILL_STATE_KEY } from "@/features/chat/schemas/action";
 import { getApiErrorMessage } from "@/lib/apiError";
 
 import { fetchItemOptionBySku, type ItemOption } from "../api/itemOptions";
@@ -73,6 +74,41 @@ export function OrderCreatePage() {
     (sum, l) => sum + (Number(l.qty) || 0) * (Number(l.unitPrice) || 0),
     0,
   );
+
+  // 챗봇 액션의 prefill(nav state)을 받아 폼을 채운다(마운트 1회). 사용자가 확인·수정 후 제출한다.
+  const location = useLocation();
+  const prefillApplied = useRef(false);
+  useEffect(() => {
+    if (prefillApplied.current) return;
+    const state = location.state as Record<string, unknown> | null;
+    const prefill = state?.[CHAT_PREFILL_STATE_KEY] as
+      | {
+          vendorId?: string;
+          warehouseId?: string;
+          memo?: string;
+          items?: { sku: string; qty: number }[];
+        }
+      | undefined;
+    if (!prefill) return;
+    prefillApplied.current = true;
+    if (prefill.vendorId) setValue("vendorId", prefill.vendorId, { shouldValidate: true });
+    if (prefill.warehouseId) setValue("warehouseId", prefill.warehouseId, { shouldValidate: true });
+    if (prefill.memo) setValue("memo", prefill.memo);
+    if (prefill.items?.length) {
+      void Promise.all(
+        prefill.items.map(async (it) => ({ opt: await fetchItemOptionBySku(it.sku), qty: it.qty })),
+      )
+        .then((resolved) => {
+          const newLines = resolved
+            .filter((r) => r.opt)
+            .map((r) => toLine(r.opt as ItemOption, r.qty));
+          if (newLines.length > 0) replace(newLines);
+        })
+        .catch(() => {
+          // sku 해석 실패는 무시 — 사용자가 좌측 카탈로그에서 직접 담을 수 있다.
+        });
+    }
+  }, [location.state, setValue, replace]);
 
   const selectedWarehouse = warehouses.find((w) => w.id === warehouseId);
   const addedCodes = (lines ?? []).map((l) => l.partCode).filter(Boolean);
