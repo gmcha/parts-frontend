@@ -151,7 +151,6 @@ async function fetchOrderDetail(id: string): Promise<OrderDetail> {
   const d = detailRes.data;
 
   const lines = d.lines.map((l) => {
-    const amount = l.unitPriceSnapshot * l.quantity;
     const status =
       l.receivedQuantity <= 0
         ? "WAITING"
@@ -165,7 +164,7 @@ async function fetchOrderDetail(id: string): Promise<OrderDetail> {
       orderedQty: l.quantity,
       receivedQty: l.receivedQuantity,
       unitPrice: l.unitPriceSnapshot,
-      amount,
+      totalAmount: l.unitPriceSnapshot * l.quantity,
       status: status as "WAITING" | "PARTIAL" | "COMPLETED",
     };
   });

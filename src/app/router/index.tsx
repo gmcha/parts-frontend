@@ -61,6 +61,9 @@ export const router = createBrowserRouter([
           { path: "purchase-orders", element: <PurchaseRequestStatusPage /> },
           { path: "purchase-orders/replenish", element: <ReplenishWorklistPage /> },
           { path: "purchase-orders/new", element: <PurchaseRequestIntakePage /> },
+          // 지점 구매 요청(SO) 상세/수정 — 사이드바 "구매 관리" 유지를 위해 purchase-orders 하위로.
+          { path: "purchase-orders/requests/:soNumber", element: <SalesOrderDetailPage /> },
+          { path: "purchase-orders/requests/:soNumber/edit", element: <SalesOrderEditPage /> },
           { path: "purchase-orders/:id", element: <OrderDetailPage /> },
           { path: "purchase-orders/:id/edit", element: <OrderEditPage /> },
           // [sales] sales-orders 추가분 (병합 시 충돌 주의)

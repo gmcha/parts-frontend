@@ -1,4 +1,4 @@
-import { AlertTriangle, Plus, RefreshCw } from "lucide-react";
+import { AlertTriangle, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -67,10 +67,6 @@ export function OrderListPage() {
               </span>
             </Button>
           )}
-          <Button className="gap-1.5" onClick={() => navigate("/purchase-orders/new")}>
-            <Plus className="size-4" />
-            구매 주문 등록
-          </Button>
         </div>
       </div>
 
