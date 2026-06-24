@@ -1,12 +1,9 @@
-import { AlertTriangle, Plus, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router";
 
 import { Pagination } from "@/components/common/Pagination";
-import { Button } from "@/components/ui/button";
 
 import { DEFAULT_ORDER_SORT, useOrders } from "../api/orders";
-import { useReplenishNeededCount } from "../api/replenishment";
 import { OrderFilters, type OrderFilterValue } from "../components/OrderFilters";
 import { OrderStatsCards } from "../components/OrderStatsCards";
 import { OrderTable } from "../components/OrderTable";
@@ -21,7 +18,6 @@ const INITIAL: OrderFilterValue = {
 };
 
 export function OrderListPage() {
-  const navigate = useNavigate();
   const [filter, setFilter] = useState<OrderFilterValue>(INITIAL);
   const [page, setPage] = useState(1);
 
@@ -30,8 +26,6 @@ export function OrderListPage() {
     page,
     pageSize: PAGE_SIZE,
   });
-  // 발주 필요(부족+품절) 건수 — 0이면 경고 버튼 숨김
-  const { data: needCount = 0 } = useReplenishNeededCount();
 
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -50,27 +44,8 @@ export function OrderListPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">› 구매 발주</p>
+          <p className="text-sm text-muted-foreground">업무 › 구매 관리 › 구매 요청 현황</p>
           <h1 className="mt-1 text-2xl font-bold">구매 주문</h1>
-        </div>
-        <div className="flex gap-2">
-          {needCount > 0 && (
-            <Button
-              variant="outline"
-              className="gap-1.5 border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100 hover:text-amber-800"
-              onClick={() => navigate("/purchase-orders/replenish")}
-            >
-              <AlertTriangle className="size-4" />
-              발주 필요
-              <span className="ml-0.5 rounded bg-amber-200 px-1.5 text-xs font-semibold text-amber-800">
-                {needCount}
-              </span>
-            </Button>
-          )}
-          <Button className="gap-1.5" onClick={() => navigate("/purchase-orders/new")}>
-            <Plus className="size-4" />
-            구매 주문 등록
-          </Button>
         </div>
       </div>
 

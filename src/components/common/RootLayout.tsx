@@ -1,19 +1,20 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, LogOut, PanelLeft, User } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 
-import { Button } from "@/components/ui/button";
 import { useLogout } from "@/features/auth/api/logout";
 import { useSession } from "@/features/auth/api/session";
 import { useRole } from "@/features/auth/hooks/useRole";
 import { ChatDockLayout } from "@/features/chat/components/ChatDockLayout";
+import { USER_ROLE_LABEL } from "@/features/users/schemas/user";
 
-// branchOnly: 지점(BRANCH_*)만, adminOnly: 관리자(ADMIN)만 노출.
+// branchOnly: 지점(BRANCH_*)만, hqOnly: 본사(비-지점)만, adminOnly: 관리자(ADMIN)만 노출.
 // children이 있으면 펼침(아코디언) 부모 — 부모는 to 없이 라벨만, 클릭 시 하위 토글.
 interface MenuItem {
   to?: string;
   label: string;
   branchOnly?: boolean;
+  hqOnly?: boolean;
   adminOnly?: boolean;
   children?: MenuItem[];
 }
@@ -44,9 +45,21 @@ const sections: MenuSection[] = [
   {
     title: "공통 정보",
     items: [
-      { to: "/items", label: "부품 마스터" },
-      { to: "/vendors", label: "공급사" },
-      { to: "/warehouses", label: "창고" },
+      {
+        label: "부품 마스터",
+        children: [
+          { to: "/items", label: "부품 목록" },
+          { to: "/items/new", label: "부품 추가", hqOnly: true },
+        ],
+      },
+      { to: "/vendors", label: "공급사 마스터", hqOnly: true },
+      {
+        label: "창고 마스터",
+        children: [
+          { to: "/warehouses", label: "창고 목록" },
+          { to: "/warehouses/new", label: "창고 추가", hqOnly: true },
+        ],
+      },
     ],
   },
   {
@@ -66,66 +79,133 @@ const sections: MenuSection[] = [
 
 export function RootLayout() {
   const { data: user } = useSession();
-  const { isBranch, isAdmin } = useRole();
+  const { isBranch, isHq, isAdmin } = useRole();
   const logout = useLogout();
+  const [navOpen, setNavOpen] = useState(true);
 
   return (
     <div className="flex h-svh gap-4 p-4">
-      <aside className="flex w-60 shrink-0 flex-col overflow-y-auto rounded-xl border border-border/40 bg-card/55 p-4 backdrop-blur-xl">
-        <div className="mb-8 px-3 text-lg font-bold">Partsworks</div>
-        <nav className="flex flex-col gap-6">
-          {sections.map((section, i) => {
-            const items = section.items.filter(
-              (m) => (!m.branchOnly || isBranch) && (!m.adminOnly || isAdmin),
-            );
-            if (items.length === 0) return null;
-            return (
-              <div key={section.title ?? i} className="flex flex-col gap-1">
-                {/* 그룹 라벨: 정적 구분용. 항목보다 작고 흐려서 클릭 대상이 아님을 드러낸다. */}
-                {section.title && (
-                  <div className="px-3 pb-1 text-[13px] tracking-wide text-muted-foreground/70">
-                    {section.title}
-                  </div>
-                )}
-                {items.map((m) =>
-                  m.children ? (
-                    <MenuGroup key={m.label} item={m} isBranch={isBranch} isAdmin={isAdmin} />
-                  ) : (
-                    <NavLeaf key={m.to} item={m} />
-                  ),
-                )}
-              </div>
-            );
-          })}
-        </nav>
-
-        <div className="mt-auto border-t pt-4">
-          {user && (
-            <NavLink
-              to="/mypage"
-              className={({ isActive }) =>
-                `mb-2 block rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-muted ${
-                  isActive ? "bg-primary/10" : ""
-                }`
-              }
-            >
-              <div className="font-medium">{user.name}</div>
-              <div className="text-xs text-muted-foreground">
-                {user.position ?? "-"} · {user.role}
-              </div>
-            </NavLink>
-          )}
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full"
-            onClick={() => logout.mutate()}
-            disabled={logout.isPending}
+      {!navOpen && (
+        <aside className="flex w-12 shrink-0 flex-col items-center rounded-xl border border-border/40 bg-card/55 py-3 backdrop-blur-xl">
+          <button
+            type="button"
+            title="사이드바 열기"
+            aria-label="사이드바 열기"
+            onClick={() => setNavOpen(true)}
+            className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
-            {logout.isPending ? "로그아웃 중…" : "로그아웃"}
-          </Button>
-        </div>
-      </aside>
+            <PanelLeft className="size-4" />
+          </button>
+          {/* 하단 계정 영역 — 접힘 상태에서도 위·아래 균형 (마이페이지·로그아웃) */}
+          <div className="mt-auto flex flex-col items-center gap-1">
+            {user && (
+              <NavLink
+                to="/mypage"
+                title="마이페이지"
+                className={({ isActive }) =>
+                  `flex size-8 items-center justify-center rounded-full transition-colors ${
+                    isActive
+                      ? "bg-primary/15 text-primary"
+                      : "bg-primary/10 text-primary hover:bg-primary/20"
+                  }`
+                }
+              >
+                <User className="size-4" />
+              </NavLink>
+            )}
+            <button
+              type="button"
+              title="로그아웃"
+              aria-label="로그아웃"
+              onClick={() => logout.mutate()}
+              disabled={logout.isPending}
+              className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+            >
+              <LogOut className="size-4" />
+            </button>
+          </div>
+        </aside>
+      )}
+      {navOpen && (
+        <aside className="flex w-60 shrink-0 flex-col overflow-hidden rounded-xl border border-border/40 bg-card/55 p-4 backdrop-blur-xl">
+          <div className="mb-8 flex items-center justify-between pl-3">
+            <span className="text-lg font-bold">Partsworks</span>
+            <button
+              type="button"
+              title="사이드바 접기"
+              aria-label="사이드바 접기"
+              onClick={() => setNavOpen(false)}
+              className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <PanelLeft className="size-4" />
+            </button>
+          </div>
+          {/* nav만 스크롤(min-h-0 필수), 프로필·로그아웃은 하단 고정 */}
+          <nav className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
+            {sections.map((section, i) => {
+              const items = section.items.filter(
+                (m) =>
+                  (!m.branchOnly || isBranch) && (!m.hqOnly || isHq) && (!m.adminOnly || isAdmin),
+              );
+              if (items.length === 0) return null;
+              return (
+                <div key={section.title ?? i} className="flex flex-col gap-1">
+                  {/* 그룹 라벨: 정적 구분용. 항목보다 작고 흐려서 클릭 대상이 아님을 드러낸다. */}
+                  {section.title && (
+                    <div className="px-3 pb-1 text-[13px] tracking-wide text-muted-foreground/70">
+                      {section.title}
+                    </div>
+                  )}
+                  {items.map((m) =>
+                    m.children ? (
+                      <MenuGroup key={m.label} item={m} isBranch={isBranch} isAdmin={isAdmin} />
+                    ) : (
+                      <NavLeaf key={m.to} item={m} />
+                    ),
+                  )}
+                </div>
+              );
+            })}
+          </nav>
+
+          <div className="mt-4 flex shrink-0 items-center gap-2 border-t pt-4">
+            {user && (
+              <NavLink
+                to="/mypage"
+                title="마이페이지"
+                className={({ isActive }) =>
+                  `flex min-w-0 flex-1 items-center gap-2 rounded-lg py-1.5 pl-1 pr-2 text-sm transition-colors hover:bg-muted hover:text-foreground ${
+                    isActive ? "bg-primary/10 text-primary" : "text-foreground/75"
+                  }`
+                }
+              >
+                {/* 사람 아이콘 아바타 — 프로필/마이페이지 진입임을 직관적으로 */}
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <User className="size-4" />
+                </span>
+                <div className="min-w-0">
+                  <div className="truncate font-medium">{user.name}</div>
+                  <div className="truncate text-xs text-muted-foreground">
+                    {USER_ROLE_LABEL[user.role as keyof typeof USER_ROLE_LABEL] ?? user.role}
+                    {user.position ? ` · ${user.position}` : ""}
+                  </div>
+                </div>
+              </NavLink>
+            )}
+            {/* 아이콘만 — hover 시 title 툴팁 */}
+            <button
+              type="button"
+              title="로그아웃"
+              aria-label="로그아웃"
+              onClick={() => logout.mutate()}
+              disabled={logout.isPending}
+              className="shrink-0 rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
+            >
+              <LogOut className="size-4" />
+            </button>
+          </div>
+        </aside>
+      )}
       <ChatDockLayout>
         <Outlet />
       </ChatDockLayout>
@@ -187,7 +267,7 @@ function MenuGroup({
 }) {
   const { pathname } = useLocation();
   const children = (item.children ?? []).filter(
-    (c) => (!c.branchOnly || isBranch) && (!c.adminOnly || isAdmin),
+    (c) => (!c.branchOnly || isBranch) && (!c.adminOnly || isAdmin) && (!c.hqOnly || !isBranch),
   );
   // 최장 매칭 하위 1개만 active.
   let activeTo: string | undefined;

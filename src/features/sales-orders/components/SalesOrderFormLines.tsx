@@ -18,6 +18,7 @@ const EMPTY_LINE: SalesOrderInput["lines"][number] = {
   name: "",
   unit: "",
   qty: 1,
+  unitPrice: 0,
   currentStock: null,
   safetyStock: null,
   stockLevel: null,
@@ -89,7 +90,14 @@ export function SalesOrderFormLines({ warehouseCode }: { warehouseCode: string }
         index = getValues("lines").length - 1;
       }
       setValue(`lines.${index}.qty`, p.suggestQty);
-      await selectItem(index, { id: p.sku, sku: p.sku, name: p.name, unit: "", category: "" });
+      await selectItem(index, {
+        id: p.sku,
+        sku: p.sku,
+        name: p.name,
+        unit: "",
+        category: "",
+        unitPrice: 0,
+      });
     }
     setPicked(new Set());
   };
@@ -219,6 +227,7 @@ export function SalesOrderFormLines({ warehouseCode }: { warehouseCode: string }
                           name: line!.name,
                           unit: line!.unit,
                           category: "",
+                          unitPrice: line!.unitPrice,
                         }
                       : null
                   }

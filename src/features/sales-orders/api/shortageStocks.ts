@@ -36,8 +36,10 @@ const stockPageSchema = z.object({
 });
 
 async function fetchShortageStocks(warehouseCode: string): Promise<ShortageStock[]> {
+  // 지점 본인 창고 기준 → BRANCH_INBOUND 목록에서 code→id 매핑.
+  // (OUTBOUND는 본사 출고 창고라 지점 창고가 없어 빈 결과가 됐었음)
   const { data: whData } = await api.get("/warehouses/options", {
-    params: { operation: "OUTBOUND" },
+    params: { operation: "BRANCH_INBOUND" },
   });
   const warehouseId = warehouseOptionsSchema
     .parse(whData)
@@ -47,17 +49,21 @@ async function fetchShortageStocks(warehouseCode: string): Promise<ShortageStock
   const { data } = await api.get("/stocks", {
     params: { warehouseId, sort: "currentStock,asc", size: 100 },
   });
-  return stockPageSchema
-    .parse(data)
-    .content.filter((s): s is typeof s & { status: "SHORTAGE" | "NONE" } => s.status !== "NORMAL")
-    .map((s) => ({
-      sku: s.sku,
-      name: s.itemName,
-      currentStock: s.currentStock,
-      safetyStock: s.safetyStock,
-      level: s.status,
-      suggestQty: Math.max(s.safetyStock - s.currentStock, 1),
-    }));
+  return (
+    stockPageSchema
+      .parse(data)
+      .content.filter((s): s is typeof s & { status: "SHORTAGE" | "NONE" } => s.status !== "NORMAL")
+      .map((s) => ({
+        sku: s.sku,
+        name: s.itemName,
+        currentStock: s.currentStock,
+        safetyStock: s.safetyStock,
+        level: s.status,
+        suggestQty: Math.max(s.safetyStock - s.currentStock, 1),
+      }))
+      // 품절(NONE) 먼저, 그 다음 부족(SHORTAGE)
+      .sort((a, b) => (a.level === b.level ? 0 : a.level === "NONE" ? -1 : 1))
+  );
 }
 
 export function useShortageStocks(warehouseCode: string | undefined) {

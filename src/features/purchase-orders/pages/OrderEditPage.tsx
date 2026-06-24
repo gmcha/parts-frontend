@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, X } from "lucide-react";
 import { useEffect } from "react";
 import { FormProvider, useFieldArray, useForm, useWatch } from "react-hook-form";
-import { useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -119,9 +119,19 @@ export function OrderEditPage() {
       {/* 헤더 */}
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">구매 발주 › 구매 발주 수정</p>
+          <p className="text-sm text-muted-foreground">
+            업무 › 구매 관리 ›{" "}
+            <Link to="/purchase-orders" className="hover:underline">
+              구매 요청 현황
+            </Link>{" "}
+            ›{" "}
+            <Link to={`/purchase-orders/${order.poNo}`} className="hover:underline">
+              {order.poNo}
+            </Link>{" "}
+            › 수정
+          </p>
           <div className="mt-1 flex items-center gap-3">
-            <h1 className="text-2xl font-bold">구매 발주 수정</h1>
+            <h1 className="text-2xl font-bold">구매 요청 수정</h1>
             <span className="rounded-md bg-muted px-2 py-0.5 text-sm font-medium">
               {order.poNo}
             </span>

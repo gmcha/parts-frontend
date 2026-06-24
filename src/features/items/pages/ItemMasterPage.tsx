@@ -5,7 +5,6 @@ import { Pagination } from "@/components/common/Pagination";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 
 import { useItems } from "../api/items";
-import { CreateItemDialog } from "../components/CreateItemDialog";
 import { ItemDetailPanel } from "../components/ItemDetailPanel";
 import { ItemFilters, type ItemFilterValue } from "../components/ItemFilters";
 import { ItemTable } from "../components/ItemTable";
@@ -46,12 +45,9 @@ export function ItemMasterPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">마스터 › 부품 마스터</p>
-          <h1 className="mt-1 text-2xl font-bold">부품 마스터</h1>
-        </div>
-        <CreateItemDialog />
+      <div>
+        <p className="text-sm text-muted-foreground">공통 정보 › 부품 마스터 › 부품 목록</p>
+        <h1 className="mt-1 text-2xl font-bold">부품 목록</h1>
       </div>
 
       <ItemFilters

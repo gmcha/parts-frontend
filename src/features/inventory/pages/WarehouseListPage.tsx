@@ -3,7 +3,6 @@ import { useMemo, useState } from "react";
 import { Pagination } from "@/components/common/Pagination";
 
 import { useWarehouses } from "../api/warehouses";
-import { CreateWarehouseDialog } from "../components/CreateWarehouseDialog";
 import { WarehouseFilters, type WarehouseFilterValue } from "../components/WarehouseFilters";
 import { WarehouseTable } from "../components/WarehouseTable";
 import type { Warehouse } from "../schemas/warehouse";
@@ -48,12 +47,9 @@ export function WarehouseListPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">마스터 › 창고 관리</p>
-          <h1 className="mt-1 text-2xl font-bold">창고 관리</h1>
-        </div>
-        <CreateWarehouseDialog />
+      <div>
+        <p className="text-sm text-muted-foreground">공통 정보 › 창고 마스터 › 창고 목록</p>
+        <h1 className="mt-1 text-2xl font-bold">창고 목록</h1>
       </div>
 
       <WarehouseFilters

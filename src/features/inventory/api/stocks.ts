@@ -1,11 +1,13 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
 
 import { api } from "@/lib/axios";
+import { parseRows } from "@/lib/zodList";
 
 import type { Movement } from "../schemas/movement";
 import { movementSchema } from "../schemas/movement";
 import type { StockListItem, StockStatus, StockStatusCount } from "../schemas/stock";
 import { stockListItemSchema, stockStatusCountSchema } from "../schemas/stock";
+import { useWarehouses } from "./warehouses";
 
 // 정렬 옵션 → 백엔드 pageable sort 파라미터 (Stock 엔티티 필드 기준)
 export type StockSort = "itemName" | "currentStock" | "safetyStock";
@@ -60,7 +62,7 @@ async function fetchStockList(params: StockListParams): Promise<StockListResult>
     },
   });
   return {
-    items: data.content.map((it) => stockListItemSchema.parse(it)),
+    items: parseRows(data.content, stockListItemSchema, "stock"),
     total: data.totalElements,
   };
 }
@@ -78,7 +80,7 @@ async function fetchStocksBySku(sku: string): Promise<StockListItem[]> {
   const { data } = await api.get<StockPageApiResponse>("/stocks", {
     params: { keyword: sku, size: 100 },
   });
-  return data.content.map((it) => stockListItemSchema.parse(it)).filter((s) => s.sku === sku);
+  return parseRows(data.content, stockListItemSchema, "stock").filter((s) => s.sku === sku);
 }
 
 // 특정 sku의 최근 이동 (상세 패널). report는 createdAt desc 기본 정렬.
@@ -86,7 +88,7 @@ async function fetchRecentMovementsBySku(sku: string): Promise<Movement[]> {
   const { data } = await api.get<MovementPageApiResponse>("/stock-movements/report", {
     params: { sku, size: 7 },
   });
-  return data.content.map((it) => movementSchema.parse(it));
+  return parseRows(data.content, movementSchema, "movement");
 }
 
 export function useStockList(params: StockListParams, enabled = true) {
@@ -104,6 +106,49 @@ export function useStockCounts(warehouseCode?: string) {
     queryKey: ["stocks", "counts", warehouseCode ?? null],
     queryFn: () => fetchStockCounts(warehouseCode),
   });
+}
+
+/** 본사(HQ)·지점(DEALER) 부족/품절 집계. */
+export interface StockCountsByType {
+  hq: { shortage: number; none: number };
+  dealer: { shortage: number; none: number };
+}
+
+/**
+ * 소속 유형별 부족/품절 집계 (관리자 통합 카드용).
+ * /stocks/counts에 유형 필터가 없어, 활성 창고를 유형별로 모아 창고별 집계를 합산한다.
+ * (창고 수가 적어 전량 조회가 안전 — warehouses.ts 주석 참고)
+ * enabled=false면 창고별 요청을 보내지 않는다(관리자 외 불필요한 N요청 방지).
+ */
+export function useStockCountsByType(enabled: boolean): {
+  data: StockCountsByType;
+  isLoading: boolean;
+} {
+  const { data: warehouses, isLoading: whLoading } = useWarehouses();
+  const active = (warehouses ?? []).filter((w) => w.active);
+
+  const results = useQueries({
+    queries: active.map((w) => ({
+      queryKey: ["stocks", "counts", w.code],
+      queryFn: () => fetchStockCounts(w.code),
+      enabled,
+    })),
+  });
+
+  const data: StockCountsByType = {
+    hq: { shortage: 0, none: 0 },
+    dealer: { shortage: 0, none: 0 },
+  };
+  active.forEach((w, i) => {
+    const c = results[i]?.data;
+    if (!c) return;
+    const bucket = w.type === "HQ" ? data.hq : data.dealer;
+    bucket.shortage += c.shortage;
+    bucket.none += c.none;
+  });
+
+  const isLoading = enabled && (whLoading || results.some((r) => r.isLoading));
+  return { data, isLoading };
 }
 
 export function useStocksBySku(sku: string | null) {

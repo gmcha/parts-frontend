@@ -5,6 +5,7 @@ import { Link, useParams } from "react-router";
 import { Pagination } from "@/components/common/Pagination";
 import { StatCard } from "@/components/common/StatCard";
 import { Button } from "@/components/ui/button";
+import { useRole } from "@/features/auth/hooks/useRole";
 import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useMovementReport } from "../api/movements";
@@ -22,6 +23,7 @@ const STOCK_PAGE_SIZE = 10;
 const fmt = (n?: number) => (n === undefined ? "—" : n.toLocaleString("ko-KR"));
 
 export function WarehouseDetailPage() {
+  const { isHq } = useRole();
   const { code = "" } = useParams();
   const [editOpen, setEditOpen] = useState(false);
   const [deactivateOpen, setDeactivateOpen] = useState(false);
@@ -63,8 +65,9 @@ export function WarehouseDetailPage() {
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm text-muted-foreground">
+            공통 정보 ›{" "}
             <Link to="/warehouses" className="hover:underline">
-              창고 관리
+              창고
             </Link>{" "}
             › {warehouse.name}
           </p>
@@ -82,32 +85,35 @@ export function WarehouseDetailPage() {
             <span className="text-sm text-muted-foreground">{warehouse.code}</span>
           </div>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" className="gap-1.5" onClick={() => setEditOpen(true)}>
-            <Pencil className="size-4" />
-            수정
-          </Button>
-          {warehouse.active ? (
-            <Button
-              variant="outline"
-              className="gap-1.5 text-destructive hover:text-destructive"
-              onClick={() => setDeactivateOpen(true)}
-            >
-              <Ban className="size-4" />
-              비활성화
+        {/* 등록/수정/비활성은 ADMIN·HQ_*만 (지점 미노출) */}
+        {isHq && (
+          <div className="flex gap-2">
+            <Button variant="outline" className="gap-1.5" onClick={() => setEditOpen(true)}>
+              <Pencil className="size-4" />
+              수정
             </Button>
-          ) : (
-            <Button
-              variant="outline"
-              className="gap-1.5"
-              disabled={activate.isPending}
-              onClick={() => activate.mutate(warehouse.code)}
-            >
-              <Power className="size-4" />
-              활성화
-            </Button>
-          )}
-        </div>
+            {warehouse.active ? (
+              <Button
+                variant="outline"
+                className="gap-1.5 text-destructive hover:text-destructive"
+                onClick={() => setDeactivateOpen(true)}
+              >
+                <Ban className="size-4" />
+                비활성화
+              </Button>
+            ) : (
+              <Button
+                variant="outline"
+                className="gap-1.5"
+                disabled={activate.isPending}
+                onClick={() => activate.mutate(warehouse.code)}
+              >
+                <Power className="size-4" />
+                활성화
+              </Button>
+            )}
+          </div>
+        )}
       </div>
 
       {toggleError && (
@@ -118,8 +124,6 @@ export function WarehouseDetailPage() {
 
       {/* 이 창고 재고 현황 */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="총 SKU" value={fmt(counts?.total)} sub="보유 부품" />
-        <StatCard label="정상" value={fmt(counts?.normal)} />
         <StatCard label="부족" value={fmt(counts?.shortage)} sub="안전재고 미만" danger />
         <StatCard label="품절" value={fmt(counts?.none)} sub="0EA" danger />
       </div>

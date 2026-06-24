@@ -25,12 +25,14 @@ import {
 import { useSalesOrder } from "../api/salesOrders";
 import { SalesOrderFormLines } from "../components/SalesOrderFormLines";
 import { useSalesUser } from "../hooks/useSalesUser";
+import { useSoNav } from "../hooks/useSoNav";
 import type { SalesOrderInput } from "../schemas/salesOrder";
 import { salesOrderInputSchema } from "../schemas/salesOrder";
 
 export function SalesOrderEditPage() {
   const { soNumber = "" } = useParams();
   const navigate = useNavigate();
+  const { listPath, detailPath, group, listLabel } = useSoNav();
   const { isBranch, isBranchManager, isLoading: sessionLoading } = useSalesUser();
   // 지점 사용자에게만 상세 조회 (수정은 지점 전용)
   const { data: order, isLoading } = useSalesOrder(soNumber, !sessionLoading && isBranch);
@@ -77,7 +79,7 @@ export function SalesOrderEditPage() {
     try {
       await update.mutateAsync({ soNumber, input: values });
       await submitReq.mutateAsync(soNumber);
-      navigate("/sales-orders");
+      navigate(listPath);
     } catch {
       // 실패 메시지는 에러 배너에서 표시
     }
@@ -86,7 +88,7 @@ export function SalesOrderEditPage() {
   const handleDelete = async () => {
     try {
       await del.mutateAsync(soNumber);
-      navigate("/sales-orders");
+      navigate(listPath);
     } catch {
       // 실패 메시지는 다이얼로그에서 표시
     }
@@ -119,7 +121,7 @@ export function SalesOrderEditPage() {
         <p className="text-sm text-muted-foreground">
           {order.soNumber}는 임시저장(DRAFT) 상태에서만 수정할 수 있습니다.
         </p>
-        <Button variant="outline" onClick={() => navigate("/sales-orders")}>
+        <Button variant="outline" onClick={() => navigate(listPath)}>
           목록으로 돌아가기
         </Button>
       </div>
@@ -134,12 +136,30 @@ export function SalesOrderEditPage() {
       {/* 헤더 */}
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">지점 주문 › 내 지점 주문 › 수정</p>
+          <p className="text-sm text-muted-foreground">
+            {group} ›{" "}
+            <button
+              type="button"
+              onClick={() => navigate(listPath)}
+              className="hover:text-foreground hover:underline"
+            >
+              {listLabel}
+            </button>{" "}
+            ›{" "}
+            <button
+              type="button"
+              onClick={() => navigate(detailPath(order.soNumber))}
+              className="hover:text-foreground hover:underline"
+            >
+              {order.soNumber}
+            </button>{" "}
+            › 수정
+          </p>
           <div className="mt-1 flex items-center gap-3">
             <button
               type="button"
-              aria-label="목록으로"
-              onClick={() => navigate("/sales-orders")}
+              aria-label="상세로"
+              onClick={() => navigate(detailPath(order.soNumber))}
               className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <ChevronLeft className="size-5" />

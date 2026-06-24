@@ -26,8 +26,8 @@ const TYPE_LABEL: Record<WarehouseFilterValue["type"], string> = {
 
 const STATUS_LABEL: Record<WarehouseFilterValue["status"], string> = {
   ALL: "상태: 전체",
-  ACTIVE: "ACTIVE",
-  INACTIVE: "INACTIVE",
+  ACTIVE: "활성",
+  INACTIVE: "비활성",
 };
 
 interface Props {

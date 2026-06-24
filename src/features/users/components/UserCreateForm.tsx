@@ -114,7 +114,7 @@ export function UserCreateForm({
       <div className="flex flex-col gap-4">
         <p className="text-sm">
           <span className="font-medium">{result.name}</span>({result.employeeNumber}) 등록 완료.
-          PENDING 상태로 생성되어 첫 로그인 시 비밀번호 변경이 강제됩니다.
+          대기 상태로 생성되어 첫 로그인 시 비밀번호 변경이 강제됩니다.
         </p>
         <div className="rounded-lg border bg-muted/40 p-3">
           <p className="text-xs text-muted-foreground">초기 임시 비밀번호</p>

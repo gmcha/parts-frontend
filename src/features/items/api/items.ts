@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { subDays } from "date-fns";
 
 import { api } from "@/lib/axios";
+import { mapSafe } from "@/lib/zodList";
 
 import type {
   CreatedItem,
@@ -93,7 +94,7 @@ async function fetchItems(params: ItemListParams): Promise<ItemListResult> {
   });
 
   return {
-    items: data.content.map(toListItem),
+    items: mapSafe(data.content, toListItem, "item"),
     total: data.totalElements,
     totalPages: data.totalPages,
   };

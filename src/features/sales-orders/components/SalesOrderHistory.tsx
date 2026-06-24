@@ -10,11 +10,14 @@ export function SalesOrderHistory({ history }: { history: SalesOrderHistoryEvent
         {history.length === 0 ? (
           <p className="text-sm text-muted-foreground">이력 없음</p>
         ) : (
-          <ol className="flex flex-col gap-4">
-            {history.map((e) => (
-              <li key={e.key} className="relative flex gap-3">
-                <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />
-                <div className="flex flex-col gap-0.5">
+          <ol className="flex flex-col">
+            {history.map((e, idx) => (
+              <li key={e.key} className="flex gap-3">
+                <div className="flex flex-col items-center">
+                  <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />
+                  {idx < history.length - 1 && <span className="w-px flex-1 bg-border" />}
+                </div>
+                <div className="flex flex-col gap-0.5 pb-4">
                   <div className="flex items-center gap-2">
                     <SalesOrderStatusBadge status={e.status} />
                     <span className="text-sm font-medium">{e.label}</span>
