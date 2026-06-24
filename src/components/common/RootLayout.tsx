@@ -72,9 +72,10 @@ export function RootLayout() {
 
   return (
     <div className="flex h-svh gap-4 p-4">
-      <aside className="flex w-60 shrink-0 flex-col overflow-y-auto rounded-xl border border-border/40 bg-card/55 p-4 backdrop-blur-xl">
+      <aside className="flex w-60 shrink-0 flex-col overflow-hidden rounded-xl border border-border/40 bg-card/55 p-4 backdrop-blur-xl">
         <div className="mb-8 px-3 text-lg font-bold">Partsworks</div>
-        <nav className="flex flex-col gap-6">
+        {/* nav만 스크롤(min-h-0 필수), 프로필·로그아웃은 하단 고정 */}
+        <nav className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
           {sections.map((section, i) => {
             const items = section.items.filter(
               (m) =>
@@ -101,7 +102,7 @@ export function RootLayout() {
           })}
         </nav>
 
-        <div className="mt-auto border-t pt-4">
+        <div className="mt-4 shrink-0 border-t pt-4">
           {user && (
             <NavLink
               to="/mypage"
