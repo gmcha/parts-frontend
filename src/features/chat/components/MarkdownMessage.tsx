@@ -33,6 +33,15 @@ function splitBlocks(text: string): Segment[] {
   return segments.length > 0 ? segments : [{ kind: "md", value: text }];
 }
 
+// 모델이 규칙을 어기고 가끔 내는 HTML 태그 방어 — react-markdown은 raw HTML을 렌더하지 않아(XSS 안전) <br> 등이 글자로 노출된다.
+// rehype-raw(위험)로 렌더하는 대신 여기서 중화한다: <br>은 공백으로(표 셀 안이든 블록 사이든 안전), 알려진 포매팅 태그는 제거(텍스트는 보존).
+// 화이트리스트라 'a < b' 비교나 코드의 <,> 에는 영향 없다.
+function stripStrayHtml(md: string): string {
+  return md
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<\/?(?:span|div|font|p|small|sub|sup|u|b|i|em|strong|center)\b[^>]*>/gi, "");
+}
+
 /**
  * 어시스턴트 응답을 markdown으로 렌더한다 — Gemini가 표·**굵게**·목록·제목으로 답하는데 raw text로 두면
  * `|---|`·`**`·`#`이 그대로 노출되기 때문. remark-gfm으로 GFM(표·취소선·체크박스)을 지원한다.
@@ -81,7 +90,7 @@ export function MarkdownMessage({ text }: { text: string }) {
             remarkPlugins={[remarkGfm, remarkCjkFriendly, remarkCjkFriendlyGfmStrikethrough]}
             components={{ table: CopyableTable }}
           >
-            {segment.value}
+            {stripStrayHtml(segment.value)}
           </ReactMarkdown>
         ) : null,
       )}
