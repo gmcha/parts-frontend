@@ -334,22 +334,20 @@ export function OrderCreatePage() {
                             <X className="size-4" />
                           </button>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <div className="flex flex-1 flex-col gap-1">
+                        <div className="flex items-center justify-between text-sm">
+                          <label className="flex items-center gap-1.5">
                             <span className="text-xs text-muted-foreground">수량</span>
                             <Input
                               type="number"
                               min={1}
-                              className="h-8 text-center"
+                              className="h-7 w-16 rounded-none border-0 border-b border-input bg-transparent px-0 text-center shadow-none focus-visible:ring-0"
                               {...register(`lines.${index}.qty`, { valueAsNumber: true })}
                             />
-                          </div>
-                          <div className="flex flex-1 flex-col gap-1">
-                            <span className="text-xs text-muted-foreground">단가</span>
-                            <div className="flex h-8 items-center justify-center rounded-md border border-input bg-muted/40 px-2 text-sm text-muted-foreground">
-                              ₩{(Number(line?.unitPrice) || 0).toLocaleString("ko-KR")}
-                            </div>
-                          </div>
+                          </label>
+                          <span className="flex items-center gap-1.5 text-muted-foreground">
+                            <span className="text-xs">단가</span>
+                            <span>₩{(Number(line?.unitPrice) || 0).toLocaleString("ko-KR")}</span>
+                          </span>
                         </div>
                         <div className="text-right text-sm font-semibold">
                           ₩{amount.toLocaleString("ko-KR")}
