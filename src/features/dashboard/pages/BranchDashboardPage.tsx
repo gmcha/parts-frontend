@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { StatCard } from "@/components/common/StatCard";
 import { useStockCounts } from "@/features/inventory/api/stocks";
@@ -16,6 +16,7 @@ import { TodoList } from "../components/TodoList";
 
 // embedded: 관리자 통합 대시보드 안에 섹션으로 끼워질 때 자체 제목을 숨긴다.
 export function BranchDashboardPage({ embedded = false }: { embedded?: boolean }) {
+  const navigate = useNavigate();
   const [tab, setTab] = useState<BranchTodoTab>("PENDING_APPROVAL");
   const { data: so } = useSoKpis();
   const { data: stockCounts } = useStockCounts();
@@ -38,6 +39,7 @@ export function BranchDashboardPage({ embedded = false }: { embedded?: boolean }
           unit="건"
           sub="안전재고 미만"
           danger
+          onClick={() => navigate("/stocks?status=SHORTAGE")}
         />
         <StatCard
           label="지점 구매 승인 대기"

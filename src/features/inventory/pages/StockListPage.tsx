@@ -1,6 +1,6 @@
 import { History, PackagePlus } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
 import { Pagination } from "@/components/common/Pagination";
 import { useRole } from "@/features/auth/hooks/useRole";
@@ -10,7 +10,7 @@ import { StockDetailPanel } from "../components/StockDetailPanel";
 import { StockFilters, type StockFilterValue } from "../components/StockFilters";
 import { StockSummaryCards } from "../components/StockSummaryCards";
 import { StockTable } from "../components/StockTable";
-import type { StockListItem } from "../schemas/stock";
+import type { StockListItem, StockStatus } from "../schemas/stock";
 
 const PAGE_SIZE = 20;
 
@@ -21,9 +21,19 @@ const FILTER_INITIAL: StockFilterValue = {
   sort: "itemName",
 };
 
+// 대시보드에서 ?status=SHORTAGE 처럼 넘어오면 그 상태로 시작.
+const STATUS_PARAMS: StockStatus[] = ["NORMAL", "SHORTAGE", "NONE"];
+
 export function StockListPage() {
   const { isAdmin } = useRole();
-  const [filter, setFilter] = useState<StockFilterValue>(FILTER_INITIAL);
+  const [searchParams] = useSearchParams();
+  const initialStatus = searchParams.get("status");
+  const [filter, setFilter] = useState<StockFilterValue>(() => ({
+    ...FILTER_INITIAL,
+    status: STATUS_PARAMS.includes(initialStatus as StockStatus)
+      ? (initialStatus as StockStatus)
+      : "ALL",
+  }));
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<StockListItem | null>(null);
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { StatCard } from "@/components/common/StatCard";
 import { useStockCounts } from "@/features/inventory/api/stocks";
@@ -16,6 +16,7 @@ import { TodoList } from "../components/TodoList";
 
 // embedded: 관리자 통합 대시보드 안에 섹션으로 끼워질 때 자체 제목을 숨긴다.
 export function HqDashboardPage({ embedded = false }: { embedded?: boolean }) {
+  const navigate = useNavigate();
   const [tab, setTab] = useState<HqTodoTab>("PURCHASE_APPROVAL");
   const { data: po } = usePoStats();
   const { data: stockCounts } = useStockCounts();
@@ -37,6 +38,7 @@ export function HqDashboardPage({ embedded = false }: { embedded?: boolean }) {
           value={stockCounts?.shortage ?? "—"}
           sub="안전재고 미만"
           danger
+          onClick={() => navigate("/stocks?status=SHORTAGE")}
         />
         <StatCard label="구매 승인 대기" value={po?.pendingCount ?? "—"} />
         <StatCard label="입고 처리 대기" value={po?.expectedArrivalCount ?? "—"} />
