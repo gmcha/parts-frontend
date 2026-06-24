@@ -57,6 +57,7 @@ export function HqDashboardPage({ embedded = false }: { embedded?: boolean }) {
           onTab={(k) => setTab(k as HqTodoTab)}
           items={todos?.items ?? []}
           loading={todosLoading}
+          onItemClick={(no) => navigate(`/purchase-orders/${no}`)}
         />
         <ActivityBars {...activityBarsProps(activity, activityLoading)} blurred={activityLoading} />
       </div>

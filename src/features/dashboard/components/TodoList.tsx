@@ -23,6 +23,7 @@ interface Props {
   items: TodoItem[];
   loading?: boolean;
   showBranch?: boolean;
+  onItemClick?: (requestNo: string) => void;
 }
 
 export function TodoList({
@@ -33,6 +34,7 @@ export function TodoList({
   items,
   loading,
   showBranch = true,
+  onItemClick,
 }: Props) {
   return (
     <div className="rounded-lg border border-border/40">
@@ -58,7 +60,12 @@ export function TodoList({
           </div>
         ) : (
           items.map((it) => (
-            <div key={it.requestNo} className="flex items-center gap-3 px-5 py-3 text-sm">
+            <button
+              key={it.requestNo}
+              type="button"
+              onClick={() => onItemClick?.(it.requestNo)}
+              className="flex w-full items-center gap-3 px-5 py-3 text-left text-sm transition-colors hover:bg-muted/50"
+            >
               <span className="w-32 shrink-0 font-medium">{it.requestNo}</span>
               {showBranch && (
                 <span className="w-20 shrink-0 text-muted-foreground">{it.branchName ?? "-"}</span>
@@ -75,7 +82,7 @@ export function TodoList({
                 {it.waitLabel ?? "-"}
               </span>
               <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-            </div>
+            </button>
           ))
         )}
       </div>
