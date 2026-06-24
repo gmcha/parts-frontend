@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 
 import { ActionBlock } from "./ActionBlock";
 import { ChartMessage } from "./ChartMessage";
+import { CopyableTable } from "./CopyableTable";
 
 interface Segment {
   kind: "md" | "chart" | "action";
@@ -78,6 +79,7 @@ export function MarkdownMessage({ text }: { text: string }) {
           <ReactMarkdown
             key={index}
             remarkPlugins={[remarkGfm, remarkCjkFriendly, remarkCjkFriendlyGfmStrikethrough]}
+            components={{ table: CopyableTable }}
           >
             {segment.value}
           </ReactMarkdown>
