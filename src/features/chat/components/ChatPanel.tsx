@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 import { MarkdownMessage } from "./MarkdownMessage";
+import { QuickActions } from "./QuickActions";
 
 export interface ChatMessage {
   role: "user" | "assistant";
@@ -42,6 +43,12 @@ interface ChatPanelProps {
   onNewChat: () => void;
   /** 헤더(상단)를 끌면 어느 모드에서든 들려서 이동·도킹이 시작된다. */
   onHeaderPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => void;
+  /** 소속(지점/본사)에 따라 웰컴 빠른실행 버튼 셋을 분기한다. */
+  isBranch: boolean;
+  /** 빠른실행(즉답) — 문구를 사용자 메시지로 전송해 챗봇이 바로 답한다. */
+  onQuickQuery: (text: string) => void;
+  /** 빠른실행(이동) — 해당 페이지로 딥링크 이동. */
+  onQuickNavigate: (path: string) => void;
 }
 
 /**
@@ -60,6 +67,9 @@ export function ChatPanel({
   onTogglePin,
   onNewChat,
   onHeaderPointerDown,
+  isBranch,
+  onQuickQuery,
+  onQuickNavigate,
 }: ChatPanelProps) {
   // 새 메시지·타이핑 표시가 생기면 최신이 보이도록 목록을 맨 아래로 스크롤한다.
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -132,6 +142,11 @@ export function ChatPanel({
             <MarkdownMessage text={WELCOME_MESSAGE} />
           </div>
         </div>
+
+        {/* 대화 시작 전에만 자주 쓰는 업무 빠른실행 버튼 노출(소속별 분기). */}
+        {messages.length === 0 && (
+          <QuickActions isBranch={isBranch} onQuery={onQuickQuery} onNavigate={onQuickNavigate} />
+        )}
 
         {messages.map((message, index) => {
           const isUser = message.role === "user";
