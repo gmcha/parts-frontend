@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { api } from "@/lib/axios";
+import { mapSafe } from "@/lib/zodList";
 
 import type {
   RejectCause,
@@ -180,7 +181,7 @@ async function fetchSalesOrders(params: SalesOrderListParams): Promise<SalesOrde
       size: params.pageSize,
     },
   });
-  return { items: data.content.map(toRow), total: data.totalElements };
+  return { items: mapSafe(data.content, toRow, "salesOrder"), total: data.totalElements };
 }
 
 export function useSalesOrders(params: SalesOrderListParams, enabled = true) {

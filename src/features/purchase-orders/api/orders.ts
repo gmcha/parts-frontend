@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { api } from "@/lib/axios";
+import { mapSafe } from "@/lib/zodList";
 
 import type { Order, OrderDetail, OrderStatus } from "../schemas/order";
 import { orderDetailSchema, orderSchema } from "../schemas/order";
@@ -99,7 +100,7 @@ async function fetchOrders(params: OrderListParams): Promise<OrderListResult> {
   };
 
   return {
-    items: listRes.data.content.map(toOrder),
+    items: mapSafe(listRes.data.content, toOrder, "order"),
     total: listRes.data.totalElements,
     stats,
   };
@@ -146,7 +147,10 @@ const toDateTime = (v: string | null): string => (v ? v.slice(0, 16).replace("T"
 async function fetchOrderDetail(id: string): Promise<OrderDetail> {
   const [detailRes, historyRes] = await Promise.all([
     api.get<PoDetailApiResponse>(`/purchase-orders/${id}`),
-    api.get<PoHistoryApiResponse>(`/purchase-orders/${id}/history`),
+    // 이력 엔드포인트가 없거나 실패해도 상세는 보여준다.
+    api
+      .get<PoHistoryApiResponse>(`/purchase-orders/${id}/history`)
+      .catch(() => ({ data: { poNumber: id, history: [] } as PoHistoryApiResponse })),
   ]);
   const d = detailRes.data;
 
@@ -164,7 +168,7 @@ async function fetchOrderDetail(id: string): Promise<OrderDetail> {
       orderedQty: l.quantity,
       receivedQty: l.receivedQuantity,
       unitPrice: l.unitPriceSnapshot,
-      totalAmount: l.unitPriceSnapshot * l.quantity,
+      amount: l.unitPriceSnapshot * l.quantity,
       status: status as "WAITING" | "PARTIAL" | "COMPLETED",
     };
   });

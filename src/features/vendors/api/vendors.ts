@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { api } from "@/lib/axios";
+import { parseRows } from "@/lib/zodList";
 
 import type {
   DeactivationReason,
@@ -92,7 +93,7 @@ async function fetchVendors(params: VendorListParams): Promise<VendorListResult>
   };
 
   return {
-    items: listRes.data.content.map((it) => vendorListItemSchema.parse(it)),
+    items: parseRows(listRes.data.content, vendorListItemSchema, "vendor"),
     total: listRes.data.totalElements,
     stats,
   };
@@ -217,7 +218,7 @@ async function fetchVendorSupplyItems(
         params: { page, size: SIZE },
       },
     );
-    items.push(...data.content.map((it) => supplyItemSchema.parse(it)));
+    items.push(...parseRows(data.content, supplyItemSchema, "supplyItem"));
     totalPages = data.totalPages;
     page += 1;
   }
