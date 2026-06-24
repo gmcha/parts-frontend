@@ -25,7 +25,7 @@ import { useSoNav } from "../hooks/useSoNav";
 // DRAFT 상세 (BRANCH_*) — 수정 / 제출(매니저) / 삭제.
 export function DraftDetailView({ order }: { order: SalesOrderDetail }) {
   const navigate = useNavigate();
-  const { listPath, editPath } = useSoNav();
+  const { listPath, editPath, group, listLabel } = useSoNav();
   const { isBranchManager } = useSalesUser();
   const submitReq = useSubmitSalesOrder();
   const del = useDeleteSalesOrder();
@@ -60,13 +60,13 @@ export function DraftDetailView({ order }: { order: SalesOrderDetail }) {
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm text-muted-foreground">
-            지점 주문 ›{" "}
+            {group} ›{" "}
             <button
               type="button"
               onClick={() => navigate(listPath)}
               className="hover:text-foreground hover:underline"
             >
-              내 지점 주문
+              {listLabel}
             </button>{" "}
             › {order.soNumber}
           </p>

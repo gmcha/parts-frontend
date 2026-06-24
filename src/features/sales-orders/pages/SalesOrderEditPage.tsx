@@ -32,7 +32,7 @@ import { salesOrderInputSchema } from "../schemas/salesOrder";
 export function SalesOrderEditPage() {
   const { soNumber = "" } = useParams();
   const navigate = useNavigate();
-  const { listPath } = useSoNav();
+  const { listPath, detailPath, group, listLabel } = useSoNav();
   const { isBranch, isBranchManager, isLoading: sessionLoading } = useSalesUser();
   // 지점 사용자에게만 상세 조회 (수정은 지점 전용)
   const { data: order, isLoading } = useSalesOrder(soNumber, !sessionLoading && isBranch);
@@ -136,12 +136,30 @@ export function SalesOrderEditPage() {
       {/* 헤더 */}
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">지점 주문 › 내 지점 주문 › 수정</p>
+          <p className="text-sm text-muted-foreground">
+            {group} ›{" "}
+            <button
+              type="button"
+              onClick={() => navigate(listPath)}
+              className="hover:text-foreground hover:underline"
+            >
+              {listLabel}
+            </button>{" "}
+            ›{" "}
+            <button
+              type="button"
+              onClick={() => navigate(detailPath(order.soNumber))}
+              className="hover:text-foreground hover:underline"
+            >
+              {order.soNumber}
+            </button>{" "}
+            › 수정
+          </p>
           <div className="mt-1 flex items-center gap-3">
             <button
               type="button"
-              aria-label="목록으로"
-              onClick={() => navigate(listPath)}
+              aria-label="상세로"
+              onClick={() => navigate(detailPath(order.soNumber))}
               className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <ChevronLeft className="size-5" />

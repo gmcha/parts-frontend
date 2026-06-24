@@ -73,15 +73,14 @@ function infoConfig(order: SalesOrderDetail): InfoConfig {
 // REQUESTED + BRANCH_MANAGER(본인 지점)에게만 우측 상단 취소 버튼을 노출한다.
 export function RequestedDetailView({ order }: { order: SalesOrderDetail }) {
   const navigate = useNavigate();
-  const { listPath } = useSoNav();
-  const { user, isBranch, isBranchManager } = useSalesUser();
+  const { listPath, group, listLabel } = useSoNav();
+  const { user, isBranchManager } = useSalesUser();
   const cancel = useCancelSalesOrder();
   const [cancelOpen, setCancelOpen] = useState(false);
 
   const cfg = infoConfig(order);
   const isOwner = user?.tenancyCode === order.warehouse.code;
   const canCancel = order.status === "REQUESTED" && isBranchManager && isOwner;
-  const listLabel = isBranch ? "내 지점 주문" : "주문";
 
   const handleCancelOpenChange = (next: boolean) => {
     if (!next) cancel.reset(); // 닫을 때 이전 에러 초기화
@@ -103,7 +102,7 @@ export function RequestedDetailView({ order }: { order: SalesOrderDetail }) {
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm text-muted-foreground">
-            지점 주문 ›{" "}
+            {group} ›{" "}
             <button
               type="button"
               onClick={() => navigate(listPath)}

@@ -35,7 +35,7 @@ function formatShipDateTime(v: string | null): string {
 // 입고 등록 시 SHIPPED → DELIVERED (전량 입고, 지점창고 재고 자동 반영).
 export function InboundConfirmView({ order }: { order: SalesOrderDetail }) {
   const navigate = useNavigate();
-  const { listPath } = useSoNav();
+  const { listPath, group, listLabel } = useSoNav();
   const { user } = useSalesUser();
   const deliver = useDeliverSalesOrder();
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -63,13 +63,13 @@ export function InboundConfirmView({ order }: { order: SalesOrderDetail }) {
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm text-muted-foreground">
-            지점 주문 ›{" "}
+            {group} ›{" "}
             <button
               type="button"
               onClick={() => navigate(listPath)}
               className="hover:text-foreground hover:underline"
             >
-              내 지점 주문
+              {listLabel}
             </button>{" "}
             › {order.soNumber} › 도착 입고 확인
           </p>

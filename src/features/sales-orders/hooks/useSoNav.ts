@@ -12,5 +12,8 @@ export function useSoNav() {
   const detailPath = (soNumber: string) =>
     isHq ? `/sales-orders/${soNumber}` : `/purchase-orders/requests/${soNumber}`;
   const editPath = (soNumber: string) => `${detailPath(soNumber)}/edit`;
-  return { listPath, detailPath, editPath };
+  // breadcrumb: 업무 › {listLabel} › …  (사이드바 그룹·라벨과 일치)
+  const group = "업무";
+  const listLabel = isHq ? "판매 관리" : "구매 요청 현황";
+  return { listPath, detailPath, editPath, group, listLabel };
 }
