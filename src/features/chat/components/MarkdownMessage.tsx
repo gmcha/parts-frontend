@@ -5,16 +5,17 @@ import remarkGfm from "remark-gfm";
 
 import { cn } from "@/lib/utils";
 
+import { ActionBlock } from "./ActionBlock";
 import { ChartMessage } from "./ChartMessage";
 
 interface Segment {
-  kind: "md" | "chart";
+  kind: "md" | "chart" | "action";
   value: string;
 }
 
-// 응답에서 ```chart 코드블록을 떼어내 차트로, 나머지는 markdown으로 렌더하기 위해 구간을 나눈다.
-function splitChartBlocks(text: string): Segment[] {
-  const regex = /```chart\s*\n([\s\S]*?)```/g;
+// 응답에서 ```chart·```action 코드블록을 떼어내 각각 차트·실행버튼으로, 나머지는 markdown으로 렌더한다.
+function splitBlocks(text: string): Segment[] {
+  const regex = /```(chart|action)\s*\n([\s\S]*?)```/g;
   const segments: Segment[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -22,7 +23,7 @@ function splitChartBlocks(text: string): Segment[] {
     if (match.index > lastIndex) {
       segments.push({ kind: "md", value: text.slice(lastIndex, match.index) });
     }
-    segments.push({ kind: "chart", value: match[1] ?? "" });
+    segments.push({ kind: match[1] as "chart" | "action", value: match[2] ?? "" });
     lastIndex = match.index + match[0].length;
   }
   if (lastIndex < text.length) {
@@ -68,9 +69,11 @@ export function MarkdownMessage({ text }: { text: string }) {
         "[&_hr]:my-2 [&_hr]:border-border/60",
       )}
     >
-      {splitChartBlocks(text).map((segment, index) =>
+      {splitBlocks(text).map((segment, index) =>
         segment.kind === "chart" ? (
           <ChartMessage key={index} json={segment.value} />
+        ) : segment.kind === "action" ? (
+          <ActionBlock key={index} json={segment.value} />
         ) : segment.value.trim() ? (
           <ReactMarkdown
             key={index}

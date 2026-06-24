@@ -168,6 +168,14 @@ export function ChatDockLayout({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("keydown", handleKey);
   }, [open, isDragging]);
 
+  // 챗봇 답변의 액션 버튼(ActionBlock)이 페이지로 이동하면, 오버레이가 가리지 않게 창을 닫는다(도킹은 유지).
+  useEffect(() => {
+    if (!overlayMode) return;
+    const close = () => setOpen(false);
+    window.addEventListener("erp-chat:navigated", close);
+    return () => window.removeEventListener("erp-chat:navigated", close);
+  }, [overlayMode]);
+
   // "새 대화" — 로컬 transcript 비우고 서버 대화 메모리도 clear(같은 conversationId 재사용).
   const handleNewChat = () => {
     if (messages.length === 0) return; // 이미 빈 대화면 아무것도 안 함(중복 DELETE 방지)
