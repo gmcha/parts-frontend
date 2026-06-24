@@ -162,8 +162,8 @@ export function RootLayout() {
                 to="/mypage"
                 title="마이페이지"
                 className={({ isActive }) =>
-                  `flex min-w-0 flex-1 items-center gap-2 rounded-lg py-1.5 pl-1 pr-2 text-sm transition-colors hover:bg-muted ${
-                    isActive ? "bg-primary/10" : ""
+                  `flex min-w-0 flex-1 items-center gap-2 rounded-lg py-1.5 pl-1 pr-2 text-sm transition-colors hover:bg-muted hover:text-foreground ${
+                    isActive ? "bg-primary/10 text-primary" : "text-foreground/75"
                   }`
                 }
               >
