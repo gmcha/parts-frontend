@@ -1,8 +1,7 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, LogOut } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 
-import { Button } from "@/components/ui/button";
 import { useLogout } from "@/features/auth/api/logout";
 import { useSession } from "@/features/auth/api/session";
 import { useRole } from "@/features/auth/hooks/useRole";
@@ -102,31 +101,33 @@ export function RootLayout() {
           })}
         </nav>
 
-        <div className="mt-4 shrink-0 border-t pt-4">
+        <div className="mt-4 flex shrink-0 items-center gap-2 border-t pt-4">
           {user && (
             <NavLink
               to="/mypage"
               className={({ isActive }) =>
-                `mb-2 block rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-muted ${
+                `block min-w-0 flex-1 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-muted ${
                   isActive ? "bg-primary/10" : ""
                 }`
               }
             >
-              <div className="font-medium">{user.name}</div>
-              <div className="text-xs text-muted-foreground">
+              <div className="truncate font-medium">{user.name}</div>
+              <div className="truncate text-xs text-muted-foreground">
                 {user.position ?? "-"} · {user.role}
               </div>
             </NavLink>
           )}
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full"
+          {/* 아이콘만 — hover 시 title 툴팁 */}
+          <button
+            type="button"
+            title="로그아웃"
+            aria-label="로그아웃"
             onClick={() => logout.mutate()}
             disabled={logout.isPending}
+            className="shrink-0 rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
           >
-            {logout.isPending ? "로그아웃 중…" : "로그아웃"}
-          </Button>
+            <LogOut className="size-4" />
+          </button>
         </div>
       </aside>
       <ChatDockLayout>
