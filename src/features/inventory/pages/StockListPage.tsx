@@ -22,7 +22,7 @@ const FILTER_INITIAL: StockFilterValue = {
 };
 
 export function StockListPage() {
-  const { isBranch, isAdmin } = useRole();
+  const { isAdmin } = useRole();
   const [filter, setFilter] = useState<StockFilterValue>(FILTER_INITIAL);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<StockListItem | null>(null);
@@ -52,15 +52,13 @@ export function StockListPage() {
           <h1 className="mt-1 text-2xl font-bold">재고 관리</h1>
         </div>
         <div className="flex items-center gap-2">
-          {isBranch && (
-            <Link
-              to="/sales-orders/new"
-              className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-            >
-              <PackagePlus className="size-4" />
-              부족 재고 주문
-            </Link>
-          )}
+          <Link
+            to="/purchase-orders/new"
+            className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+          >
+            <PackagePlus className="size-4" />
+            부족 재고 주문
+          </Link>
           <Link
             to="/stock-movements"
             className="flex items-center gap-1.5 rounded-md border border-border/40 px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
