@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
 
 import { api } from "@/lib/axios";
 
@@ -6,6 +6,7 @@ import type { Movement } from "../schemas/movement";
 import { movementSchema } from "../schemas/movement";
 import type { StockListItem, StockStatus, StockStatusCount } from "../schemas/stock";
 import { stockListItemSchema, stockStatusCountSchema } from "../schemas/stock";
+import { useWarehouses } from "./warehouses";
 
 // 정렬 옵션 → 백엔드 pageable sort 파라미터 (Stock 엔티티 필드 기준)
 export type StockSort = "itemName" | "currentStock" | "safetyStock";
@@ -104,6 +105,49 @@ export function useStockCounts(warehouseCode?: string) {
     queryKey: ["stocks", "counts", warehouseCode ?? null],
     queryFn: () => fetchStockCounts(warehouseCode),
   });
+}
+
+/** 본사(HQ)·지점(DEALER) 부족/품절 집계. */
+export interface StockCountsByType {
+  hq: { shortage: number; none: number };
+  dealer: { shortage: number; none: number };
+}
+
+/**
+ * 소속 유형별 부족/품절 집계 (관리자 통합 카드용).
+ * /stocks/counts에 유형 필터가 없어, 활성 창고를 유형별로 모아 창고별 집계를 합산한다.
+ * (창고 수가 적어 전량 조회가 안전 — warehouses.ts 주석 참고)
+ * enabled=false면 창고별 요청을 보내지 않는다(관리자 외 불필요한 N요청 방지).
+ */
+export function useStockCountsByType(enabled: boolean): {
+  data: StockCountsByType;
+  isLoading: boolean;
+} {
+  const { data: warehouses, isLoading: whLoading } = useWarehouses();
+  const active = (warehouses ?? []).filter((w) => w.active);
+
+  const results = useQueries({
+    queries: active.map((w) => ({
+      queryKey: ["stocks", "counts", w.code],
+      queryFn: () => fetchStockCounts(w.code),
+      enabled,
+    })),
+  });
+
+  const data: StockCountsByType = {
+    hq: { shortage: 0, none: 0 },
+    dealer: { shortage: 0, none: 0 },
+  };
+  active.forEach((w, i) => {
+    const c = results[i]?.data;
+    if (!c) return;
+    const bucket = w.type === "HQ" ? data.hq : data.dealer;
+    bucket.shortage += c.shortage;
+    bucket.none += c.none;
+  });
+
+  const isLoading = enabled && (whLoading || results.some((r) => r.isLoading));
+  return { data, isLoading };
 }
 
 export function useStocksBySku(sku: string | null) {

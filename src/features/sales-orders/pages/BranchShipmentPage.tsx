@@ -84,9 +84,9 @@ export function BranchShipmentPage() {
       {/* 헤더 */}
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">지점 주문 › 내 지점 출고</p>
+          <p className="text-sm text-muted-foreground">업무 › 판매 관리</p>
           <div className="mt-1 flex items-center gap-3">
-            <h1 className="text-2xl font-bold">내 지점 출고</h1>
+            <h1 className="text-2xl font-bold">판매 관리</h1>
             {warehouse && (
               <span className="rounded-md bg-foreground px-2 py-0.5 text-sm font-medium text-background">
                 {warehouse.name} · {warehouse.code}

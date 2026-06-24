@@ -5,7 +5,7 @@ import { Link } from "react-router";
 import { Pagination } from "@/components/common/Pagination";
 import { useRole } from "@/features/auth/hooks/useRole";
 
-import { useStockCounts, useStockList } from "../api/stocks";
+import { useStockCounts, useStockCountsByType, useStockList } from "../api/stocks";
 import { StockDetailPanel } from "../components/StockDetailPanel";
 import { StockFilters, type StockFilterValue } from "../components/StockFilters";
 import { StockSummaryCards } from "../components/StockSummaryCards";
@@ -22,12 +22,14 @@ const FILTER_INITIAL: StockFilterValue = {
 };
 
 export function StockListPage() {
-  const { isBranch } = useRole();
+  const { isBranch, isAdmin } = useRole();
   const [filter, setFilter] = useState<StockFilterValue>(FILTER_INITIAL);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<StockListItem | null>(null);
 
+  // branch/hq = 소속 전체 부족/품절, admin = 본사·지점 분리(창고별 합산).
   const { data: counts, isLoading: countsLoading } = useStockCounts();
+  const { data: byType, isLoading: byTypeLoading } = useStockCountsByType(isAdmin);
   const { data, isLoading } = useStockList({ ...filter, page, pageSize: PAGE_SIZE });
 
   const total = data?.total ?? 0;
@@ -69,7 +71,11 @@ export function StockListPage() {
         </div>
       </div>
 
-      <StockSummaryCards counts={counts} isLoading={countsLoading} />
+      {isAdmin ? (
+        <StockSummaryCards byType={byType} isLoading={byTypeLoading} />
+      ) : (
+        <StockSummaryCards counts={counts} isLoading={countsLoading} />
+      )}
 
       <StockFilters
         value={filter}
