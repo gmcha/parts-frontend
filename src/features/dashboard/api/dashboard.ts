@@ -8,7 +8,7 @@ const poStatsSchema = z.object({
   activeCount: z.number(), // 진행 중인 구매 PO
   pendingCount: z.number(), // 승인 대기 발주
   expectedArrivalCount: z.number(), // 도착 예정 PO
-  overdueCount: z.number(),
+  rejectedCount: z.number(),
 });
 export type PoStats = z.infer<typeof poStatsSchema>;
 
@@ -23,47 +23,79 @@ export function usePoStats() {
   });
 }
 
-// ── 본사 할 일 (GET /api/dashboard/hq/todos) ─────────────────────────────────
-const hqTodosSchema = z.object({
-  updatedAt: z.string(),
-  tab: z.string(),
-  totalCount: z.number(),
-  pendingApprovalCount: z.number(),
-  delayedArrivalCount: z.number(),
-  items: z.array(
+// ── 할 일 (GET /api/dashboard/{hq|branch}/todos) ─────────────────────────────
+// 응답은 페이지네이션: { content:[{requestNo, branchName, itemSummary, waitDay}], totalElements, … }
+// 탭별 카운트는 응답에 없어, 현재 탭의 totalElements를 그 탭 카운트로 쓴다(다른 탭은 별도 조회 전 0).
+// 탭 enum이 역할별로 다르다 (백엔드 계약).
+export type HqTodoTab = "PURCHASE_APPROVAL" | "RECEIVING_PENDING";
+export type BranchTodoTab = "PENDING_APPROVAL" | "DELAYED_ARRIVAL";
+
+// 본사·지점 응답 item shape가 다르다:
+//  - 본사: { …, waitDay }                         (waitLabel/quantity/isDelayed 없음)
+//  - 지점: { …, quantity, waitLabel, isDelayed }   (waitDay 없음)
+// 둘 다 수용하고 아래 mapTodos에서 공통 TodoItem으로 파생한다.
+const todosApiSchema = z.object({
+  content: z.array(
     z.object({
       requestNo: z.string(),
       branchName: z.string().nullable(),
       itemSummary: z.string(),
-      quantity: z.number().nullable(),
-      waitLabel: z.string().nullable(),
-      isDelayed: z.boolean(),
+      waitDay: z.number().optional(),
+      waitLabel: z.string().nullable().optional(),
+      quantity: z.number().nullable().optional(),
+      isDelayed: z.boolean().optional(),
     }),
   ),
+  totalElements: z.number().optional(),
+  totalCount: z.number().optional(),
 });
-export type HqTodos = z.infer<typeof hqTodosSchema>;
-export type HqTodoTab = "PENDING_APPROVAL" | "DELAYED_ARRIVAL";
+
+export interface TodoItem {
+  requestNo: string;
+  branchName: string | null;
+  itemSummary: string;
+  quantity: number | null;
+  waitLabel: string | null;
+  isDelayed: boolean;
+}
+export interface Todos {
+  totalCount: number;
+  items: TodoItem[];
+}
+
+// 응답 → 공통 TodoItem. waitLabel 없으면 waitDay로 만든다(0=오늘, 그 외 D+n).
+function mapTodos(raw: unknown): Todos {
+  const p = todosApiSchema.parse(raw);
+  const items: TodoItem[] = p.content.map((c) => ({
+    requestNo: c.requestNo,
+    branchName: c.branchName,
+    itemSummary: c.itemSummary,
+    quantity: c.quantity ?? null,
+    waitLabel:
+      c.waitLabel ?? (c.waitDay != null ? (c.waitDay > 0 ? `D+${c.waitDay}` : "오늘") : null),
+    isDelayed: c.isDelayed ?? (c.waitDay != null ? c.waitDay > 0 : false),
+  }));
+  return { totalCount: p.totalElements ?? p.totalCount ?? p.content.length, items };
+}
 
 export function useHqTodos(tab: HqTodoTab, size = 8) {
   return useQuery({
     queryKey: ["dashboard", "hq-todos", tab, size],
-    queryFn: async (): Promise<HqTodos> => {
+    queryFn: async (): Promise<Todos> => {
       const { data } = await api.get("/dashboard/hq/todos", { params: { tab, size } });
-      return hqTodosSchema.parse(data);
+      return mapTodos(data);
     },
     staleTime: 30 * 1000,
   });
 }
 
 // ── 지점 할 일 (GET /api/dashboard/branch/todos) — 요청자 소속 지점 한정 ────────
-// 응답 shape는 본사(hqTodosSchema)와 동일(requestNo·branchName·itemSummary·quantity·
-// waitLabel·isDelayed). force는 캐시 미도입이라 보내지 않는다(true 시 400).
-export function useBranchTodos(tab: HqTodoTab, size = 7) {
+export function useBranchTodos(tab: BranchTodoTab, size = 7) {
   return useQuery({
     queryKey: ["dashboard", "branch-todos", tab, size],
-    queryFn: async (): Promise<HqTodos> => {
+    queryFn: async (): Promise<Todos> => {
       const { data } = await api.get("/dashboard/branch/todos", { params: { tab, size } });
-      return hqTodosSchema.parse(data);
+      return mapTodos(data);
     },
     staleTime: 30 * 1000,
   });
@@ -119,11 +151,6 @@ export function useActivitySummary(days = 7) {
     staleTime: 60 * 1000,
   });
 }
-
-// ── mock: 백엔드 집계 엔드포인트 부재 (TODO 실연동) ───────────────────────────
-// 부족 재고: 안전재고 미만 카운트 — /api/stocks condition에 안전재고 필터가 없어 집계 불가.
-//   TODO: 인벤토리에 부족재고 카운트 엔드포인트 생기면 교체.
-export const MOCK_LOW_STOCK = 317;
 
 // ActivityBars 입력 타입. useActivitySummary 응답(days[])을 이 형태로 매핑해 넘긴다.
 export interface DailyActivity {

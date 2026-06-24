@@ -25,7 +25,7 @@ export function DashboardHome() {
     return (
       <div className="flex flex-col gap-10">
         <div>
-          <p className="text-sm text-muted-foreground">관리자 › 통합 대시보드</p>
+          <p className="text-sm text-muted-foreground">대시보드</p>
           <h1 className="mt-1 text-2xl font-bold">통합 대시보드</h1>
         </div>
         <section className="flex flex-col gap-4">

@@ -9,12 +9,17 @@ export interface TodoItem {
   isDelayed: boolean;
 }
 
+export interface TodoTab {
+  key: string;
+  label: string;
+  count: number;
+}
+
 interface Props {
   totalCount: number;
-  pendingCount: number;
-  delayedCount: number;
-  tab: "PENDING_APPROVAL" | "DELAYED_ARRIVAL";
-  onTab: (tab: "PENDING_APPROVAL" | "DELAYED_ARRIVAL") => void;
+  tabs: TodoTab[];
+  activeKey: string;
+  onTab: (key: string) => void;
   items: TodoItem[];
   loading?: boolean;
   showBranch?: boolean;
@@ -22,9 +27,8 @@ interface Props {
 
 export function TodoList({
   totalCount,
-  pendingCount,
-  delayedCount,
-  tab,
+  tabs,
+  activeKey,
   onTab,
   items,
   loading,
@@ -37,12 +41,11 @@ export function TodoList({
           할 일 <span className="ml-1 text-muted-foreground">총 {totalCount}건</span>
         </p>
         <div className="flex gap-1">
-          <Tab active={tab === "PENDING_APPROVAL"} onClick={() => onTab("PENDING_APPROVAL")}>
-            지점 구매 승인 {pendingCount}
-          </Tab>
-          <Tab active={tab === "DELAYED_ARRIVAL"} onClick={() => onTab("DELAYED_ARRIVAL")}>
-            입고 처리 {delayedCount}
-          </Tab>
+          {tabs.map((t) => (
+            <Tab key={t.key} active={t.key === activeKey} onClick={() => onTab(t.key)}>
+              {t.label} {t.count}
+            </Tab>
+          ))}
         </div>
       </div>
 
