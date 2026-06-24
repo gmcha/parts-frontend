@@ -1,7 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronLeft } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -13,11 +14,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { CHAT_PREFILL_STATE_KEY } from "@/features/chat/schemas/action";
 import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useCreateWarehouse } from "../api/warehouseMutations";
 import type { CreateWarehouseInput, WarehouseType } from "../schemas/warehouse";
-import { createWarehouseSchema, WAREHOUSE_TYPE_LABEL } from "../schemas/warehouse";
+import {
+  createWarehouseSchema,
+  WAREHOUSE_TYPE_LABEL,
+  warehouseTypeSchema,
+} from "../schemas/warehouse";
 
 const DEFAULT_VALUES: CreateWarehouseInput = {
   code: "",
@@ -35,11 +41,31 @@ export function WarehouseCreatePage() {
     register,
     handleSubmit,
     control,
+    setValue,
     formState: { errors },
   } = useForm<CreateWarehouseInput>({
     resolver: zodResolver(createWarehouseSchema),
     defaultValues: DEFAULT_VALUES,
   });
+
+  // 챗봇 액션의 prefill(nav state)을 받아 폼을 채운다(마운트 1회). 사용자가 확인·수정 후 제출한다.
+  const location = useLocation();
+  const prefillApplied = useRef(false);
+  useEffect(() => {
+    if (prefillApplied.current) return;
+    const state = location.state as Record<string, unknown> | null;
+    const prefill = state?.[CHAT_PREFILL_STATE_KEY] as
+      | { code?: string; name?: string; address?: string; type?: string }
+      | undefined;
+    if (!prefill) return;
+    prefillApplied.current = true;
+    if (prefill.code) setValue("code", prefill.code, { shouldValidate: true });
+    if (prefill.name) setValue("name", prefill.name, { shouldValidate: true });
+    if (prefill.address) setValue("address", prefill.address, { shouldValidate: true });
+    // type은 dropdown enum이므로 유효값(HQ/DEALER)일 때만 적용. 그 외 값은 기본값 유지.
+    const parsedType = warehouseTypeSchema.safeParse(prefill.type);
+    if (parsedType.success) setValue("type", parsedType.data, { shouldValidate: true });
+  }, [location.state, setValue]);
 
   const onSubmit = handleSubmit(async (values) => {
     try {

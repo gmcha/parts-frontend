@@ -1,7 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, Copy } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { useLocation } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -13,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { CHAT_PREFILL_STATE_KEY } from "@/features/chat/schemas/action";
 
 import { type CreateUserResult, useCreateUser, useTenancyOptions } from "../api/users";
 import { type CreateUserInput, createUserSchema, userRoleSchema } from "../schemas/user";
@@ -76,6 +78,42 @@ export function UserCreateForm({
   const tenancyCode = useWatch({ control, name: "tenancyCode" });
   const position = useWatch({ control, name: "position" });
   const pwMode = useWatch({ control, name: "pwMode" });
+
+  // 챗봇 액션의 prefill(nav state)을 받아 폼을 채운다(마운트 1회). 비밀번호는 절대 채우지 않는다.
+  const location = useLocation();
+  const prefillApplied = useRef(false);
+  useEffect(() => {
+    if (prefillApplied.current) return;
+    const state = location.state as Record<string, unknown> | null;
+    const prefill = state?.[CHAT_PREFILL_STATE_KEY] as
+      | {
+          employeeNumber?: string;
+          name?: string;
+          email?: string;
+          tenancyCode?: string;
+          role?: string;
+          position?: string;
+        }
+      | undefined;
+    if (!prefill) return;
+    // 소속 옵션은 비동기로 늦게 도착할 수 있어, tenancyCode가 있으면 옵션이 채워질 때까지 적용을 미룬다.
+    if (prefill.tenancyCode && tenancyOptions.length === 0) return;
+    prefillApplied.current = true;
+    // 자유 텍스트 필드는 present하면 그대로 채운다.
+    if (prefill.employeeNumber) setValue("employeeNumber", prefill.employeeNumber);
+    if (prefill.name) setValue("name", prefill.name);
+    if (prefill.email) setValue("email", prefill.email);
+    // 드롭다운 필드는 유효한 선택지일 때만 채운다(아니면 기본값 유지).
+    if (prefill.tenancyCode && tenancyOptions.includes(prefill.tenancyCode)) {
+      setValue("tenancyCode", prefill.tenancyCode, { shouldValidate: true });
+    }
+    if (prefill.role && (ROLES as readonly string[]).includes(prefill.role)) {
+      setValue("role", prefill.role as CreateUserInput["role"], { shouldValidate: true });
+    }
+    if (prefill.position && (POSITIONS as readonly string[]).includes(prefill.position)) {
+      setValue("position", prefill.position);
+    }
+  }, [location.state, setValue, tenancyOptions]);
 
   const onSubmit = async (values: CreateUserInput) => {
     try {

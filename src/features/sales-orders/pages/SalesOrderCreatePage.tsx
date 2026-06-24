@@ -1,13 +1,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronLeft, Maximize2, Minimize2, Save, X } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { CHAT_PREFILL_STATE_KEY } from "@/features/chat/schemas/action";
 import { getApiErrorMessage } from "@/lib/apiError";
 
 import { fetchItemPriceBySku, type ItemOption } from "../api/itemSearch";
@@ -65,25 +66,28 @@ export function SalesOrderCreatePage() {
   // 라인 추가 후 폼 BFF로 재고(현재고·안전재고·레벨)를, 카탈로그로 단가를 보강한다.
   // append 직후의 index는 race가 없으니 sku 일치만 확인하고 덮어쓴다.
   // needPrice=true면 단가도 조회(부족 재고처럼 가격이 없는 경로).
-  const enrich = async (sku: string, needPrice: boolean) => {
-    if (!warehouseCode) return;
-    try {
-      const [r, price] = await Promise.all([
-        fetchFormItem(sku, warehouseCode),
-        needPrice ? fetchItemPriceBySku(sku) : Promise.resolve(null),
-      ]);
-      const idx = getValues("lines").findIndex((l) => l.sku === sku);
-      if (idx < 0) return; // 그 사이 삭제됨
-      setValue(`lines.${idx}.name`, r.name);
-      setValue(`lines.${idx}.unit`, r.unit);
-      setValue(`lines.${idx}.currentStock`, r.currentStock);
-      setValue(`lines.${idx}.safetyStock`, r.safetyStock);
-      setValue(`lines.${idx}.stockLevel`, r.stockLevel);
-      if (price !== null) setValue(`lines.${idx}.unitPrice`, price);
-    } catch {
-      // 조회 실패 시 기본 정보만 유지
-    }
-  };
+  const enrich = useCallback(
+    async (sku: string, needPrice: boolean) => {
+      if (!warehouseCode) return;
+      try {
+        const [r, price] = await Promise.all([
+          fetchFormItem(sku, warehouseCode),
+          needPrice ? fetchItemPriceBySku(sku) : Promise.resolve(null),
+        ]);
+        const idx = getValues("lines").findIndex((l) => l.sku === sku);
+        if (idx < 0) return; // 그 사이 삭제됨
+        setValue(`lines.${idx}.name`, r.name);
+        setValue(`lines.${idx}.unit`, r.unit);
+        setValue(`lines.${idx}.currentStock`, r.currentStock);
+        setValue(`lines.${idx}.safetyStock`, r.safetyStock);
+        setValue(`lines.${idx}.stockLevel`, r.stockLevel);
+        if (price !== null) setValue(`lines.${idx}.unitPrice`, price);
+      } catch {
+        // 조회 실패 시 기본 정보만 유지
+      }
+    },
+    [warehouseCode, getValues, setValue],
+  );
 
   // 부족 재고 '담기' — 부족 응답의 재고 정보로 즉시 채우고, 백그라운드로 보강(단가 포함)
   const addShortage = (item: ShortageStock) => {
@@ -152,6 +156,38 @@ export function SalesOrderCreatePage() {
     const idx = getValues("lines").findIndex((l) => l.sku === sku);
     if (idx >= 0) remove(idx);
   };
+
+  // 챗봇 액션의 prefill(nav state)을 받아 요청서를 채운다. 보강(enrich)에 창고가 필요하므로 창고 로드 후 1회 적용.
+  const location = useLocation();
+  const prefillApplied = useRef(false);
+  useEffect(() => {
+    if (prefillApplied.current || !warehouseCode) return;
+    const state = location.state as Record<string, unknown> | null;
+    const prefill = state?.[CHAT_PREFILL_STATE_KEY] as
+      | { note?: string; memo?: string; items?: { sku: string; qty: number }[] }
+      | undefined;
+    if (!prefill) return;
+    prefillApplied.current = true;
+    const note = prefill.note ?? prefill.memo;
+    if (note) setValue("note", note);
+    const items = (prefill.items ?? []).slice(0, MAX_LINES);
+    if (items.length > 0) {
+      replace(
+        items.map((it) => ({
+          sku: it.sku,
+          name: "",
+          unit: "",
+          qty: it.qty,
+          unitPrice: 0,
+          currentStock: null,
+          safetyStock: null,
+          stockLevel: null,
+        })),
+      );
+      // sku만 채운 라인을 폼 BFF로 품명·재고·단가 보강(발주 폼의 fetchItemOptionBySku 대응).
+      items.forEach((it) => void enrich(it.sku, true));
+    }
+  }, [warehouseCode, location.state, setValue, replace, enrich]);
 
   const submit = handleSubmit(async (values: SalesOrderInput) => {
     try {
