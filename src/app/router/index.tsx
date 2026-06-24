@@ -7,9 +7,11 @@ import { DashboardHome } from "@/features/dashboard/pages/DashboardHome";
 // [inventory] inventory 추가분 (병합 시 충돌 주의)
 import { MovementHistoryPage } from "@/features/inventory/pages/MovementHistoryPage";
 import { StockListPage } from "@/features/inventory/pages/StockListPage";
+import { WarehouseCreatePage } from "@/features/inventory/pages/WarehouseCreatePage";
 import { WarehouseDetailPage } from "@/features/inventory/pages/WarehouseDetailPage";
 import { WarehouseListPage } from "@/features/inventory/pages/WarehouseListPage";
 // [item] items 추가분 (병합 시 충돌 주의)
+import { ItemCreatePage } from "@/features/items/pages/ItemCreatePage";
 import { ItemMasterPage } from "@/features/items/pages/ItemMasterPage";
 import { MyPage } from "@/features/mypage/pages/MyPage";
 // [procurement] purchase-orders 추가분 (병합 시 충돌 주의)
@@ -41,8 +43,10 @@ export const router = createBrowserRouter([
           { path: "mypage", element: <MyPage /> },
           // [item] items 추가분 (병합 시 충돌 주의)
           { path: "items", element: <ItemMasterPage /> },
+          { path: "items/new", element: <ItemCreatePage /> },
           // [inventory] inventory 추가분 (병합 시 충돌 주의)
           { path: "warehouses", element: <WarehouseListPage /> },
+          { path: "warehouses/new", element: <WarehouseCreatePage /> },
           { path: "warehouses/:code", element: <WarehouseDetailPage /> },
           { path: "stocks", element: <StockListPage /> },
           { path: "stock-movements", element: <MovementHistoryPage /> },

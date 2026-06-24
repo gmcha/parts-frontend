@@ -1,10 +1,8 @@
 import { useMemo, useState } from "react";
 
 import { Pagination } from "@/components/common/Pagination";
-import { useRole } from "@/features/auth/hooks/useRole";
 
 import { useWarehouses } from "../api/warehouses";
-import { CreateWarehouseDialog } from "../components/CreateWarehouseDialog";
 import { WarehouseFilters, type WarehouseFilterValue } from "../components/WarehouseFilters";
 import { WarehouseTable } from "../components/WarehouseTable";
 import type { Warehouse } from "../schemas/warehouse";
@@ -30,7 +28,6 @@ function applyFilter(items: Warehouse[], f: WarehouseFilterValue): Warehouse[] {
 }
 
 export function WarehouseListPage() {
-  const { isHq } = useRole();
   const [filter, setFilter] = useState<WarehouseFilterValue>(FILTER_INITIAL);
   const [page, setPage] = useState(1);
 
@@ -50,12 +47,9 @@ export function WarehouseListPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">공통 정보 › 창고 마스터</p>
-          <h1 className="mt-1 text-2xl font-bold">창고 마스터</h1>
-        </div>
-        {isHq && <CreateWarehouseDialog />}
+      <div>
+        <p className="text-sm text-muted-foreground">공통 정보 › 창고 마스터 › 창고 목록</p>
+        <h1 className="mt-1 text-2xl font-bold">창고 목록</h1>
       </div>
 
       <WarehouseFilters

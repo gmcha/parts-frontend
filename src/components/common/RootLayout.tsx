@@ -45,9 +45,21 @@ const sections: MenuSection[] = [
   {
     title: "공통 정보",
     items: [
-      { to: "/items", label: "부품 마스터" },
+      {
+        label: "부품 마스터",
+        children: [
+          { to: "/items", label: "부품 목록" },
+          { to: "/items/new", label: "부품 추가", hqOnly: true },
+        ],
+      },
       { to: "/vendors", label: "공급사 마스터", hqOnly: true },
-      { to: "/warehouses", label: "창고 마스터" },
+      {
+        label: "창고 마스터",
+        children: [
+          { to: "/warehouses", label: "창고 목록" },
+          { to: "/warehouses/new", label: "창고 추가", hqOnly: true },
+        ],
+      },
     ],
   },
   {
@@ -255,7 +267,7 @@ function MenuGroup({
 }) {
   const { pathname } = useLocation();
   const children = (item.children ?? []).filter(
-    (c) => (!c.branchOnly || isBranch) && (!c.adminOnly || isAdmin),
+    (c) => (!c.branchOnly || isBranch) && (!c.adminOnly || isAdmin) && (!c.hqOnly || !isBranch),
   );
   // 최장 매칭 하위 1개만 active.
   let activeTo: string | undefined;
