@@ -119,8 +119,6 @@ export function WarehouseDetailPage() {
 
       {/* 이 창고 재고 현황 */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="총 SKU" value={fmt(counts?.total)} sub="보유 부품" />
-        <StatCard label="정상" value={fmt(counts?.normal)} />
         <StatCard label="부족" value={fmt(counts?.shortage)} sub="안전재고 미만" danger />
         <StatCard label="품절" value={fmt(counts?.none)} sub="0EA" danger />
       </div>
