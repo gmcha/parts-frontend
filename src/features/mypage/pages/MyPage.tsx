@@ -44,7 +44,7 @@ export function MyPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="text-sm text-muted-foreground">설정 › 마이페이지</p>
+        <p className="text-sm text-muted-foreground">마이페이지</p>
         <h1 className="mt-1 text-2xl font-bold">마이페이지</h1>
       </div>
 

@@ -48,7 +48,7 @@ export function ItemMasterPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">마스터 › 부품 마스터</p>
+          <p className="text-sm text-muted-foreground">공통 정보 › 부품 마스터</p>
           <h1 className="mt-1 text-2xl font-bold">부품 마스터</h1>
         </div>
         <CreateItemDialog />

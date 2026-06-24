@@ -62,7 +62,7 @@ export function HqOrderListView() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="text-sm text-muted-foreground">지점 주문 › 전체</p>
+        <p className="text-sm text-muted-foreground">업무 › 판매 관리</p>
         <h1 className="mt-1 text-2xl font-bold">지점 주문</h1>
       </div>
 

@@ -46,8 +46,8 @@ const sections: MenuSection[] = [
     title: "공통 정보",
     items: [
       { to: "/items", label: "부품 마스터" },
-      { to: "/vendors", label: "공급사", hqOnly: true },
-      { to: "/warehouses", label: "창고" },
+      { to: "/vendors", label: "공급사 마스터", hqOnly: true },
+      { to: "/warehouses", label: "창고 마스터" },
     ],
   },
   {

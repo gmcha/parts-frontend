@@ -63,8 +63,9 @@ export function WarehouseDetailPage() {
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm text-muted-foreground">
+            공통 정보 ›{" "}
             <Link to="/warehouses" className="hover:underline">
-              창고 관리
+              창고
             </Link>{" "}
             › {warehouse.name}
           </p>
