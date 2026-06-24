@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertTriangle, Maximize2, Minimize2, Save, X } from "lucide-react";
 import { useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -69,7 +69,6 @@ export function OrderCreatePage() {
   const vendorId = useWatch({ control, name: "vendorId" });
   const warehouseId = useWatch({ control, name: "warehouseId" });
   const lines = useWatch({ control, name: "lines" });
-  const totalQty = (lines ?? []).reduce((sum, l) => sum + (Number(l.qty) || 0), 0);
   const totalAmount = (lines ?? []).reduce(
     (sum, l) => sum + (Number(l.qty) || 0) * (Number(l.unitPrice) || 0),
     0,
@@ -107,6 +106,12 @@ export function OrderCreatePage() {
     replace([...cur, toLine(opt, 1)]);
   };
 
+  // 체크 해제 — 발주서에서 해당 partCode 라인 제거
+  const removeLine = (code: string) => {
+    const idx = getValues("lines").findIndex((l) => l.partCode === code);
+    if (idx >= 0) remove(idx);
+  };
+
   // 발주 등록은 항상 DRAFT 생성. 확정은 상세의 "발주 확정"에서 수행.
   const submit = handleSubmit(async (values: CreateOrderInput) => {
     try {
@@ -122,8 +127,14 @@ export function OrderCreatePage() {
       {/* 헤더 */}
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">구매 발주 › 구매 발주 등록</p>
-          <h1 className="mt-1 text-2xl font-bold">구매 발주 등록</h1>
+          <p className="text-sm text-muted-foreground">
+            업무 › 구매 관리 ›{" "}
+            <Link to="/purchase-orders" className="hover:underline">
+              구매 요청 현황
+            </Link>{" "}
+            › 구매 요청 접수
+          </p>
+          <h1 className="mt-1 text-2xl font-bold">구매 요청 접수</h1>
         </div>
         <div className="flex gap-2">
           <Button
@@ -166,6 +177,10 @@ export function OrderCreatePage() {
             onAddShortage={addShortage}
             onAddAllShortage={addAllShortage}
             onAddItem={addItem}
+            onRemove={removeLine}
+            warehouses={warehouses}
+            warehouseValue={warehouseId}
+            onWarehouseChange={(v) => setValue("warehouseId", v, { shouldValidate: true })}
           />
         </div>
 
@@ -331,12 +346,9 @@ export function OrderCreatePage() {
                           </div>
                           <div className="flex flex-1 flex-col gap-1">
                             <span className="text-xs text-muted-foreground">단가</span>
-                            <Input
-                              type="number"
-                              min={0}
-                              className="h-8 text-center"
-                              {...register(`lines.${index}.unitPrice`, { valueAsNumber: true })}
-                            />
+                            <div className="flex h-8 items-center justify-center rounded-md border border-input bg-muted/40 px-2 text-sm text-muted-foreground">
+                              ₩{(Number(line?.unitPrice) || 0).toLocaleString("ko-KR")}
+                            </div>
                           </div>
                         </div>
                         <div className="text-right text-sm font-semibold">
@@ -351,16 +363,11 @@ export function OrderCreatePage() {
             </div>
 
             {/* 합계 */}
-            <div className="px-5 py-6">
-              <p className="text-sm text-muted-foreground">
-                총 라인 {fields.length}건 · 총 수량 {totalQty.toLocaleString("ko-KR")}
+            <div className="flex items-end justify-between px-5 py-6">
+              <p className="text-xs text-muted-foreground">총 금액 (VAT 별도)</p>
+              <p className="text-3xl font-bold text-primary">
+                ₩{totalAmount.toLocaleString("ko-KR")}
               </p>
-              <div className="mt-3 flex items-end justify-between border-t pt-3">
-                <p className="text-xs text-muted-foreground">총 금액 (VAT 별도)</p>
-                <p className="text-3xl font-bold text-primary">
-                  ₩{totalAmount.toLocaleString("ko-KR")}
-                </p>
-              </div>
             </div>
           </div>
         </section>

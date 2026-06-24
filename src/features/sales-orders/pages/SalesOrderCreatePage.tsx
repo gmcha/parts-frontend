@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronLeft, Maximize2, Minimize2, Save, X } from "lucide-react";
 import { useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -54,7 +54,6 @@ export function SalesOrderCreatePage() {
 
   const lines = useWatch({ control, name: "lines" });
   const note = useWatch({ control, name: "note" });
-  const totalQty = (lines ?? []).reduce((sum, l) => sum + (Number(l.qty) || 0), 0);
   const totalAmount = (lines ?? []).reduce(
     (sum, l) => sum + (Number(l.qty) || 0) * (Number(l.unitPrice) || 0),
     0,
@@ -148,6 +147,12 @@ export function SalesOrderCreatePage() {
     void enrich(opt.sku, false);
   };
 
+  // 체크 해제 — 요청서에서 해당 sku 라인 제거
+  const removeLine = (sku: string) => {
+    const idx = getValues("lines").findIndex((l) => l.sku === sku);
+    if (idx >= 0) remove(idx);
+  };
+
   const submit = handleSubmit(async (values: SalesOrderInput) => {
     try {
       const { soNumber } = await mutateAsync({ input: values });
@@ -170,17 +175,22 @@ export function SalesOrderCreatePage() {
       {/* 헤더 */}
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">지점 주문 › 내 지점 주문 › 신규 등록</p>
+          <p className="text-sm text-muted-foreground">
+            업무 › 구매 관리 ›{" "}
+            <Link to="/purchase-orders" className="hover:underline">
+              구매 요청 현황
+            </Link>{" "}
+            › 구매 요청 접수
+          </p>
           <div className="mt-1 flex items-center gap-3">
-            <button
-              type="button"
-              aria-label="뒤로가기"
-              onClick={() => navigate(-1)}
+            <Link
+              to="/purchase-orders"
+              aria-label="목록으로"
               className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <ChevronLeft className="size-5" />
-            </button>
-            <h1 className="text-2xl font-bold">주문 등록</h1>
+            </Link>
+            <h1 className="text-2xl font-bold">구매 요청 접수</h1>
           </div>
         </div>
         <div className="flex gap-2">
@@ -195,7 +205,7 @@ export function SalesOrderCreatePage() {
           </Button>
           <Button type="submit" className="gap-1.5" disabled={isPending || !warehouse || !hasInput}>
             <Save className="size-4" />
-            {isPending ? "저장 중…" : "임시저장"}
+            {isPending ? "저장 중…" : "저장"}
           </Button>
         </div>
       </div>
@@ -223,6 +233,7 @@ export function SalesOrderCreatePage() {
             onAddShortage={addShortage}
             onAddAllShortage={addAllShortage}
             onAddItem={addItem}
+            onRemove={removeLine}
           />
         </div>
 
@@ -325,12 +336,9 @@ export function SalesOrderCreatePage() {
                             </div>
                             <div className="flex flex-1 flex-col gap-1">
                               <span className="text-xs text-muted-foreground">단가</span>
-                              <Input
-                                type="number"
-                                min={0}
-                                className="h-8 text-center"
-                                {...register(`lines.${index}.unitPrice`, { valueAsNumber: true })}
-                              />
+                              <div className="flex h-8 items-center justify-center rounded-md border border-input bg-muted/40 px-2 text-sm text-muted-foreground">
+                                ₩{(Number(line?.unitPrice) || 0).toLocaleString("ko-KR")}
+                              </div>
                             </div>
                           </div>
                           <div className="flex items-center justify-between text-xs text-muted-foreground">
@@ -359,22 +367,17 @@ export function SalesOrderCreatePage() {
                       );
                     })}
                   </div>
-                  <p className="text-sm text-muted-foreground">
-                    총 라인 {fields.length}건 · 총 수량 {totalQty.toLocaleString("ko-KR")}
-                  </p>
                 </>
               )}
               {errors.lines && <FieldError errors={[errors.lines]} />}
             </div>
 
             {/* 합계 */}
-            <div className="px-5 py-6">
-              <div className="mt-3 flex items-end justify-between border-t pt-3">
-                <p className="text-xs text-muted-foreground">총 금액 (VAT 별도)</p>
-                <p className="text-3xl font-bold text-primary">
-                  ₩{totalAmount.toLocaleString("ko-KR")}
-                </p>
-              </div>
+            <div className="flex items-end justify-between px-5 py-6">
+              <p className="text-xs text-muted-foreground">총 금액 (VAT 별도)</p>
+              <p className="text-3xl font-bold text-primary">
+                ₩{totalAmount.toLocaleString("ko-KR")}
+              </p>
             </div>
           </div>
         </section>

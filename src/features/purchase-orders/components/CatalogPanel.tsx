@@ -1,9 +1,15 @@
-import { AlertTriangle, Check, ChevronDown, Package, Plus, Search } from "lucide-react";
+import { AlertTriangle, ChevronDown, Package, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Pagination } from "@/components/common/Pagination";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 8; // 리스트당 표시 개수
@@ -11,12 +17,22 @@ const PAGE_SIZE = 8; // 리스트당 표시 개수
 import { type ItemOption, useItemCategories, useItemsByCategory } from "../api/itemOptions";
 import { type ShortageStock, useShortageStocks } from "../api/shortageStocks";
 
+interface WarehouseOpt {
+  id: string;
+  label: string;
+}
+
 interface Props {
   warehouseId: number | undefined; // 선택된 필요 창고 (부족 재고 조회 기준)
-  addedCodes: string[]; // 이미 담긴 partCode → '담기' 비활성
+  addedCodes: string[]; // 이미 담긴 partCode → 체크 표시
   onAddShortage: (item: ShortageStock) => void;
   onAddAllShortage: (items: ShortageStock[]) => void;
   onAddItem: (opt: ItemOption) => void;
+  onRemove: (code: string) => void; // 체크 해제 시 발주서에서 제거
+  // 필요 창고 선택 — 부족/품절 섹션에서 직접 고를 수 있게 한다.
+  warehouses: WarehouseOpt[];
+  warehouseValue: string;
+  onWarehouseChange: (id: string) => void;
 }
 
 /**
@@ -30,6 +46,10 @@ export function CatalogPanel({
   onAddShortage,
   onAddAllShortage,
   onAddItem,
+  onRemove,
+  warehouses,
+  warehouseValue,
+  onWarehouseChange,
 }: Props) {
   // 둘 중 하나만 열림(배타). 열린 헤더 재클릭 시 닫힘.
   const [open, setOpen] = useState<"shortage" | "catalog" | null>("shortage");
@@ -43,12 +63,17 @@ export function CatalogPanel({
         addedCodes={addedCodes}
         onAdd={onAddShortage}
         onAddAll={onAddAllShortage}
+        onRemove={onRemove}
+        warehouses={warehouses}
+        warehouseValue={warehouseValue}
+        onWarehouseChange={onWarehouseChange}
       />
       <CatalogSection
         open={open === "catalog"}
         onToggle={() => setOpen((o) => (o === "catalog" ? null : "catalog"))}
         addedCodes={addedCodes}
         onAdd={onAddItem}
+        onRemove={onRemove}
       />
     </div>
   );
@@ -100,6 +125,10 @@ function ShortageSection({
   addedCodes,
   onAdd,
   onAddAll,
+  onRemove,
+  warehouses,
+  warehouseValue,
+  onWarehouseChange,
 }: {
   open: boolean;
   onToggle: () => void;
@@ -107,12 +136,22 @@ function ShortageSection({
   addedCodes: string[];
   onAdd: (item: ShortageStock) => void;
   onAddAll: (items: ShortageStock[]) => void;
+  onRemove: (code: string) => void;
+  warehouses: WarehouseOpt[];
+  warehouseValue: string;
+  onWarehouseChange: (id: string) => void;
 }) {
   const { data: items, isLoading } = useShortageStocks(warehouseId);
   const addable = (items ?? []).filter((it) => !addedCodes.includes(it.sku));
 
   const [page, setPage] = useState(1);
   const list = items ?? [];
+  const addedCount = list.filter((it) => addedCodes.includes(it.sku)).length;
+  const allAdded = list.length > 0 && addedCount === list.length;
+  const toggleAll = () => {
+    if (allAdded) list.forEach((it) => onRemove(it.sku));
+    else onAddAll(addable);
+  };
   const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const pageItems = list.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
@@ -135,9 +174,32 @@ function ShortageSection({
       >
         <div className="overflow-hidden">
           <div className="border-t border-amber-300/60">
+            {/* 필요 창고 선택 — 여기서 바로 고르면 발주서에도 반영된다 */}
+            <div className="flex items-center gap-2 border-b border-amber-300/40 bg-amber-50/40 px-4 py-2.5">
+              <span className="shrink-0 text-xs font-medium text-amber-800">필요 창고</span>
+              <Select value={warehouseValue} onValueChange={(v) => onWarehouseChange(v ?? "")}>
+                <SelectTrigger className="h-8 w-full">
+                  <SelectValue>
+                    {(v: string) =>
+                      warehouses.find((w) => w.id === v)?.label ?? (
+                        <span className="text-muted-foreground">창고 선택</span>
+                      )
+                    }
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {warehouses.map((w) => (
+                    <SelectItem key={w.id} value={w.id}>
+                      {w.label}
+                      <span className="ml-1.5 text-xs text-muted-foreground">{w.id}</span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             {warehouseId === undefined ? (
               <div className="p-6 text-center text-sm text-muted-foreground">
-                우측에서 <b>필요 창고</b>를 먼저 선택하세요.
+                <b>필요 창고</b>를 선택하면 부족·품절 재고를 보여드려요.
               </div>
             ) : isLoading ? (
               <div className="p-6 text-center text-sm text-muted-foreground">
@@ -149,6 +211,19 @@ function ShortageSection({
               </div>
             ) : (
               <>
+                <div className="flex items-center gap-2 border-b border-border bg-muted/30 px-4 py-2">
+                  <input
+                    ref={(cb) => {
+                      if (cb) cb.indeterminate = addedCount > 0 && !allAdded;
+                    }}
+                    type="checkbox"
+                    className="size-4 shrink-0 accent-primary"
+                    checked={allAdded}
+                    onChange={toggleAll}
+                  />
+                  <span className="text-xs text-muted-foreground">전체 선택</span>
+                  <span className="ml-auto text-xs text-muted-foreground">총 {list.length}종</span>
+                </div>
                 <div className="divide-y divide-border">
                   {pageItems.map((it) => (
                     <ShortageRow
@@ -156,27 +231,13 @@ function ShortageSection({
                       item={it}
                       added={addedCodes.includes(it.sku)}
                       onAdd={onAdd}
+                      onRemove={onRemove}
                     />
                   ))}
                 </div>
                 {totalPages > 1 && (
                   <Pagination page={safePage} totalPages={totalPages} onChange={setPage} />
                 )}
-                <div className="flex items-center justify-between border-t border-border bg-muted/30 px-4 py-2.5">
-                  <span className="text-xs text-muted-foreground">
-                    필요한 항목만 담거나, 부족분을 한 번에 담으세요
-                  </span>
-                  <Button
-                    type="button"
-                    size="sm"
-                    className="gap-1.5"
-                    disabled={addable.length === 0}
-                    onClick={() => onAddAll(addable)}
-                  >
-                    <Plus className="size-4" />
-                    부족분 전체 담기
-                  </Button>
-                </div>
               </>
             )}
           </div>
@@ -190,14 +251,22 @@ function ShortageRow({
   item,
   added,
   onAdd,
+  onRemove,
 }: {
   item: ShortageStock;
   added: boolean;
   onAdd: (item: ShortageStock) => void;
+  onRemove: (code: string) => void;
 }) {
   const isNone = item.status === "NONE";
   return (
-    <div className="flex items-center gap-3 px-4 py-2.5">
+    <label className="flex cursor-pointer items-center gap-3 px-4 py-2.5 hover:bg-muted/30">
+      <input
+        type="checkbox"
+        className="size-4 shrink-0 accent-primary"
+        checked={added}
+        onChange={() => (added ? onRemove(item.sku) : onAdd(item))}
+      />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5 text-sm">
           <span className="truncate">{item.itemName}</span>
@@ -221,23 +290,7 @@ function ShortageRow({
       >
         −{item.shortageQty}
       </div>
-      {added ? (
-        <span className="flex items-center gap-1 px-2 text-xs text-emerald-600">
-          <Check className="size-3.5" />
-          담김
-        </span>
-      ) : (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => onAdd(item)}
-          className="h-7"
-        >
-          담기
-        </Button>
-      )}
-    </div>
+    </label>
   );
 }
 
@@ -247,11 +300,13 @@ function CatalogSection({
   onToggle,
   addedCodes,
   onAdd,
+  onRemove,
 }: {
   open: boolean;
   onToggle: () => void;
   addedCodes: string[];
   onAdd: (opt: ItemOption) => void;
+  onRemove: (code: string) => void;
 }) {
   const [category, setCategory] = useState("");
   const [rawInput, setRawInput] = useState("");
@@ -344,7 +399,16 @@ function CatalogSection({
                   {pageItems.map((it) => {
                     const added = addedCodes.includes(it.code);
                     return (
-                      <div key={it.id} className="flex items-center gap-3 px-4 py-2.5">
+                      <label
+                        key={it.id}
+                        className="flex cursor-pointer items-center gap-3 px-4 py-2.5 hover:bg-muted/30"
+                      >
+                        <input
+                          type="checkbox"
+                          className="size-4 shrink-0 accent-primary"
+                          checked={added}
+                          onChange={() => (added ? onRemove(it.code) : onAdd(it))}
+                        />
                         <div className="min-w-0 flex-1">
                           <div className="truncate text-sm">{it.name}</div>
                           <div className="text-xs text-muted-foreground">
@@ -355,23 +419,7 @@ function CatalogSection({
                           ₩{it.unitPrice.toLocaleString("ko-KR")}
                           <span className="ml-1 text-xs">/ {it.unit}</span>
                         </div>
-                        {added ? (
-                          <span className="flex items-center gap-1 px-2 text-xs text-emerald-600">
-                            <Check className="size-3.5" />
-                            담김
-                          </span>
-                        ) : (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => onAdd(it)}
-                            className="h-7"
-                          >
-                            담기
-                          </Button>
-                        )}
-                      </div>
+                      </label>
                     );
                   })}
                 </div>
