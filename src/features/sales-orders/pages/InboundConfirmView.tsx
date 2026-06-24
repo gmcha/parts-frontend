@@ -17,6 +17,7 @@ import { useDeliverSalesOrder } from "../api/salesOrderMutations";
 import type { SalesOrderDetail } from "../api/salesOrders";
 import { SalesOrderStatusBadge } from "../components/SalesOrderStatusBadge";
 import { useSalesUser } from "../hooks/useSalesUser";
+import { useSoNav } from "../hooks/useSoNav";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -34,6 +35,7 @@ function formatShipDateTime(v: string | null): string {
 // 입고 등록 시 SHIPPED → DELIVERED (전량 입고, 지점창고 재고 자동 반영).
 export function InboundConfirmView({ order }: { order: SalesOrderDetail }) {
   const navigate = useNavigate();
+  const { listPath } = useSoNav();
   const { user } = useSalesUser();
   const deliver = useDeliverSalesOrder();
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -49,7 +51,7 @@ export function InboundConfirmView({ order }: { order: SalesOrderDetail }) {
   const handleDeliver = async () => {
     try {
       await deliver.mutateAsync(order.soNumber);
-      navigate("/sales-orders");
+      navigate(listPath);
     } catch {
       // 실패 메시지는 다이얼로그에서 표시
     }
@@ -64,7 +66,7 @@ export function InboundConfirmView({ order }: { order: SalesOrderDetail }) {
             지점 주문 ›{" "}
             <button
               type="button"
-              onClick={() => navigate("/sales-orders")}
+              onClick={() => navigate(listPath)}
               className="hover:text-foreground hover:underline"
             >
               내 지점 주문
@@ -75,7 +77,7 @@ export function InboundConfirmView({ order }: { order: SalesOrderDetail }) {
             <button
               type="button"
               aria-label="목록으로"
-              onClick={() => navigate("/sales-orders")}
+              onClick={() => navigate(listPath)}
               className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <ChevronLeft className="size-5" />

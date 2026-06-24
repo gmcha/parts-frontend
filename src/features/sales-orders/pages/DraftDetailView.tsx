@@ -20,10 +20,12 @@ import { SalesOrderHistory } from "../components/SalesOrderHistory";
 import { SalesOrderLinesReadonly } from "../components/SalesOrderLinesReadonly";
 import { SalesOrderStatusBadge } from "../components/SalesOrderStatusBadge";
 import { useSalesUser } from "../hooks/useSalesUser";
+import { useSoNav } from "../hooks/useSoNav";
 
 // DRAFT 상세 (BRANCH_*) — 수정 / 제출(매니저) / 삭제.
 export function DraftDetailView({ order }: { order: SalesOrderDetail }) {
   const navigate = useNavigate();
+  const { listPath, editPath } = useSoNav();
   const { isBranchManager } = useSalesUser();
   const submitReq = useSubmitSalesOrder();
   const del = useDeleteSalesOrder();
@@ -32,7 +34,7 @@ export function DraftDetailView({ order }: { order: SalesOrderDetail }) {
   const handleSubmit = async () => {
     try {
       await submitReq.mutateAsync(order.soNumber);
-      navigate("/sales-orders");
+      navigate(listPath);
     } catch {
       // 실패 메시지는 에러 배너에서 표시
     }
@@ -46,7 +48,7 @@ export function DraftDetailView({ order }: { order: SalesOrderDetail }) {
   const handleDelete = async () => {
     try {
       await del.mutateAsync(order.soNumber);
-      navigate("/sales-orders");
+      navigate(listPath);
     } catch {
       // 실패 메시지는 다이얼로그에서 표시
     }
@@ -61,7 +63,7 @@ export function DraftDetailView({ order }: { order: SalesOrderDetail }) {
             지점 주문 ›{" "}
             <button
               type="button"
-              onClick={() => navigate("/sales-orders")}
+              onClick={() => navigate(listPath)}
               className="hover:text-foreground hover:underline"
             >
               내 지점 주문
@@ -72,7 +74,7 @@ export function DraftDetailView({ order }: { order: SalesOrderDetail }) {
             <button
               type="button"
               aria-label="목록으로"
-              onClick={() => navigate("/sales-orders")}
+              onClick={() => navigate(listPath)}
               className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <ChevronLeft className="size-5" />
@@ -86,7 +88,7 @@ export function DraftDetailView({ order }: { order: SalesOrderDetail }) {
           <Button
             variant="outline"
             className="gap-1.5"
-            onClick={() => navigate(`/sales-orders/${order.soNumber}/edit`)}
+            onClick={() => navigate(editPath(order.soNumber))}
           >
             <Pencil className="size-4" />
             수정

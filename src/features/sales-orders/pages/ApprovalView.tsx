@@ -19,10 +19,12 @@ import { RejectReasonDialog } from "../components/RejectReasonDialog";
 import { RequestInfoCard } from "../components/RequestInfoCard";
 import { SalesOrderHistory } from "../components/SalesOrderHistory";
 import { SalesOrderStatusBadge } from "../components/SalesOrderStatusBadge";
+import { useSoNav } from "../hooks/useSoNav";
 
 // 승인 화면 (ADMIN / HQ_MANAGER, REQUESTED) — 수신 창고 선택 + 가용성 점검 + 승인/거절.
 export function ApprovalView({ order }: { order: SalesOrderDetail }) {
   const navigate = useNavigate();
+  const { listPath } = useSoNav();
   const [recvWarehouse, setRecvWarehouse] = useState("");
   const [rejectOpen, setRejectOpen] = useState(false);
 
@@ -37,7 +39,7 @@ export function ApprovalView({ order }: { order: SalesOrderDetail }) {
     if (!recvWarehouse) return;
     try {
       await approve.mutateAsync({ soNumber: order.soNumber, toWarehouseCode: recvWarehouse });
-      navigate("/sales-orders");
+      navigate(listPath);
     } catch {
       // 실패 메시지는 에러 배너에서 표시
     }
@@ -52,7 +54,7 @@ export function ApprovalView({ order }: { order: SalesOrderDetail }) {
             지점 주문 ›{" "}
             <button
               type="button"
-              onClick={() => navigate("/sales-orders")}
+              onClick={() => navigate(listPath)}
               className="hover:text-foreground hover:underline"
             >
               주문
@@ -63,7 +65,7 @@ export function ApprovalView({ order }: { order: SalesOrderDetail }) {
             <button
               type="button"
               aria-label="목록으로"
-              onClick={() => navigate("/sales-orders")}
+              onClick={() => navigate(listPath)}
               className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <ChevronLeft className="size-5" />
@@ -168,7 +170,7 @@ export function ApprovalView({ order }: { order: SalesOrderDetail }) {
         soNumber={order.soNumber}
         open={rejectOpen}
         onOpenChange={setRejectOpen}
-        onRejected={() => navigate("/sales-orders")}
+        onRejected={() => navigate(listPath)}
       />
     </div>
   );

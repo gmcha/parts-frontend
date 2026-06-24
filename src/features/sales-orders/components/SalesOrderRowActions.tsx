@@ -15,12 +15,14 @@ import {
 import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useDeleteSalesOrder } from "../api/salesOrderMutations";
+import { useSoNav } from "../hooks/useSoNav";
 import type { SalesOrder } from "../schemas/salesOrder";
 
 // DRAFT 행에서만 노출되는 ⋮ 메뉴 — 수정 / 삭제.
 export function SalesOrderRowActions({ order }: { order: SalesOrder }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const navigate = useNavigate();
+  const { editPath } = useSoNav();
   const { mutateAsync, isPending, error, reset } = useDeleteSalesOrder();
 
   const handleOpenChange = (next: boolean) => {
@@ -53,7 +55,7 @@ export function SalesOrderRowActions({ order }: { order: SalesOrder }) {
               <Menu.Item
                 onClick={(e) => {
                   e.stopPropagation();
-                  navigate(`/sales-orders/${order.soNumber}/edit`);
+                  navigate(editPath(order.soNumber));
                 }}
                 className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-muted"
               >
