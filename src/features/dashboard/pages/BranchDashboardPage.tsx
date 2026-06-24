@@ -67,15 +67,16 @@ export function BranchDashboardPage({ embedded = false }: { embedded?: boolean }
           items={todos?.items ?? []}
           loading={todosLoading}
           showBranch={false}
+          onItemClick={(no) => navigate(`/purchase-orders/requests/${no}`)}
         />
         <ActivityBars {...activityBarsProps(activity, activityLoading)} blurred={activityLoading} />
       </div>
 
-      <div className="flex justify-end gap-4 text-sm text-primary">
+      <div className="flex justify-end pr-40 gap-4 text-sm text-primary">
         <Link to="/stocks" className="hover:underline">
           재고 전체 보기
         </Link>
-        <Link to="/sales-orders" className="hover:underline">
+        <Link to="/purchase-orders" className="hover:underline">
           주문 전체 보기
         </Link>
       </div>
