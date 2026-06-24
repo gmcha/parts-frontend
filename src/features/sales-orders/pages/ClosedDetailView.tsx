@@ -74,14 +74,6 @@ export function ClosedDetailView({ order }: { order: SalesOrderDetail }) {
 
           {/* 요청 품목 (읽기 전용, 재고 컬럼 숨김) */}
           <SalesOrderLinesReadonly lines={order.lines} showStock={false} />
-
-          {/* 합계 */}
-          <div className="flex items-center justify-between rounded-lg border border-border/40 px-5 py-4">
-            <p className="text-sm text-muted-foreground">
-              총 라인 {order.totalLineCount}건 · 총 수량{" "}
-              {order.totalItemQuantity.toLocaleString("ko-KR")}
-            </p>
-          </div>
         </div>
 
         <SalesOrderHistory history={order.history} />

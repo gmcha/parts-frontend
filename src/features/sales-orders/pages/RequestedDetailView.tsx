@@ -167,13 +167,6 @@ export function RequestedDetailView({ order }: { order: SalesOrderDetail }) {
               <p className="text-sm whitespace-pre-wrap">{order.note}</p>
             </div>
           )}
-
-          <div className="flex items-center justify-between rounded-lg border border-border/40 px-5 py-4">
-            <p className="text-sm text-muted-foreground">
-              총 라인 {order.totalLineCount}건 · 총 수량{" "}
-              {order.totalItemQuantity.toLocaleString("ko-KR")}
-            </p>
-          </div>
         </div>
 
         <SalesOrderHistory history={order.history} />
