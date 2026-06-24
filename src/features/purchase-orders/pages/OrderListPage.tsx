@@ -1,5 +1,6 @@
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 
 import { Pagination } from "@/components/common/Pagination";
 
@@ -7,6 +8,7 @@ import { DEFAULT_ORDER_SORT, useOrders } from "../api/orders";
 import { OrderFilters, type OrderFilterValue } from "../components/OrderFilters";
 import { OrderStatsCards } from "../components/OrderStatsCards";
 import { OrderTable } from "../components/OrderTable";
+import { orderStatusSchema } from "../schemas/order";
 
 const PAGE_SIZE = 8;
 const INITIAL: OrderFilterValue = {
@@ -17,8 +19,25 @@ const INITIAL: OrderFilterValue = {
   sort: DEFAULT_ORDER_SORT,
 };
 
+// 쿼리파라미터에서 초기 필터를 읽는다. 잘못된 status는 무시하고 기본값으로 폴백.
+function readInitialFilter(params: URLSearchParams): OrderFilterValue {
+  const statusParam = params.get("status");
+  const status = orderStatusSchema.safeParse(statusParam).success
+    ? (statusParam as OrderFilterValue["status"])
+    : INITIAL.status;
+
+  return {
+    ...INITIAL,
+    keyword: params.get("keyword") ?? INITIAL.keyword,
+    status,
+    fromDate: params.get("fromDate") ?? INITIAL.fromDate,
+    toDate: params.get("toDate") ?? INITIAL.toDate,
+  };
+}
+
 export function OrderListPage() {
-  const [filter, setFilter] = useState<OrderFilterValue>(INITIAL);
+  const [searchParams] = useSearchParams();
+  const [filter, setFilter] = useState<OrderFilterValue>(() => readInitialFilter(searchParams));
   const [page, setPage] = useState(1);
 
   const { data, isLoading, isFetching, refetch } = useOrders({

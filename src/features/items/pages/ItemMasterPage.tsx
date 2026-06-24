@@ -1,13 +1,15 @@
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 
 import { Pagination } from "@/components/common/Pagination";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 
-import { useItems } from "../api/items";
+import { type ItemSort, useItems } from "../api/items";
 import { ItemDetailPanel } from "../components/ItemDetailPanel";
 import { ItemFilters, type ItemFilterValue } from "../components/ItemFilters";
 import { ItemTable } from "../components/ItemTable";
+import { ITEM_CATEGORIES } from "../schemas/item";
 
 const INITIAL_FILTER: ItemFilterValue = {
   keyword: "",
@@ -16,8 +18,30 @@ const INITIAL_FILTER: ItemFilterValue = {
   sort: "recentCreated",
 };
 
+const STATUS_VALUES: ReadonlyArray<ItemFilterValue["status"]> = ["ALL", "ACTIVE", "INACTIVE"];
+const SORT_VALUES: ReadonlyArray<ItemSort> = ["recentCreated", "code"];
+
+// 챗봇 액션/딥링크가 넘긴 쿼리파라미터를 초기 필터로 매핑. 알 수 없는 값은 기본값으로 폴백.
+function readFilterFromSearch(params: URLSearchParams): ItemFilterValue {
+  const category = params.get("category");
+  const status = params.get("status");
+  const sort = params.get("sort");
+  return {
+    keyword: params.get("keyword") ?? INITIAL_FILTER.keyword,
+    category:
+      category === "ALL" || (category && (ITEM_CATEGORIES as readonly string[]).includes(category))
+        ? (category as ItemFilterValue["category"])
+        : INITIAL_FILTER.category,
+    status: STATUS_VALUES.includes(status as ItemFilterValue["status"])
+      ? (status as ItemFilterValue["status"])
+      : INITIAL_FILTER.status,
+    sort: SORT_VALUES.includes(sort as ItemSort) ? (sort as ItemSort) : INITIAL_FILTER.sort,
+  };
+}
+
 export function ItemMasterPage() {
-  const [filter, setFilter] = useState<ItemFilterValue>(INITIAL_FILTER);
+  const [searchParams] = useSearchParams();
+  const [filter, setFilter] = useState<ItemFilterValue>(() => readFilterFromSearch(searchParams));
   const [page, setPage] = useState(1);
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
 

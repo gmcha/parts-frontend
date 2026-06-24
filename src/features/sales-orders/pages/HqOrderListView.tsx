@@ -1,5 +1,6 @@
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 
 import { Pagination } from "@/components/common/Pagination";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
@@ -9,6 +10,7 @@ import { useHqKpis, useSalesOrders, useWarehouseOptions } from "../api/salesOrde
 import { HqSalesOrderTable } from "../components/HqSalesOrderTable";
 import { SalesOrderFilters, type SalesOrderFilterValue } from "../components/SalesOrderFilters";
 import { SalesOrderStatsCards, type StatCard } from "../components/SalesOrderStatsCards";
+import { salesOrderStatusSchema } from "../schemas/salesOrder";
 
 const PAGE_SIZE = 10;
 const INITIAL: SalesOrderFilterValue = {
@@ -19,9 +21,25 @@ const INITIAL: SalesOrderFilterValue = {
   endDate: "",
 };
 
+// 쿼리파라미터로 받은 status를 검증해 유효하면 필터 값으로, 아니면 기본값(ALL)으로 폴백.
+function parseStatusParam(raw: string | null): SalesOrderFilterValue["status"] {
+  if (raw === "ALL") return "ALL";
+  return salesOrderStatusSchema.safeParse(raw).success
+    ? (raw as SalesOrderFilterValue["status"])
+    : INITIAL.status;
+}
+
 // 본사(ADMIN/HQ_*) 주문 목록.
 export function HqOrderListView() {
-  const [filter, setFilter] = useState<SalesOrderFilterValue>(INITIAL);
+  const [searchParams] = useSearchParams();
+  // 마운트 시 URL 쿼리파라미터(status/startDate/endDate/keyword)를 초기 필터로 읽는다.
+  const [filter, setFilter] = useState<SalesOrderFilterValue>(() => ({
+    ...INITIAL,
+    keyword: searchParams.get("keyword") ?? INITIAL.keyword,
+    status: parseStatusParam(searchParams.get("status")),
+    startDate: searchParams.get("startDate") ?? INITIAL.startDate,
+    endDate: searchParams.get("endDate") ?? INITIAL.endDate,
+  }));
   const [page, setPage] = useState(1);
 
   // 키워드는 타이핑마다 요청 나가지 않게 디바운스. 나머지(상태/지점/기간)는 즉시 반영.

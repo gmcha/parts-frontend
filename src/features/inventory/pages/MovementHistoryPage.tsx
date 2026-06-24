@@ -1,6 +1,6 @@
 import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
 import { Pagination } from "@/components/common/Pagination";
 import {
@@ -14,6 +14,7 @@ import {
 import { useMovementReport } from "../api/movements";
 import { MovementFilters, type MovementFilterValue } from "../components/MovementFilters";
 import { MovementHistoryList } from "../components/MovementHistoryList";
+import { type MovementType, movementTypeSchema } from "../schemas/movement";
 
 const todayStr = () => new Date().toLocaleDateString("sv-SE");
 const daysAgoStr = (d: number) => new Date(Date.now() - d * 86_400_000).toLocaleDateString("sv-SE");
@@ -29,8 +30,37 @@ const FILTER_INITIAL: MovementFilterValue = {
 
 const PAGE_SIZES = [20, 50, 100];
 
+// 챗봇/대시보드에서 ?sku=&warehouseId=&type=&from=&to= 로 넘어오면 그 조건으로 시작.
+// 잘못된 값은 기본 필터로 폴백한다.
+function initialFilterFrom(params: URLSearchParams): MovementFilterValue {
+  const next: MovementFilterValue = { ...FILTER_INITIAL };
+
+  const sku = params.get("sku");
+  if (sku) next.sku = sku;
+
+  const warehouseId = params.get("warehouseId");
+  if (warehouseId) {
+    const n = Number(warehouseId);
+    if (Number.isInteger(n) && n > 0) next.warehouseId = n;
+  }
+
+  const type = params.get("type");
+  if (type && movementTypeSchema.options.includes(type as MovementType)) {
+    next.type = type as MovementType;
+  }
+
+  const from = params.get("from");
+  if (from) next.from = from;
+
+  const to = params.get("to");
+  if (to) next.to = to;
+
+  return next;
+}
+
 export function MovementHistoryPage() {
-  const [filter, setFilter] = useState<MovementFilterValue>(FILTER_INITIAL);
+  const [searchParams] = useSearchParams();
+  const [filter, setFilter] = useState<MovementFilterValue>(() => initialFilterFrom(searchParams));
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
 
