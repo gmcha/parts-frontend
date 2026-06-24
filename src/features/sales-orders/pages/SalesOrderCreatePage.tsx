@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronLeft, Save, X } from "lucide-react";
+import { ChevronLeft, Maximize2, Minimize2, Save, X } from "lucide-react";
+import { useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router";
 
@@ -30,6 +31,7 @@ const MAX_LINES = 50;
 export function SalesOrderCreatePage() {
   const navigate = useNavigate();
   const { listPath, editPath } = useSoNav();
+  const [expanded, setExpanded] = useState(false); // 요청서 펼치기(좌측 숨김)
   const { isBranch, isLoading: sessionLoading } = useSalesUser();
   const { data: warehouse, isLoading: formLoading } = useCreateForm(isBranch);
   const { mutateAsync, isPending, error } = useCreateSalesOrder();
@@ -204,21 +206,42 @@ export function SalesOrderCreatePage() {
         </div>
       )}
 
-      {/* 7:3 — 좌: 카탈로그 둘러보기 / 우: 요청서 (두 섹션 명확히 분리) */}
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[7fr_3fr]">
-        <SalesCatalogPanel
-          warehouseCode={warehouseCode}
-          addedSkus={addedSkus}
-          onAddShortage={addShortage}
-          onAddAllShortage={addAllShortage}
-          onAddItem={addItem}
-        />
+      {/* 7:3 — 좌: 카탈로그 둘러보기 / 우: 요청서. 펼치면 좌측 숨기고 우측 가득. */}
+      <div
+        className={`grid grid-cols-1 gap-8 transition-[grid-template-columns] duration-300 ease-in-out ${
+          expanded ? "lg:grid-cols-[0fr_1fr]" : "lg:grid-cols-[7fr_3fr]"
+        }`}
+      >
+        <div
+          className={`min-w-0 transition-opacity duration-300 ${
+            expanded ? "overflow-hidden opacity-0 lg:pointer-events-none" : "opacity-100"
+          }`}
+        >
+          <SalesCatalogPanel
+            warehouseCode={warehouseCode}
+            addedSkus={addedSkus}
+            onAddShortage={addShortage}
+            onAddAllShortage={addAllShortage}
+            onAddItem={addItem}
+          />
+        </div>
 
         {/* 우측 섹션 — 요청서 (겉 박스 하나, 내부 박스 없음) */}
-        <section className="flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm lg:sticky lg:top-4 lg:self-start">
-          <header className="border-b bg-muted/30 px-5 py-3.5">
-            <h2 className="text-base font-bold">요청서</h2>
-            <p className="text-xs text-muted-foreground">요청 정보와 담은 품목을 확인하세요</p>
+        <section className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm lg:sticky lg:top-4 lg:self-start">
+          <header className="flex items-start justify-between border-b bg-muted/30 px-5 py-3.5">
+            <div>
+              <h2 className="text-base font-bold">요청서</h2>
+              <p className="text-xs text-muted-foreground">요청 정보와 담은 품목을 확인하세요</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              aria-label={expanded ? "줄이기" : "펼치기"}
+              title={expanded ? "줄이기" : "펼치기"}
+              className="hidden shrink-0 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:block"
+            >
+              {expanded ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+            </button>
           </header>
           <div className="flex flex-col divide-y">
             {/* 요청 정보 */}
