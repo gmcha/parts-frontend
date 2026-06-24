@@ -132,13 +132,13 @@ export function OrderDetailPage() {
                 onClick={() => setRejectOpen(true)}
               >
                 <XCircle className="size-4" />
-                반려
+                구매 승인 거절
               </Button>
             )}
             {isDraft && (
               <Button className="gap-1.5" disabled={isConfirming} onClick={() => confirmOrder(id)}>
                 <Check className="size-4" />
-                {isConfirming ? "확정 중…" : "발주 확정"}
+                {isConfirming ? "승인 중…" : "구매 승인"}
               </Button>
             )}
             {isConfirmed && <ReceiveOrderDialog order={data} />}

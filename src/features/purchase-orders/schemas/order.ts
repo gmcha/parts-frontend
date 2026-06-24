@@ -3,11 +3,11 @@ import { z } from "zod";
 export const orderStatusSchema = z.enum(["DRAFT", "CONFIRMED", "RECEIVED", "CANCELED", "REJECTED"]);
 
 export const ORDER_STATUS_LABEL: Record<z.infer<typeof orderStatusSchema>, string> = {
-  DRAFT: "임시저장",
-  CONFIRMED: "승인됨",
-  RECEIVED: "입고완료",
-  CANCELED: "취소",
-  REJECTED: "반려",
+  DRAFT: "구매 승인 대기",
+  CONFIRMED: "구매 승인 완료",
+  RECEIVED: "입고 완료",
+  CANCELED: "구매 취소",
+  REJECTED: "구매 승인 거절",
 };
 
 /** 구매 발주(PO) 목록 행 (서버 응답 모양) */
