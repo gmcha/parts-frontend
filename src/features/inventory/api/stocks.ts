@@ -1,6 +1,7 @@
 import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
 
 import { api } from "@/lib/axios";
+import { parseRows } from "@/lib/zodList";
 
 import type { Movement } from "../schemas/movement";
 import { movementSchema } from "../schemas/movement";
@@ -61,7 +62,7 @@ async function fetchStockList(params: StockListParams): Promise<StockListResult>
     },
   });
   return {
-    items: data.content.map((it) => stockListItemSchema.parse(it)),
+    items: parseRows(data.content, stockListItemSchema, "stock"),
     total: data.totalElements,
   };
 }
@@ -79,7 +80,7 @@ async function fetchStocksBySku(sku: string): Promise<StockListItem[]> {
   const { data } = await api.get<StockPageApiResponse>("/stocks", {
     params: { keyword: sku, size: 100 },
   });
-  return data.content.map((it) => stockListItemSchema.parse(it)).filter((s) => s.sku === sku);
+  return parseRows(data.content, stockListItemSchema, "stock").filter((s) => s.sku === sku);
 }
 
 // 특정 sku의 최근 이동 (상세 패널). report는 createdAt desc 기본 정렬.
@@ -87,7 +88,7 @@ async function fetchRecentMovementsBySku(sku: string): Promise<Movement[]> {
   const { data } = await api.get<MovementPageApiResponse>("/stock-movements/report", {
     params: { sku, size: 7 },
   });
-  return data.content.map((it) => movementSchema.parse(it));
+  return parseRows(data.content, movementSchema, "movement");
 }
 
 export function useStockList(params: StockListParams, enabled = true) {

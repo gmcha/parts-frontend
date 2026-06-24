@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { api } from "@/lib/axios";
+import { parseRows } from "@/lib/zodList";
 
 import type { Warehouse, WarehouseOption } from "../schemas/warehouse";
 import { warehouseOptionSchema, warehouseSchema } from "../schemas/warehouse";
@@ -29,7 +30,7 @@ async function fetchAllWarehouses(): Promise<Warehouse[]> {
     const { data } = await api.get<WarehousePageApiResponse>("/warehouses", {
       params: { page, size: SIZE },
     });
-    items.push(...data.content.map((it) => warehouseSchema.parse(it)));
+    items.push(...parseRows(data.content, warehouseSchema, "warehouse"));
     totalPages = data.totalPages;
     page += 1;
   }
@@ -51,7 +52,7 @@ interface WarehouseOptionListApiResponse {
 // 활성 창고 옵션 (셀렉트용). operation 주면 그 작업이 가능한 창고 유형만 필터(백엔드 처리).
 async function fetchWarehouseOptions(): Promise<WarehouseOption[]> {
   const { data } = await api.get<WarehouseOptionListApiResponse>("/warehouses/options");
-  return data.content.map((it) => warehouseOptionSchema.parse(it));
+  return parseRows(data.content, warehouseOptionSchema, "warehouseOption");
 }
 
 export function useWarehouses() {
