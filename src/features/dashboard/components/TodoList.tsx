@@ -41,7 +41,7 @@ export function TodoList({
             지점 구매 승인 {pendingCount}
           </Tab>
           <Tab active={tab === "DELAYED_ARRIVAL"} onClick={() => onTab("DELAYED_ARRIVAL")}>
-            입고 대기 {delayedCount}
+            입고 처리 {delayedCount}
           </Tab>
         </div>
       </div>

@@ -56,39 +56,14 @@ export function useHqTodos(tab: HqTodoTab, size = 8) {
 }
 
 // ── 지점 할 일 (GET /api/dashboard/branch/todos) — 요청자 소속 지점 한정 ────────
-// 응답 items가 본사({requestNo,itemSummary,…})와 달리 부품 단위({sku,name,unit})라
-// TodoList가 쓰는 TodoItem으로 매핑한다. isDelayed는 도착 미확인(DELAYED_ARRIVAL) 탭 기준.
-const branchTodosApiSchema = z.object({
-  updatedAt: z.string(),
-  tab: z.string(),
-  totalCount: z.number(),
-  pendingApprovalCount: z.number(),
-  delayedArrivalCount: z.number(),
-  items: z.array(z.object({ sku: z.string(), name: z.string(), unit: z.string() })),
-});
-
-export function useBranchTodos(tab: HqTodoTab, size = 8) {
+// 응답 shape는 본사(hqTodosSchema)와 동일(requestNo·branchName·itemSummary·quantity·
+// waitLabel·isDelayed). force는 캐시 미도입이라 보내지 않는다(true 시 400).
+export function useBranchTodos(tab: HqTodoTab, size = 7) {
   return useQuery({
     queryKey: ["dashboard", "branch-todos", tab, size],
     queryFn: async (): Promise<HqTodos> => {
-      // force는 캐시 미도입이라 true 시 400 → 아예 보내지 않는다.
       const { data } = await api.get("/dashboard/branch/todos", { params: { tab, size } });
-      const p = branchTodosApiSchema.parse(data);
-      return {
-        updatedAt: p.updatedAt,
-        tab: p.tab,
-        totalCount: p.totalCount,
-        pendingApprovalCount: p.pendingApprovalCount,
-        delayedArrivalCount: p.delayedArrivalCount,
-        items: p.items.map((it) => ({
-          requestNo: it.sku,
-          branchName: null,
-          itemSummary: it.unit ? `${it.name} · ${it.unit}` : it.name,
-          quantity: null,
-          waitLabel: null,
-          isDelayed: tab === "DELAYED_ARRIVAL",
-        })),
-      };
+      return hqTodosSchema.parse(data);
     },
     staleTime: 30 * 1000,
   });
@@ -96,8 +71,11 @@ export function useBranchTodos(tab: HqTodoTab, size = 8) {
 
 // ── 판매 주문 KPI (GET /api/sales-orders/kpis/hq) ─ 지점 대시보드 SO 지표 ─────
 const soKpiSchema = z.object({
-  totalActiveCount: z.number(), // 진행 중인 SO
-  pendingApprovalCount: z.number(), // 승인 대기
+  pendingArrivalCount: z.number(),
+  pendingBranchApprovalCount: z.number(),
+  pendingHqApprovalCount: z.number(),
+  recentReceivedCount: z.number(),
+  totalActiveCount: z.number(),
 });
 export type SoKpi = z.infer<typeof soKpiSchema>;
 
@@ -105,7 +83,7 @@ export function useSoKpis() {
   return useQuery({
     queryKey: ["dashboard", "so-kpis"],
     queryFn: async (): Promise<SoKpi> => {
-      const { data } = await api.get("/sales-orders/kpis/hq");
+      const { data } = await api.get("/sales-orders/kpis/branches");
       return soKpiSchema.parse(data);
     },
     staleTime: 60 * 1000,

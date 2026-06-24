@@ -35,6 +35,7 @@ export function HqDashboardPage({ embedded = false }: { embedded?: boolean }) {
         <StatCard label="구매 승인 대기" value={po?.activeCount ?? "—"} />
         <StatCard label="입고 처리 대기" value={po?.expectedArrivalCount ?? "—"} />
         <StatCard label="판매 승인 대기" value={po?.pendingCount ?? "—"} />
+        <StatCard label="최근 7일 판매 거절" value={po?.pendingCount ?? "—"} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
