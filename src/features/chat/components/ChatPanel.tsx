@@ -151,7 +151,7 @@ export function ChatPanel({
         {messages.map((message, index) => {
           const isUser = message.role === "user";
           return (
-            <div key={index} className="space-y-2">
+            <div key={index} className="chat-msg-in space-y-2">
               <div className={cn("flex gap-2", isUser ? "justify-end" : "justify-start")}>
                 {!isUser && <AssistantAvatar />}
                 <div
@@ -182,7 +182,7 @@ export function ChatPanel({
         })}
 
         {isPending && (
-          <div className="flex justify-start gap-2">
+          <div className="chat-msg-in flex justify-start gap-2">
             <AssistantAvatar />
             <div className="rounded-lg rounded-tl-none bg-foreground/10 px-3 py-2">
               <span className="flex gap-1">

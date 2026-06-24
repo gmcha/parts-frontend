@@ -7,20 +7,31 @@ type QuickAction =
   | { kind: "query"; label: string; prompt: string }
   | { kind: "nav"; label: string; path: string };
 
-// 본사(HQ) — 구매·공급사·전사 재고 중심.
+// 라벨은 앱 사이드바·페이지 명칭으로 통일(역할 무관 동일, 화면만 역할별로 달라짐). query 먼저, nav 나중.
+// 주의: 같은 경로라도 본사=구매(PO)/판매, 지점=구매요청(SO)/출고로 의미가 다름.
+
+// 본사(HQ) — 전사 범위 + 공급사·부품 마스터까지 노출.
 const HQ_ACTIONS: QuickAction[] = [
   { kind: "query", label: "부족·품절 재고", prompt: "지금 부족하거나 품절된 재고를 알려줘" },
-  { kind: "query", label: "재고 현황 요약", prompt: "전체 재고 현황을 요약해줘" },
-  { kind: "nav", label: "발주 등록", path: "/purchase-orders/new" },
-  { kind: "nav", label: "공급사", path: "/vendors" },
+  { kind: "query", label: "재고 요약", prompt: "전체 재고 현황을 요약해줘" },
+  { kind: "nav", label: "재고 관리", path: "/stocks" },
+  { kind: "nav", label: "구매 요청 접수", path: "/purchase-orders/new" },
+  { kind: "nav", label: "구매 요청 현황", path: "/purchase-orders" },
+  { kind: "nav", label: "판매 관리", path: "/sales-orders" },
+  { kind: "nav", label: "공급사 마스터", path: "/vendors" },
+  { kind: "nav", label: "부품 목록", path: "/items" },
+  { kind: "nav", label: "재고 이력", path: "/stock-movements" },
 ];
 
-// 지점(BRANCH) — 자기 지점 재고·현장 중심(질의는 MCP가 소속으로 자동 스코프).
+// 지점(BRANCH) — 자기 지점 범위(질의는 MCP가 소속으로 자동 스코프). 화면은 지점용(구매 요청=SO, 판매 관리=출고).
 const BRANCH_ACTIONS: QuickAction[] = [
-  { kind: "query", label: "우리 지점 부족 재고", prompt: "우리 지점의 부족·품절 재고를 알려줘" },
-  { kind: "query", label: "우리 지점 재고", prompt: "우리 지점 재고 현황을 요약해줘" },
-  { kind: "nav", label: "입출고 이력", path: "/stock-movements" },
-  { kind: "nav", label: "판매 주문", path: "/sales-orders" },
+  { kind: "query", label: "부족·품절 재고", prompt: "우리 지점의 부족·품절 재고를 알려줘" },
+  { kind: "query", label: "재고 요약", prompt: "우리 지점 재고 현황을 요약해줘" },
+  { kind: "nav", label: "재고 관리", path: "/stocks" },
+  { kind: "nav", label: "구매 요청 접수", path: "/purchase-orders/new" },
+  { kind: "nav", label: "구매 요청 현황", path: "/purchase-orders" },
+  { kind: "nav", label: "판매 관리", path: "/sales-orders" },
+  { kind: "nav", label: "재고 이력", path: "/stock-movements" },
 ];
 
 interface QuickActionsProps {
@@ -33,7 +44,10 @@ interface QuickActionsProps {
 }
 
 export function QuickActions({ isBranch, onQuery, onNavigate }: QuickActionsProps) {
-  const actions = isBranch ? BRANCH_ACTIONS : HQ_ACTIONS;
+  // 질문(query, 돋보기)을 먼저, 바로가기(nav)를 나중에. Array.sort는 안정 정렬이라 같은 종류 내 순서는 보존된다.
+  const actions = (isBranch ? BRANCH_ACTIONS : HQ_ACTIONS)
+    .slice()
+    .sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "query" ? -1 : 1));
   return (
     <div className="flex flex-wrap gap-1.5 pl-8">
       {actions.map((action) => (
