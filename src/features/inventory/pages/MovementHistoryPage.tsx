@@ -49,9 +49,9 @@ export function MovementHistoryPage() {
     <div className="flex flex-col gap-6">
       <div>
         <p className="text-sm text-muted-foreground">
-          물류 관리 ›{" "}
+          업무 ›{" "}
           <Link to="/stocks" className="hover:underline">
-            재고 조회
+            재고 관리
           </Link>{" "}
           › 재고 이력
         </p>

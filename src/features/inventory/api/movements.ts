@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { api } from "@/lib/axios";
+import { parseRows } from "@/lib/zodList";
 
 import type { Movement, MovementType } from "../schemas/movement";
 import { movementSchema } from "../schemas/movement";
@@ -51,7 +52,7 @@ async function fetchMovementReport(params: MovementReportParams): Promise<Moveme
     params: { ...reportQueryParams(params), page: params.page - 1, size: params.pageSize },
   });
   return {
-    items: data.content.map((it) => movementSchema.parse(it)),
+    items: parseRows(data.content, movementSchema, "movement"),
     total: data.totalElements,
     totalPages: data.totalPages,
   };

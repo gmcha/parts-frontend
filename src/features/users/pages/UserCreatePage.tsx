@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { UserCreateForm } from "../components/UserCreateForm";
 
@@ -10,7 +10,13 @@ export function UserCreatePage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="text-sm text-muted-foreground">관리 › 사용자 › 등록</p>
+        <p className="text-sm text-muted-foreground">
+          관리 ›{" "}
+          <Link to="/users" className="hover:underline">
+            사용자
+          </Link>{" "}
+          › 사용자 등록
+        </p>
         <h1 className="mt-1 text-2xl font-bold">사용자 등록</h1>
       </div>
       <section className="max-w-2xl rounded-lg border border-border/40 p-6">

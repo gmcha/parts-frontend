@@ -1,37 +1,37 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronLeft, Save, X } from "lucide-react";
-import { FormProvider, useForm, useWatch } from "react-hook-form";
-import { useNavigate } from "react-router";
+import { ChevronLeft, Maximize2, Minimize2, Save, X } from "lucide-react";
+import { useState } from "react";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
+import { Link, useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { getApiErrorMessage } from "@/lib/apiError";
 
+import { fetchItemPriceBySku, type ItemOption } from "../api/itemSearch";
 import { useCreateSalesOrder } from "../api/salesOrderMutations";
-import { useCreateForm } from "../api/salesOrders";
-import { SalesOrderFormLines } from "../components/SalesOrderFormLines";
+import { fetchFormItem, useCreateForm } from "../api/salesOrders";
+import type { ShortageStock } from "../api/shortageStocks";
+import { SalesCatalogPanel } from "../components/SalesCatalogPanel";
+import { StockBadge } from "../components/StockBadge";
 import { useSalesUser } from "../hooks/useSalesUser";
+import { useSoNav } from "../hooks/useSoNav";
 import type { SalesOrderInput } from "../schemas/salesOrder";
 import { salesOrderInputSchema } from "../schemas/salesOrder";
 
 const DEFAULT_VALUES: SalesOrderInput = {
   note: "",
-  lines: [
-    {
-      sku: "",
-      name: "",
-      unit: "",
-      qty: 1,
-      currentStock: null,
-      safetyStock: null,
-      stockLevel: null,
-    },
-  ],
+  lines: [],
 };
+
+const MAX_LINES = 50;
 
 export function SalesOrderCreatePage() {
   const navigate = useNavigate();
+  const { listPath, editPath } = useSoNav();
+  const [expanded, setExpanded] = useState(false); // 요청서 펼치기(좌측 숨김)
   const { isBranch, isLoading: sessionLoading } = useSalesUser();
   const { data: warehouse, isLoading: formLoading } = useCreateForm(isBranch);
   const { mutateAsync, isPending, error } = useCreateSalesOrder();
@@ -45,20 +45,118 @@ export function SalesOrderCreatePage() {
     control,
     register,
     handleSubmit,
+    setValue,
+    getValues,
     formState: { errors },
   } = form;
 
+  const { fields, remove, replace } = useFieldArray({ control, name: "lines" });
+
   const lines = useWatch({ control, name: "lines" });
   const note = useWatch({ control, name: "note" });
-  const totalQty = lines.reduce((sum, l) => sum + (Number(l.qty) || 0), 0);
-  // 부품 선택도 메모 입력도 없으면 "기입한 정보 없음" → 임시저장 비활성(hover 색 변화 없음)
-  const hasInput = lines.some((l) => l.sku.trim()) || Boolean(note?.trim());
+  const totalAmount = (lines ?? []).reduce(
+    (sum, l) => sum + (Number(l.qty) || 0) * (Number(l.unitPrice) || 0),
+    0,
+  );
+  const hasInput = (lines ?? []).some((l) => l.sku.trim()) || Boolean(note?.trim());
+  const warehouseCode = warehouse?.code;
+  const addedSkus = (lines ?? []).map((l) => l.sku).filter(Boolean);
 
-  // 등록은 항상 DRAFT(임시저장). 제출은 수정 화면의 "요청 제출"에서 수행.
+  // 라인 추가 후 폼 BFF로 재고(현재고·안전재고·레벨)를, 카탈로그로 단가를 보강한다.
+  // append 직후의 index는 race가 없으니 sku 일치만 확인하고 덮어쓴다.
+  // needPrice=true면 단가도 조회(부족 재고처럼 가격이 없는 경로).
+  const enrich = async (sku: string, needPrice: boolean) => {
+    if (!warehouseCode) return;
+    try {
+      const [r, price] = await Promise.all([
+        fetchFormItem(sku, warehouseCode),
+        needPrice ? fetchItemPriceBySku(sku) : Promise.resolve(null),
+      ]);
+      const idx = getValues("lines").findIndex((l) => l.sku === sku);
+      if (idx < 0) return; // 그 사이 삭제됨
+      setValue(`lines.${idx}.name`, r.name);
+      setValue(`lines.${idx}.unit`, r.unit);
+      setValue(`lines.${idx}.currentStock`, r.currentStock);
+      setValue(`lines.${idx}.safetyStock`, r.safetyStock);
+      setValue(`lines.${idx}.stockLevel`, r.stockLevel);
+      if (price !== null) setValue(`lines.${idx}.unitPrice`, price);
+    } catch {
+      // 조회 실패 시 기본 정보만 유지
+    }
+  };
+
+  // 부족 재고 '담기' — 부족 응답의 재고 정보로 즉시 채우고, 백그라운드로 보강(단가 포함)
+  const addShortage = (item: ShortageStock) => {
+    const cur = getValues("lines");
+    if (cur.length >= MAX_LINES || cur.some((l) => l.sku === item.sku)) return;
+    replace([
+      ...cur,
+      {
+        sku: item.sku,
+        name: item.name,
+        unit: "",
+        qty: item.suggestQty,
+        unitPrice: 0,
+        currentStock: item.currentStock,
+        safetyStock: item.safetyStock,
+        stockLevel: item.level,
+      },
+    ]);
+    void enrich(item.sku, true);
+  };
+
+  const addAllShortage = (items: ShortageStock[]) => {
+    const cur = getValues("lines");
+    const existing = new Set(cur.map((l) => l.sku));
+    const room = MAX_LINES - cur.length;
+    const fresh = items.filter((it) => !existing.has(it.sku)).slice(0, Math.max(0, room));
+    if (fresh.length === 0) return;
+    replace([
+      ...cur,
+      ...fresh.map((it) => ({
+        sku: it.sku,
+        name: it.name,
+        unit: "",
+        qty: it.suggestQty,
+        unitPrice: 0,
+        currentStock: it.currentStock,
+        safetyStock: it.safetyStock,
+        stockLevel: it.level,
+      })),
+    ]);
+    fresh.forEach((it) => void enrich(it.sku, true));
+  };
+
+  // 전체 품목 '담기' — 수량 1, 단가는 카탈로그 값, 재고는 보강으로 채움
+  const addItem = (opt: ItemOption) => {
+    const cur = getValues("lines");
+    if (cur.length >= MAX_LINES || cur.some((l) => l.sku === opt.sku)) return;
+    replace([
+      ...cur,
+      {
+        sku: opt.sku,
+        name: opt.name,
+        unit: opt.unit,
+        qty: 1,
+        unitPrice: opt.unitPrice,
+        currentStock: null,
+        safetyStock: null,
+        stockLevel: null,
+      },
+    ]);
+    void enrich(opt.sku, false);
+  };
+
+  // 체크 해제 — 요청서에서 해당 sku 라인 제거
+  const removeLine = (sku: string) => {
+    const idx = getValues("lines").findIndex((l) => l.sku === sku);
+    if (idx >= 0) remove(idx);
+  };
+
   const submit = handleSubmit(async (values: SalesOrderInput) => {
     try {
       const { soNumber } = await mutateAsync({ input: values });
-      navigate(`/sales-orders/${soNumber}/edit`);
+      navigate(editPath(soNumber));
     } catch {
       // 실패 메시지는 아래 에러 배너에서 표시
     }
@@ -77,17 +175,22 @@ export function SalesOrderCreatePage() {
       {/* 헤더 */}
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">지점 주문 › 내 지점 주문 › 신규 등록</p>
+          <p className="text-sm text-muted-foreground">
+            업무 › 구매 관리 ›{" "}
+            <Link to="/purchase-orders" className="hover:underline">
+              구매 요청 현황
+            </Link>{" "}
+            › 구매 요청 접수
+          </p>
           <div className="mt-1 flex items-center gap-3">
-            <button
-              type="button"
-              aria-label="뒤로가기"
-              onClick={() => navigate(-1)}
+            <Link
+              to="/purchase-orders"
+              aria-label="목록으로"
               className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <ChevronLeft className="size-5" />
-            </button>
-            <h1 className="text-2xl font-bold">주문 등록</h1>
+            </Link>
+            <h1 className="text-2xl font-bold">구매 요청 접수</h1>
           </div>
         </div>
         <div className="flex gap-2">
@@ -95,14 +198,14 @@ export function SalesOrderCreatePage() {
             type="button"
             variant="destructive"
             className="gap-1.5"
-            onClick={() => navigate("/sales-orders")}
+            onClick={() => navigate(listPath)}
           >
             <X className="size-4" />
             취소
           </Button>
           <Button type="submit" className="gap-1.5" disabled={isPending || !warehouse || !hasInput}>
             <Save className="size-4" />
-            {isPending ? "저장 중…" : "임시저장"}
+            {isPending ? "저장 중…" : "저장"}
           </Button>
         </div>
       </div>
@@ -113,49 +216,170 @@ export function SalesOrderCreatePage() {
         </div>
       )}
 
-      {/* 요청 정보 */}
-      <div className="rounded-lg border border-border/40 p-5">
-        <div className="grid grid-cols-1 gap-5">
-          <Field>
-            <FieldLabel>요청 지점</FieldLabel>
-            <p className="flex items-center gap-2 text-sm">
-              <span className="text-muted-foreground">◇</span>
-              {formLoading ? (
-                <span className="text-muted-foreground">불러오는 중…</span>
-              ) : warehouse ? (
-                <>
-                  <span className="font-medium">{warehouse.name}</span>
-                  <span className="text-muted-foreground">{warehouse.code}</span>
-                </>
-              ) : (
-                <span className="text-muted-foreground">—</span>
-              )}
-            </p>
-          </Field>
-
-          <Field>
-            <FieldLabel htmlFor="so-note">메모</FieldLabel>
-            <Textarea
-              id="so-note"
-              rows={3}
-              placeholder="요청 사유, 우선 출고 사항 등을 본사에 전달"
-              {...register("note")}
-            />
-          </Field>
+      {/* 7:3 — 좌: 카탈로그 둘러보기 / 우: 요청서. 펼치면 좌측 숨기고 우측 가득. */}
+      <div
+        className={`grid grid-cols-1 gap-8 transition-[grid-template-columns] duration-300 ease-in-out ${
+          expanded ? "lg:grid-cols-[0fr_1fr]" : "lg:grid-cols-[7fr_3fr]"
+        }`}
+      >
+        <div
+          className={`min-w-0 transition-opacity duration-300 ${
+            expanded ? "overflow-hidden opacity-0 lg:pointer-events-none" : "opacity-100"
+          }`}
+        >
+          <SalesCatalogPanel
+            warehouseCode={warehouseCode}
+            addedSkus={addedSkus}
+            onAddShortage={addShortage}
+            onAddAllShortage={addAllShortage}
+            onAddItem={addItem}
+            onRemove={removeLine}
+          />
         </div>
-      </div>
 
-      {/* 요청 품목 */}
-      <FormProvider {...form}>
-        <SalesOrderFormLines warehouseCode={warehouse?.code ?? ""} />
-      </FormProvider>
-      <FieldError errors={[errors.lines]} />
+        {/* 우측 섹션 — 요청서 (겉 박스 하나, 내부 박스 없음) */}
+        <section className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm lg:sticky lg:top-4 lg:self-start">
+          <header className="flex items-start justify-between border-b bg-muted/30 px-5 py-3.5">
+            <div>
+              <h2 className="text-base font-bold">요청서</h2>
+              <p className="text-xs text-muted-foreground">요청 정보와 담은 품목을 확인하세요</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              aria-label={expanded ? "줄이기" : "펼치기"}
+              title={expanded ? "줄이기" : "펼치기"}
+              className="hidden shrink-0 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:block"
+            >
+              {expanded ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+            </button>
+          </header>
+          <div className="flex flex-col divide-y">
+            {/* 요청 정보 */}
+            <div className="flex flex-col gap-5 px-5 py-6">
+              <p className="text-sm font-semibold text-muted-foreground">요청 정보</p>
 
-      {/* 합계 */}
-      <div className="flex items-center justify-between rounded-lg border border-border/40 px-5 py-4">
-        <p className="text-sm text-muted-foreground">
-          총 라인 {lines.length}건 · 총 수량 {totalQty.toLocaleString("ko-KR")}
-        </p>
+              <Field>
+                <FieldLabel>요청 지점</FieldLabel>
+                <p className="flex items-center gap-2 text-sm">
+                  <span className="text-muted-foreground">◇</span>
+                  {formLoading ? (
+                    <span className="text-muted-foreground">불러오는 중…</span>
+                  ) : warehouse ? (
+                    <>
+                      <span className="font-medium">{warehouse.name}</span>
+                      <span className="text-muted-foreground">{warehouse.code}</span>
+                    </>
+                  ) : (
+                    <span className="text-muted-foreground">—</span>
+                  )}
+                </p>
+              </Field>
+
+              <Field>
+                <FieldLabel htmlFor="so-note">메모</FieldLabel>
+                <Textarea
+                  id="so-note"
+                  rows={3}
+                  placeholder="요청 사유, 우선 출고 사항 등을 본사에 전달"
+                  {...register("note")}
+                />
+              </Field>
+            </div>
+
+            {/* 담긴 품목 */}
+            <div className="flex flex-col gap-3 px-5 py-6">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-semibold text-muted-foreground">담긴 품목</p>
+                <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                  {fields.length} / {MAX_LINES}
+                </span>
+              </div>
+
+              {fields.length === 0 ? (
+                <div className="rounded-md border border-dashed py-8 text-center text-sm text-muted-foreground">
+                  좌측에서 품목을 담아주세요.
+                </div>
+              ) : (
+                <>
+                  <div className="divide-y divide-border">
+                    {fields.map((field, index) => {
+                      const line = lines?.[index];
+                      return (
+                        <div key={field.id} className="flex flex-col gap-2 py-3 first:pt-0">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="truncate text-sm font-medium">{line?.name}</div>
+                              <div className="text-xs text-muted-foreground">
+                                {line?.sku}
+                                {line?.unit ? ` · ${line.unit}` : ""}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => remove(index)}
+                              aria-label={`라인 ${index + 1} 삭제`}
+                              className="shrink-0 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                            >
+                              <X className="size-4" />
+                            </button>
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                            <label className="flex items-center gap-1.5">
+                              <span className="text-xs text-muted-foreground">요청 수량</span>
+                              <Input
+                                type="number"
+                                min={1}
+                                className="h-7 w-16 rounded-none border-0 border-b border-input bg-transparent px-0 text-center shadow-none focus-visible:ring-0"
+                                {...register(`lines.${index}.qty`, { valueAsNumber: true })}
+                              />
+                            </label>
+                            <span className="flex items-center gap-1.5 text-muted-foreground">
+                              <span className="text-xs">단가</span>
+                              <span>₩{(Number(line?.unitPrice) || 0).toLocaleString("ko-KR")}</span>
+                            </span>
+                          </div>
+                          <div className="mt-1 flex items-center justify-between border-t border-border/50 pt-2">
+                            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                              {line?.currentStock != null ? (
+                                <>
+                                  현재{" "}
+                                  <span className="font-semibold text-foreground">
+                                    {line.currentStock}
+                                  </span>
+                                  <span className="text-muted-foreground/60">·</span>
+                                  안전 {line.safetyStock ?? "—"}
+                                  {line.stockLevel && <StockBadge level={line.stockLevel} />}
+                                </>
+                              ) : (
+                                <span>재고 정보 없음</span>
+                              )}
+                            </span>
+                            <span className="text-base font-bold text-foreground">
+                              ₩
+                              {(
+                                (Number(line?.qty) || 0) * (Number(line?.unitPrice) || 0)
+                              ).toLocaleString("ko-KR")}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+              {errors.lines && <FieldError errors={[errors.lines]} />}
+            </div>
+
+            {/* 합계 */}
+            <div className="flex items-end justify-between px-5 py-6">
+              <p className="text-xs text-muted-foreground">총 금액 (VAT 별도)</p>
+              <p className="text-3xl font-bold text-primary">
+                ₩{totalAmount.toLocaleString("ko-KR")}
+              </p>
+            </div>
+          </div>
+        </section>
       </div>
     </form>
   );

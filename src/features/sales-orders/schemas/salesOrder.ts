@@ -1,18 +1,20 @@
 import { z } from "zod";
 
 // 주문 상태 — 단순화 흐름: DRAFT → REQUESTED → SHIPPED → DELIVERED (+ 거절/취소)
-// APPROVED는 백엔드에서 제거 예정이나 시드에 남아있을 수 있어 파싱·표시를 위해 유지한다.
 export const salesOrderStatusSchema = z.enum([
   "DRAFT",
   "REQUESTED",
-  "APPROVED",
   "SHIPPED",
   "DELIVERED",
   "REJECTED",
   "CANCELED",
 ]);
 
-export const SALES_ORDER_STATUS_LABEL: Record<z.infer<typeof salesOrderStatusSchema>, string> = {
+// 흐름에서는 빠졌지만(스키마 enum 제외), 레거시 데이터 표시를 위해 APPROVED 라벨은 유지한다.
+export const SALES_ORDER_STATUS_LABEL: Record<
+  z.infer<typeof salesOrderStatusSchema> | "APPROVED",
+  string
+> = {
   DRAFT: "지점 승인 대기",
   REQUESTED: "본사 승인 대기",
   APPROVED: "승인됨",
@@ -61,6 +63,7 @@ export const salesOrderLineInputSchema = z.object({
   name: z.string(),
   unit: z.string(),
   qty: z.number().int().positive("요청 수량을 입력하세요"),
+  unitPrice: z.number().nonnegative(), // 표시용(단가·금액). 제출 바디에는 포함되지 않음.
   currentStock: z.number().nullable(), // 재고 미취급 창고면 null
   safetyStock: z.number().nullable(),
   stockLevel: stockLevelSchema.nullable(),

@@ -9,26 +9,32 @@ export interface TodoItem {
   isDelayed: boolean;
 }
 
+export interface TodoTab {
+  key: string;
+  label: string;
+  count: number;
+}
+
 interface Props {
   totalCount: number;
-  pendingCount: number;
-  delayedCount: number;
-  tab: "PENDING_APPROVAL" | "DELAYED_ARRIVAL";
-  onTab: (tab: "PENDING_APPROVAL" | "DELAYED_ARRIVAL") => void;
+  tabs: TodoTab[];
+  activeKey: string;
+  onTab: (key: string) => void;
   items: TodoItem[];
   loading?: boolean;
   showBranch?: boolean;
+  onItemClick?: (requestNo: string) => void;
 }
 
 export function TodoList({
   totalCount,
-  pendingCount,
-  delayedCount,
-  tab,
+  tabs,
+  activeKey,
   onTab,
   items,
   loading,
   showBranch = true,
+  onItemClick,
 }: Props) {
   return (
     <div className="rounded-lg border border-border/40">
@@ -37,12 +43,11 @@ export function TodoList({
           할 일 <span className="ml-1 text-muted-foreground">총 {totalCount}건</span>
         </p>
         <div className="flex gap-1">
-          <Tab active={tab === "PENDING_APPROVAL"} onClick={() => onTab("PENDING_APPROVAL")}>
-            승인 대기 {pendingCount}
-          </Tab>
-          <Tab active={tab === "DELAYED_ARRIVAL"} onClick={() => onTab("DELAYED_ARRIVAL")}>
-            도착 미확 {delayedCount}
-          </Tab>
+          {tabs.map((t) => (
+            <Tab key={t.key} active={t.key === activeKey} onClick={() => onTab(t.key)}>
+              {t.label} {t.count}
+            </Tab>
+          ))}
         </div>
       </div>
 
@@ -55,7 +60,12 @@ export function TodoList({
           </div>
         ) : (
           items.map((it) => (
-            <div key={it.requestNo} className="flex items-center gap-3 px-5 py-3 text-sm">
+            <button
+              key={it.requestNo}
+              type="button"
+              onClick={() => onItemClick?.(it.requestNo)}
+              className="flex w-full items-center gap-3 px-5 py-3 text-left text-sm transition-colors hover:bg-muted/50"
+            >
               <span className="w-32 shrink-0 font-medium">{it.requestNo}</span>
               {showBranch && (
                 <span className="w-20 shrink-0 text-muted-foreground">{it.branchName ?? "-"}</span>
@@ -72,7 +82,7 @@ export function TodoList({
                 {it.waitLabel ?? "-"}
               </span>
               <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-            </div>
+            </button>
           ))
         )}
       </div>

@@ -50,7 +50,9 @@ export function useWarehouseOptions() {
   return useQuery({
     queryKey: ["warehouse-options"],
     queryFn: async (): Promise<WarehouseOption[]> => {
-      const { data } = await api.get<WarehouseOptionListApiResponse>("/warehouses/options");
+      const { data } = await api.get<WarehouseOptionListApiResponse>(
+        "/warehouses/options?operation=INBOUND",
+      );
       return data.content.map((w) => ({ id: w.code, label: w.name, warehouseId: w.id }));
     },
   });

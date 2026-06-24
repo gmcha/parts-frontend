@@ -7,11 +7,13 @@ import type { SalesOrderDetail } from "../api/salesOrders";
 import { SalesOrderHistory } from "../components/SalesOrderHistory";
 import { SalesOrderLinesReadonly } from "../components/SalesOrderLinesReadonly";
 import { SalesOrderStatusBadge } from "../components/SalesOrderStatusBadge";
+import { useSoNav } from "../hooks/useSoNav";
 
 // 종료된 주문 상세 (CANCELED/REJECTED, BRANCH_*) — DRAFT 상세와 동일한 레이아웃의 읽기 전용.
 // 취소/반려 사유·담당자·일시는 우측 변경 이력 타임라인에서 확인한다.
 export function ClosedDetailView({ order }: { order: SalesOrderDetail }) {
   const navigate = useNavigate();
+  const { listPath, group, listLabel } = useSoNav();
 
   return (
     <div className="flex flex-col gap-6">
@@ -19,13 +21,13 @@ export function ClosedDetailView({ order }: { order: SalesOrderDetail }) {
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm text-muted-foreground">
-            지점 주문 ›{" "}
+            {group} ›{" "}
             <button
               type="button"
-              onClick={() => navigate("/sales-orders")}
+              onClick={() => navigate(listPath)}
               className="hover:text-foreground hover:underline"
             >
-              내 지점 주문
+              {listLabel}
             </button>{" "}
             › {order.soNumber}
           </p>
@@ -33,7 +35,7 @@ export function ClosedDetailView({ order }: { order: SalesOrderDetail }) {
             <button
               type="button"
               aria-label="목록으로"
-              onClick={() => navigate("/sales-orders")}
+              onClick={() => navigate(listPath)}
               className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <ChevronLeft className="size-5" />
@@ -72,14 +74,6 @@ export function ClosedDetailView({ order }: { order: SalesOrderDetail }) {
 
           {/* 요청 품목 (읽기 전용, 재고 컬럼 숨김) */}
           <SalesOrderLinesReadonly lines={order.lines} showStock={false} />
-
-          {/* 합계 */}
-          <div className="flex items-center justify-between rounded-lg border border-border/40 px-5 py-4">
-            <p className="text-sm text-muted-foreground">
-              총 라인 {order.totalLineCount}건 · 총 수량{" "}
-              {order.totalItemQuantity.toLocaleString("ko-KR")}
-            </p>
-          </div>
         </div>
 
         <SalesOrderHistory history={order.history} />

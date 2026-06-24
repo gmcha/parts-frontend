@@ -20,6 +20,7 @@ import { SalesOrderHistory } from "../components/SalesOrderHistory";
 import { SalesOrderLinesReadonly } from "../components/SalesOrderLinesReadonly";
 import { SalesOrderStatusBadge } from "../components/SalesOrderStatusBadge";
 import { useSalesUser } from "../hooks/useSalesUser";
+import { useSoNav } from "../hooks/useSoNav";
 
 interface InfoConfig {
   dateLabel: string;
@@ -72,14 +73,14 @@ function infoConfig(order: SalesOrderDetail): InfoConfig {
 // REQUESTED + BRANCH_MANAGER(본인 지점)에게만 우측 상단 취소 버튼을 노출한다.
 export function RequestedDetailView({ order }: { order: SalesOrderDetail }) {
   const navigate = useNavigate();
-  const { user, isBranch, isBranchManager } = useSalesUser();
+  const { listPath, group, listLabel } = useSoNav();
+  const { user, isBranchManager } = useSalesUser();
   const cancel = useCancelSalesOrder();
   const [cancelOpen, setCancelOpen] = useState(false);
 
   const cfg = infoConfig(order);
   const isOwner = user?.tenancyCode === order.warehouse.code;
   const canCancel = order.status === "REQUESTED" && isBranchManager && isOwner;
-  const listLabel = isBranch ? "내 지점 주문" : "주문";
 
   const handleCancelOpenChange = (next: boolean) => {
     if (!next) cancel.reset(); // 닫을 때 이전 에러 초기화
@@ -89,7 +90,7 @@ export function RequestedDetailView({ order }: { order: SalesOrderDetail }) {
   const handleCancel = async () => {
     try {
       await cancel.mutateAsync(order.soNumber);
-      navigate("/sales-orders");
+      navigate(listPath);
     } catch {
       // 실패 메시지는 다이얼로그에서 표시
     }
@@ -101,10 +102,10 @@ export function RequestedDetailView({ order }: { order: SalesOrderDetail }) {
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm text-muted-foreground">
-            지점 주문 ›{" "}
+            {group} ›{" "}
             <button
               type="button"
-              onClick={() => navigate("/sales-orders")}
+              onClick={() => navigate(listPath)}
               className="hover:text-foreground hover:underline"
             >
               {listLabel}
@@ -115,7 +116,7 @@ export function RequestedDetailView({ order }: { order: SalesOrderDetail }) {
             <button
               type="button"
               aria-label="목록으로"
-              onClick={() => navigate("/sales-orders")}
+              onClick={() => navigate(listPath)}
               className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <ChevronLeft className="size-5" />
@@ -166,13 +167,6 @@ export function RequestedDetailView({ order }: { order: SalesOrderDetail }) {
               <p className="text-sm whitespace-pre-wrap">{order.note}</p>
             </div>
           )}
-
-          <div className="flex items-center justify-between rounded-lg border border-border/40 px-5 py-4">
-            <p className="text-sm text-muted-foreground">
-              총 라인 {order.totalLineCount}건 · 총 수량{" "}
-              {order.totalItemQuantity.toLocaleString("ko-KR")}
-            </p>
-          </div>
         </div>
 
         <SalesOrderHistory history={order.history} />

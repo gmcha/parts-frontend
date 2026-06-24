@@ -51,9 +51,6 @@ function MovementRow({ m }: { m: Movement }) {
         {m.quantityChange}
         <span className="ml-0.5 text-xs font-normal text-muted-foreground">EA</span>
       </span>
-      <span className="w-40 shrink-0 truncate text-right text-xs text-muted-foreground">
-        {m.referenceNo ?? m.reason ?? "—"}
-      </span>
     </div>
   );
 }

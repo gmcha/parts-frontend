@@ -1,6 +1,7 @@
 import { Pencil, Power, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { useRole } from "@/features/auth/hooks/useRole";
 
 import { useItem, useSetItemStatus } from "../api/items";
 import { ItemStatusBadge } from "./ItemStatusBadge";
@@ -39,6 +40,7 @@ interface Props {
 }
 
 export function ItemDetailPanel({ code, onClose }: Props) {
+  const { isHq } = useRole();
   const { data: item, isLoading } = useItem(code);
   const { mutate: setStatus, isPending: isToggling } = useSetItemStatus();
 
@@ -97,23 +99,25 @@ export function ItemDetailPanel({ code, onClose }: Props) {
         <Info label="등록일" value={item.createdAt} />
       </div>
 
-      {/* 액션 */}
-      <div className="flex justify-end gap-2 border-t pt-5">
-        {/* 부품 수정 모달은 별도 담당 — 버튼 placeholder만 유지 (disabled) */}
-        <Button variant="outline" className="gap-1.5" disabled>
-          <Pencil className="size-4" />
-          수정
-        </Button>
-        <Button
-          variant="outline"
-          className={isActive ? "gap-1.5 text-destructive hover:text-destructive" : "gap-1.5"}
-          disabled={isToggling}
-          onClick={() => setStatus({ code: item.code, status: isActive ? "INACTIVE" : "ACTIVE" })}
-        >
-          <Power className="size-4" />
-          {isActive ? "비활성화" : "활성화"}
-        </Button>
-      </div>
+      {/* 액션 — ADMIN·HQ_*만 (지점 미노출) */}
+      {isHq && (
+        <div className="flex justify-end gap-2 border-t pt-5">
+          {/* 부품 수정 모달은 별도 담당 — 버튼 placeholder만 유지 (disabled) */}
+          <Button variant="outline" className="gap-1.5" disabled>
+            <Pencil className="size-4" />
+            수정
+          </Button>
+          <Button
+            variant="outline"
+            className={isActive ? "gap-1.5 text-destructive hover:text-destructive" : "gap-1.5"}
+            disabled={isToggling}
+            onClick={() => setStatus({ code: item.code, status: isActive ? "INACTIVE" : "ACTIVE" })}
+          >
+            <Power className="size-4" />
+            {isActive ? "비활성화" : "활성화"}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

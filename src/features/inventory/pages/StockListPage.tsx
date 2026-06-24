@@ -1,16 +1,16 @@
 import { History, PackagePlus } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
 import { Pagination } from "@/components/common/Pagination";
 import { useRole } from "@/features/auth/hooks/useRole";
 
-import { useStockCounts, useStockList } from "../api/stocks";
+import { useStockCounts, useStockCountsByType, useStockList } from "../api/stocks";
 import { StockDetailPanel } from "../components/StockDetailPanel";
 import { StockFilters, type StockFilterValue } from "../components/StockFilters";
 import { StockSummaryCards } from "../components/StockSummaryCards";
 import { StockTable } from "../components/StockTable";
-import type { StockListItem } from "../schemas/stock";
+import type { StockListItem, StockStatus } from "../schemas/stock";
 
 const PAGE_SIZE = 20;
 
@@ -21,13 +21,25 @@ const FILTER_INITIAL: StockFilterValue = {
   sort: "itemName",
 };
 
+// 대시보드에서 ?status=SHORTAGE 처럼 넘어오면 그 상태로 시작.
+const STATUS_PARAMS: StockStatus[] = ["NORMAL", "SHORTAGE", "NONE"];
+
 export function StockListPage() {
-  const { isBranch } = useRole();
-  const [filter, setFilter] = useState<StockFilterValue>(FILTER_INITIAL);
+  const { isAdmin } = useRole();
+  const [searchParams] = useSearchParams();
+  const initialStatus = searchParams.get("status");
+  const [filter, setFilter] = useState<StockFilterValue>(() => ({
+    ...FILTER_INITIAL,
+    status: STATUS_PARAMS.includes(initialStatus as StockStatus)
+      ? (initialStatus as StockStatus)
+      : "ALL",
+  }));
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<StockListItem | null>(null);
 
+  // branch/hq = 소속 전체 부족/품절, admin = 본사·지점 분리(창고별 합산).
   const { data: counts, isLoading: countsLoading } = useStockCounts();
+  const { data: byType, isLoading: byTypeLoading } = useStockCountsByType(isAdmin);
   const { data, isLoading } = useStockList({ ...filter, page, pageSize: PAGE_SIZE });
 
   const total = data?.total ?? 0;
@@ -42,6 +54,10 @@ export function StockListPage() {
     setPage(1);
   };
 
+  // KPI 카드 클릭 → 해당 상태로 목록 필터(같은 카드 재클릭 시 해제).
+  const selectStatus = (status: StockFilterValue["status"]) =>
+    changeFilter({ ...filter, status: filter.status === status ? "ALL" : status });
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between">
@@ -50,15 +66,13 @@ export function StockListPage() {
           <h1 className="mt-1 text-2xl font-bold">재고 관리</h1>
         </div>
         <div className="flex items-center gap-2">
-          {isBranch && (
-            <Link
-              to="/sales-orders/new"
-              className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-            >
-              <PackagePlus className="size-4" />
-              부족 재고 주문
-            </Link>
-          )}
+          <Link
+            to="/purchase-orders/new"
+            className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+          >
+            <PackagePlus className="size-4" />
+            부족 재고 주문
+          </Link>
           <Link
             to="/stock-movements"
             className="flex items-center gap-1.5 rounded-md border border-border/40 px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -69,7 +83,21 @@ export function StockListPage() {
         </div>
       </div>
 
-      <StockSummaryCards counts={counts} isLoading={countsLoading} />
+      {isAdmin ? (
+        <StockSummaryCards
+          byType={byType}
+          isLoading={byTypeLoading}
+          activeStatus={filter.status}
+          onSelectStatus={selectStatus}
+        />
+      ) : (
+        <StockSummaryCards
+          counts={counts}
+          isLoading={countsLoading}
+          activeStatus={filter.status}
+          onSelectStatus={selectStatus}
+        />
+      )}
 
       <StockFilters
         value={filter}

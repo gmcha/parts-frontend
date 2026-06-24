@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { StatCard } from "@/components/common/StatCard";
+import { useStockCounts } from "@/features/inventory/api/stocks";
 
 import {
-  MOCK_ACTIVITY_7D,
-  MOCK_ACTIVITY_TOTAL,
-  MOCK_LOW_STOCK,
+  activityBarsProps,
+  type BranchTodoTab,
+  useActivitySummary,
   useBranchTodos,
   useSoKpis,
 } from "../api/dashboard";
@@ -15,54 +16,67 @@ import { TodoList } from "../components/TodoList";
 
 // embedded: 관리자 통합 대시보드 안에 섹션으로 끼워질 때 자체 제목을 숨긴다.
 export function BranchDashboardPage({ embedded = false }: { embedded?: boolean }) {
-  const [tab, setTab] = useState<"PENDING_APPROVAL" | "DELAYED_ARRIVAL">("PENDING_APPROVAL");
+  const navigate = useNavigate();
+  const [tab, setTab] = useState<BranchTodoTab>("PENDING_APPROVAL");
   const { data: so } = useSoKpis();
+  const { data: stockCounts } = useStockCounts();
   const { data: todos, isLoading: todosLoading } = useBranchTodos(tab);
+  const { data: activity, isLoading: activityLoading } = useActivitySummary(7);
 
   return (
     <div className="flex flex-col gap-6">
       {!embedded && (
         <div>
-          <p className="text-sm text-muted-foreground">지점 › 대시보드</p>
+          <p className="text-sm text-muted-foreground">대시보드</p>
           <h1 className="mt-1 text-2xl font-bold">지점 대시보드</h1>
         </div>
       )}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="부족 재고" value={MOCK_LOW_STOCK} sub="안전재고 미만" danger />
+        <StatCard
+          label="부족 재고"
+          value={stockCounts?.shortage ?? "—"}
+          unit="건"
+          sub="안전재고 미만"
+          danger
+          onClick={() => navigate("/stocks?status=SHORTAGE")}
+        />
         <StatCard
           label="지점 구매 승인 대기"
-          value={so?.totalActiveCount ?? "—"}
-          sub="브랜치 매니저 승인 대기 중"
+          value={so?.pendingBranchApprovalCount ?? "—"}
+          unit="건"
         />
-        <StatCard
-          label="본사 구매 승인 대기"
-          value={so?.pendingApprovalCount ?? "—"}
-          sub="본사 승인 대기"
-        />
-        <StatCard label="입고 처리 대기" value="—" sub="집계 준비 중" />
+        <StatCard label="본사 구매 승인 대기" value={so?.pendingHqApprovalCount ?? "—"} unit="건" />
+        <StatCard label="입고 처리 대기" value={so?.pendingArrivalCount ?? "—"} unit="건" />
+        <StatCard label="최근 7일 입고" value={so?.recentReceivedCount ?? "—"} unit="건" />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <TodoList
-          totalCount={todos?.totalCount ?? 0}
-          pendingCount={todos?.pendingApprovalCount ?? 0}
-          delayedCount={todos?.delayedArrivalCount ?? 0}
-          tab={tab}
-          onTab={setTab}
+          totalCount={(so?.pendingBranchApprovalCount ?? 0) + (so?.pendingArrivalCount ?? 0)}
+          tabs={[
+            {
+              key: "PENDING_APPROVAL",
+              label: "지점 구매 승인",
+              count: so?.pendingBranchApprovalCount ?? 0,
+            },
+            { key: "DELAYED_ARRIVAL", label: "입고 처리", count: so?.pendingArrivalCount ?? 0 },
+          ]}
+          activeKey={tab}
+          onTab={(k) => setTab(k as BranchTodoTab)}
           items={todos?.items ?? []}
           loading={todosLoading}
           showBranch={false}
+          onItemClick={(no) => navigate(`/purchase-orders/requests/${no}`)}
         />
-        {/* 지점은 전사 활동 집계 접근 제한 → 블러 처리(목업) */}
-        <ActivityBars data={MOCK_ACTIVITY_7D} total={MOCK_ACTIVITY_TOTAL} blurred />
+        <ActivityBars {...activityBarsProps(activity, activityLoading)} blurred={activityLoading} />
       </div>
 
-      <div className="flex justify-end gap-4 text-sm text-primary">
+      <div className="flex justify-end pr-40 gap-4 text-sm text-primary">
         <Link to="/stocks" className="hover:underline">
           재고 전체 보기
         </Link>
-        <Link to="/sales-orders" className="hover:underline">
+        <Link to="/purchase-orders" className="hover:underline">
           주문 전체 보기
         </Link>
       </div>

@@ -81,8 +81,9 @@ export function OrderDetailPage() {
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm text-muted-foreground">
+            업무 › 구매 관리 ›{" "}
             <Link to="/purchase-orders" className="hover:underline">
-              구매 발주
+              구매 요청 현황
             </Link>{" "}
             › {data.poNo}
           </p>
@@ -131,13 +132,13 @@ export function OrderDetailPage() {
                 onClick={() => setRejectOpen(true)}
               >
                 <XCircle className="size-4" />
-                반려
+                구매 승인 거절
               </Button>
             )}
             {isDraft && (
               <Button className="gap-1.5" disabled={isConfirming} onClick={() => confirmOrder(id)}>
                 <Check className="size-4" />
-                {isConfirming ? "확정 중…" : "발주 확정"}
+                {isConfirming ? "승인 중…" : "구매 승인"}
               </Button>
             )}
             {isConfirmed && <ReceiveOrderDialog order={data} />}

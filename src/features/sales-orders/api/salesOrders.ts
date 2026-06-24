@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { api } from "@/lib/axios";
+import { mapSafe } from "@/lib/zodList";
 
 import type {
   RejectCause,
@@ -30,10 +31,12 @@ interface SoListApiResponse {
   totalPages: number;
 }
 // 지점 KPI (GET /sales-orders/kpis/branches)
-interface BranchKpiApiResponse {
-  totalActiveCount: number;
-  pendingApprovalCount: number;
+export interface BranchKpiApiResponse {
   pendingArrivalCount: number;
+  pendingBranchApprovalCount: number;
+  pendingHqApprovalCount: number;
+  recentReceivedCount: number;
+  totalActiveCount: number;
 }
 // 상세 (GET /sales-orders/{soNumber}?includeStock=true)
 interface SoDetailApiLine {
@@ -178,7 +181,7 @@ async function fetchSalesOrders(params: SalesOrderListParams): Promise<SalesOrde
       size: params.pageSize,
     },
   });
-  return { items: data.content.map(toRow), total: data.totalElements };
+  return { items: mapSafe(data.content, toRow, "salesOrder"), total: data.totalElements };
 }
 
 export function useSalesOrders(params: SalesOrderListParams, enabled = true) {
@@ -194,13 +197,9 @@ export function useSalesOrders(params: SalesOrderListParams, enabled = true) {
 export function useBranchKpis(enabled = true) {
   return useQuery({
     queryKey: ["sales-orders", "kpis", "branch"],
-    queryFn: async (): Promise<SalesOrderStats> => {
+    queryFn: async (): Promise<BranchKpiApiResponse> => {
       const { data } = await api.get<BranchKpiApiResponse>("/sales-orders/kpis/branches");
-      return {
-        total: data.totalActiveCount,
-        requested: data.pendingApprovalCount,
-        shipped: data.pendingArrivalCount,
-      };
+      return data;
     },
     enabled,
   });
@@ -376,15 +375,6 @@ function buildHistory(d: SoDetailApiResponse): SalesOrderHistoryEvent[] {
       label: "취소",
     },
     {
-      key: "approved",
-      order: 2,
-      at: d.approvedAt,
-      name: d.approvedName,
-      by: d.approvedBy,
-      status: "APPROVED",
-      label: "승인",
-    },
-    {
       key: "rejected",
       order: 2,
       at: d.rejectedAt,
@@ -437,6 +427,7 @@ function toDetail(d: SoDetailApiResponse): SalesOrderDetail {
       name: l.nameSnapshot,
       unit: l.unitSnapshot,
       qty: l.quantity,
+      unitPrice: 0, // SO 상세엔 단가가 없음(표시용 필드, 제출 미반영)
       currentStock,
       safetyStock,
       // 백엔드 status 우선, 없으면 현재고/안전재고로 산출

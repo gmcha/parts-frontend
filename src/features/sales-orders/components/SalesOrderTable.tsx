@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 
 import { DataTable } from "@/components/common/DataTable";
 
+import { useSoNav } from "../hooks/useSoNav";
 import type { SalesOrder } from "../schemas/salesOrder";
 import { SalesOrderRowActions } from "./SalesOrderRowActions";
 import { SalesOrderStatusBadge } from "./SalesOrderStatusBadge";
@@ -49,11 +50,12 @@ const canOpen = (order: SalesOrder) =>
 
 export function SalesOrderTable({ data }: { data: SalesOrder[] }) {
   const navigate = useNavigate();
+  const { detailPath } = useSoNav();
   return (
     <DataTable
       data={data}
       columns={columns}
-      onRowClick={(o) => navigate(`/sales-orders/${o.soNumber}`)}
+      onRowClick={(o) => navigate(detailPath(o.soNumber))}
       rowClickable={canOpen}
     />
   );

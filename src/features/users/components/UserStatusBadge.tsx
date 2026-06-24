@@ -1,6 +1,6 @@
 import { StatusBadge } from "@/components/common/StatusBadge";
 
-import type { UserStatus } from "../schemas/user";
+import { USER_STATUS_LABEL, type UserStatus } from "../schemas/user";
 
 const STATUS_MAP: Record<UserStatus, { dot: string; text: string; bg: string }> = {
   ACTIVE: { dot: "bg-emerald-500", text: "text-emerald-700", bg: "bg-emerald-50" },
@@ -9,5 +9,5 @@ const STATUS_MAP: Record<UserStatus, { dot: string; text: string; bg: string }> 
 };
 
 export function UserStatusBadge({ status }: { status: UserStatus }) {
-  return <StatusBadge {...STATUS_MAP[status]} label={status} />;
+  return <StatusBadge {...STATUS_MAP[status]} label={USER_STATUS_LABEL[status]} />;
 }
