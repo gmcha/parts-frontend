@@ -50,8 +50,8 @@ export function MarkdownMessage({ text }: { text: string }) {
         "[&_p]:leading-relaxed",
         // 표는 좁은 말풍선에서 가로 스크롤로 흘려보낸다
         "[&_table]:my-1 [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_table]:border-collapse",
-        "[&_th]:border [&_th]:border-border/60 [&_th]:px-1.5 [&_th]:py-0.5 [&_th]:text-left [&_th]:font-medium",
-        "[&_td]:border [&_td]:border-border/60 [&_td]:px-1.5 [&_td]:py-0.5",
+        "[&_th]:border [&_th]:border-foreground/25 [&_th]:px-1.5 [&_th]:py-1 [&_th]:text-left [&_th]:text-[0.95rem] [&_th]:font-semibold",
+        "[&_td]:border [&_td]:border-foreground/25 [&_td]:px-1.5 [&_td]:py-0.5",
         "[&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4 [&_li]:my-0.5",
         // GFM 체크박스(- [ ] / - [x])는 디스크 불릿 대신 체크박스만 보이게
         "[&_li:has(input)]:list-none [&_li:has(input)]:-ml-4 [&_input[type=checkbox]]:mr-1.5",
