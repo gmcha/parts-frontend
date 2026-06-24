@@ -1,9 +1,7 @@
-import { Plus, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router";
 
 import { Pagination } from "@/components/common/Pagination";
-import { Button } from "@/components/ui/button";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { getApiErrorMessage } from "@/lib/apiError";
 
@@ -23,7 +21,6 @@ const INITIAL: SalesOrderFilterValue = {
 
 // 지점(BRANCH_*) 주문 목록.
 export function BranchOrderListView() {
-  const navigate = useNavigate();
   const [filter, setFilter] = useState<SalesOrderFilterValue>(INITIAL);
   const [page, setPage] = useState(1);
 
@@ -55,29 +52,25 @@ export function BranchOrderListView() {
   const endIdx = Math.min(page * PAGE_SIZE, total);
 
   const cards: StatCard[] = [
-    { label: "진행 중인 구매", value: stats?.total, hint: "취소 제외" },
-    { label: "본사 구매 승인 대기", value: stats?.requested },
-    { label: "입고 처리 대기", value: stats?.shipped },
+    { label: "전체 요청", value: stats?.totalActiveCount, hint: "취소 제외" },
+    { label: "지점 구매 승인 대기", value: stats?.pendingBranchApprovalCount },
+    { label: "본사 구매 승인 대기", value: stats?.pendingHqApprovalCount },
+    { label: "입고 처리 대기", value: stats?.pendingArrivalCount },
+    { label: "최근 7일 입고 완료", value: stats?.recentReceivedCount },
   ];
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">지점 주문 › 내 지점 주문</p>
-          <div className="mt-1 flex items-center gap-3">
-            <h1 className="text-2xl font-bold">내 지점 주문</h1>
-            {branch && (
-              <span className="rounded-md bg-muted px-2 py-0.5 text-sm font-medium">
-                {branch.name} · {branch.code}
-              </span>
-            )}
-          </div>
+      <div>
+        <p className="text-sm text-muted-foreground">업무 › 구매 관리 › 구매 요청 현황</p>
+        <div className="mt-1 flex items-center gap-3">
+          <h1 className="text-2xl font-bold">구매 요청 현황</h1>
+          {branch && (
+            <span className="rounded-md bg-muted px-2 py-0.5 text-sm font-medium">
+              {branch.name} · {branch.code}
+            </span>
+          )}
         </div>
-        <Button className="gap-1.5" onClick={() => navigate("/sales-orders/new")}>
-          <Plus className="size-4" />
-          주문 등록
-        </Button>
       </div>
 
       <SalesOrderStatsCards cards={cards} isLoading={kpiLoading} />
@@ -104,6 +97,10 @@ export function BranchOrderListView() {
           </div>
         ) : isLoading ? (
           <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>
+        ) : total === 0 ? (
+          <div className="p-10 text-center text-sm text-muted-foreground">
+            조건에 맞는 구매 요청이 없습니다.
+          </div>
         ) : (
           <SalesOrderTable data={data?.items ?? []} />
         )}

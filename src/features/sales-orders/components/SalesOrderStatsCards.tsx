@@ -31,6 +31,7 @@ export function SalesOrderStatsCards({
             </>
           }
           value={isLoading || c.value == null ? "—" : c.value.toLocaleString("ko-KR")}
+          unit="건"
         />
       ))}
     </div>

@@ -95,6 +95,10 @@ export function HqOrderListView() {
           </div>
         ) : isLoading ? (
           <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>
+        ) : total === 0 ? (
+          <div className="p-10 text-center text-sm text-muted-foreground">
+            조건에 맞는 구매 요청이 없습니다.
+          </div>
         ) : (
           <HqSalesOrderTable data={data?.items ?? []} />
         )}
