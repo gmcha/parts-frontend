@@ -43,6 +43,9 @@ const ALLOWED_PATTERNS: RegExp[] = [
 
 export function isAllowedActionPath(path: string): boolean {
   const pathname = path.split(/[?#]/)[0];
+  // 경로 세그먼트의 퍼센트 인코딩(%2f=슬래시 등)은 거부 — 단일 세그먼트 패턴([^/]+)을 우회한 다중 세그먼트 주입 차단.
+  // 쿼리스트링은 위에서 떼어냈으므로 한글 필터값(?category=%EC...) 인코딩에는 영향 없다.
+  if (pathname.includes("%")) return false;
   return ALLOWED_EXACT.has(pathname) || ALLOWED_PATTERNS.some((re) => re.test(pathname));
 }
 
