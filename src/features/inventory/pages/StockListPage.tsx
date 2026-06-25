@@ -2,10 +2,11 @@ import { History, PackagePlus } from "lucide-react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
+import { AdminWarehouseTabs, type ScopeWarehouse } from "@/components/common/AdminWarehouseTabs";
 import { Pagination } from "@/components/common/Pagination";
 import { useRole } from "@/features/auth/hooks/useRole";
 
-import { useStockCounts, useStockCountsByType, useStockList } from "../api/stocks";
+import { useStockCounts, useStockList } from "../api/stocks";
 import { StockDetailPanel } from "../components/StockDetailPanel";
 import { StockFilters, type StockFilterValue } from "../components/StockFilters";
 import { StockSummaryCards } from "../components/StockSummaryCards";
@@ -36,11 +37,18 @@ export function StockListPage() {
   }));
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<StockListItem | null>(null);
+  // 관리자: 본사/지점 탭에서 고른 창고로 조회. 비관리자: 기존 필터의 창고.
+  const [scope, setScope] = useState<ScopeWarehouse | undefined>(undefined);
+  const warehouseId = isAdmin ? scope?.id : filter.warehouseId;
 
-  // branch/hq = 소속 전체 부족/품절, admin = 본사·지점 분리(창고별 합산).
-  const { data: counts, isLoading: countsLoading } = useStockCounts();
-  const { data: byType, isLoading: byTypeLoading } = useStockCountsByType(isAdmin);
-  const { data, isLoading } = useStockList({ ...filter, page, pageSize: PAGE_SIZE });
+  // branch/hq = 소속 전체 부족/품절, admin = 선택 창고 부족/품절.
+  const { data: counts, isLoading: countsLoading } = useStockCounts(
+    isAdmin ? scope?.code : undefined,
+  );
+  const { data, isLoading } = useStockList(
+    { ...filter, warehouseId, page, pageSize: PAGE_SIZE },
+    !isAdmin || scope != null, // 관리자는 창고 확정 후 조회
+  );
 
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -83,26 +91,27 @@ export function StockListPage() {
         </div>
       </div>
 
-      {isAdmin ? (
-        <StockSummaryCards
-          byType={byType}
-          isLoading={byTypeLoading}
-          activeStatus={filter.status}
-          onSelectStatus={selectStatus}
-        />
-      ) : (
-        <StockSummaryCards
-          counts={counts}
-          isLoading={countsLoading}
-          activeStatus={filter.status}
-          onSelectStatus={selectStatus}
+      {isAdmin && (
+        <AdminWarehouseTabs
+          onChange={(s) => {
+            setScope(s.warehouse);
+            setPage(1);
+          }}
         />
       )}
+
+      <StockSummaryCards
+        counts={counts}
+        isLoading={countsLoading}
+        activeStatus={filter.status}
+        onSelectStatus={selectStatus}
+      />
 
       <StockFilters
         value={filter}
         onChange={changeFilter}
         onReset={() => changeFilter(FILTER_INITIAL)}
+        hideWarehouse={isAdmin}
       />
 
       <div

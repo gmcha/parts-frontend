@@ -40,10 +40,19 @@ function mergeBySku(lines: SalesOrderInput["lines"]) {
   return [...map].map(([sku, quantity]) => ({ sku, quantity }));
 }
 
-// 지점 출고 — 내 지점 재고를 사용(차감)한다. 좌측 메뉴 "지점 출고"로 진입.
-export function BranchShipmentPage() {
+// 지점 출고 — 지점 재고를 사용(차감)한다. 좌측 메뉴 "지점 출고"로 진입.
+// warehouseOverride: 관리자 판매 관리 지점 탭에서 선택 지점 창고로 조작할 때 주입.
+export function BranchShipmentPage({
+  warehouseOverride,
+  embedded = false,
+}: {
+  warehouseOverride?: { code: string; name: string };
+  embedded?: boolean;
+} = {}) {
   const { isBranch, isLoading: sessionLoading } = useSalesUser();
-  const { data: warehouse, isLoading: formLoading } = useCreateForm(isBranch);
+  const admin = Boolean(warehouseOverride);
+  const { data: ownWarehouse, isLoading: formLoading } = useCreateForm(isBranch && !admin);
+  const warehouse = warehouseOverride ?? ownWarehouse;
   const consume = useConsumeStock();
 
   const form = useForm<SalesOrderInput>({
@@ -72,7 +81,7 @@ export function BranchShipmentPage() {
     }
   });
 
-  if (!sessionLoading && !isBranch) {
+  if (!admin && !sessionLoading && !isBranch) {
     return (
       <div className="p-10 text-center text-sm text-muted-foreground">
         지점 출고는 지점 직원(BRANCH) 전용입니다.
@@ -85,9 +94,9 @@ export function BranchShipmentPage() {
       {/* 헤더 */}
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">업무 › 판매 관리</p>
-          <div className="mt-1 flex items-center gap-3">
-            <h1 className="text-2xl font-bold">판매 관리</h1>
+          {!embedded && <p className="text-sm text-muted-foreground">업무 › 판매 관리</p>}
+          <div className={`flex items-center gap-3 ${embedded ? "" : "mt-1"}`}>
+            {!embedded && <h1 className="text-2xl font-bold">판매 관리</h1>}
             {warehouse && (
               <span className="rounded-md bg-foreground px-2 py-0.5 text-sm font-medium text-background">
                 {warehouse.name} · {warehouse.code}

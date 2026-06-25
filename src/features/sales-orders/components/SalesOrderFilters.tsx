@@ -39,10 +39,17 @@ interface Props {
   onChange: (next: SalesOrderFilterValue) => void;
   keywordPlaceholder?: string;
   branches?: BranchOption[]; // 주어지면 본사용 지점 필터를 노출
+  hideBranch?: boolean; // 관리자: 지점은 본사/지점 탭에서 고르므로 자체 드롭다운 숨김
 }
 
 // 정렬 없음. 각 칸을 바꾸면 호출 측 쿼리(queryKey)가 바뀌어 자동 재조회된다.
-export function SalesOrderFilters({ value, onChange, keywordPlaceholder, branches }: Props) {
+export function SalesOrderFilters({
+  value,
+  onChange,
+  keywordPlaceholder,
+  branches,
+  hideBranch,
+}: Props) {
   return (
     <FilterBar>
       <SearchInput
@@ -73,7 +80,7 @@ export function SalesOrderFilters({ value, onChange, keywordPlaceholder, branche
         </SelectContent>
       </Select>
 
-      {branches && (
+      {branches && !hideBranch && (
         <Select
           value={value.branchCode || "ALL"}
           onValueChange={(v) => onChange({ ...value, branchCode: v && v !== "ALL" ? v : "" })}
