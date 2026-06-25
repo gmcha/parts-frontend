@@ -6,9 +6,11 @@ import {
   useRef,
   useState,
 } from "react";
+import { useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/features/auth/api/session";
+import { useRole } from "@/features/auth/hooks/useRole";
 import { cn } from "@/lib/utils";
 
 import { resetConversation, useSendChatMessage } from "../api/chat";
@@ -106,6 +108,8 @@ export function ChatDockLayout({ children }: { children: ReactNode }) {
   const dragZoneRef = useRef<Side | null>(null);
 
   const { data: sessionUser } = useSession();
+  const { isBranch } = useRole();
+  const navigate = useNavigate();
   const userId = sessionUser?.id ?? "";
   const [conversationId] = useState(() => getConversationId(userId));
   const [messages, setMessages] = useState<ChatMessage[]>(() => loadMessages(userId));
@@ -164,6 +168,14 @@ export function ChatDockLayout({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("keydown", handleKey);
   }, [open, isDragging]);
 
+  // 챗봇 답변의 액션 버튼(ActionBlock)이 페이지로 이동하면, 오버레이가 가리지 않게 창을 닫는다(도킹은 유지).
+  useEffect(() => {
+    if (!overlayMode) return;
+    const close = () => setOpen(false);
+    window.addEventListener("erp-chat:navigated", close);
+    return () => window.removeEventListener("erp-chat:navigated", close);
+  }, [overlayMode]);
+
   // "새 대화" — 로컬 transcript 비우고 서버 대화 메모리도 clear(같은 conversationId 재사용).
   const handleNewChat = () => {
     if (messages.length === 0) return; // 이미 빈 대화면 아무것도 안 함(중복 DELETE 방지)
@@ -173,11 +185,11 @@ export function ChatDockLayout({ children }: { children: ReactNode }) {
     });
   };
 
-  const handleSend = () => {
-    const text = input.trim();
+  // 텍스트 한 건을 사용자 메시지로 보내고 응답을 받는다(입력창·빠른실행 공용).
+  const send = (raw: string) => {
+    const text = raw.trim();
     if (!text || isPending) return;
     setMessages((prev) => [...prev, { role: "user", text }]);
-    setInput("");
     mutate(
       { message: text, conversationId },
       {
@@ -190,6 +202,18 @@ export function ChatDockLayout({ children }: { children: ReactNode }) {
           ]),
       },
     );
+  };
+
+  const handleSend = () => {
+    if (!input.trim() || isPending) return;
+    send(input);
+    setInput("");
+  };
+
+  // 빠른실행(이동) — 페이지로 이동. 오버레이(코너·플로팅)는 페이지가 가려지지 않게 닫는다(도킹은 옆에 떠서 유지).
+  const handleQuickNavigate = (path: string) => {
+    navigate(path);
+    if (overlayMode) setOpen(false);
   };
 
   // X 버튼 / ESC — 창을 닫고 모드를 코너로 리셋한다(다시 열면 코너부터 시작).
@@ -353,6 +377,9 @@ export function ChatDockLayout({ children }: { children: ReactNode }) {
       onTogglePin={() => setPinned((prev) => !prev)}
       onNewChat={handleNewChat}
       onHeaderPointerDown={startDrag}
+      isBranch={isBranch}
+      onQuickQuery={send}
+      onQuickNavigate={handleQuickNavigate}
     />
   );
 
