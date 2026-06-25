@@ -3,8 +3,9 @@ import { ChevronLeft } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
 
+import { FormSection } from "@/components/common/FormSection";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -73,8 +74,8 @@ export function WarehouseCreatePage() {
       </div>
 
       <section className="rounded-xl border border-border bg-card p-6 shadow-sm sm:p-8">
-        <form onSubmit={onSubmit} className="mx-auto flex max-w-2xl flex-col gap-6">
-          <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <form onSubmit={onSubmit} className="flex flex-col">
+          <FormSection title="기본 정보" description="창고 코드·유형은 등록 후 변경할 수 없습니다.">
             <Field>
               <FieldLabel htmlFor="wh-code">창고 코드 *</FieldLabel>
               <Input id="wh-code" placeholder="WH-SE-001" {...register("code")} />
@@ -109,13 +110,13 @@ export function WarehouseCreatePage() {
               <Input id="wh-address" placeholder="서울 강남구 …" {...register("address")} />
               <FieldError errors={[errors.address]} />
             </Field>
-          </FieldGroup>
+          </FormSection>
 
-          {error && <p className="text-sm text-destructive">{getApiErrorMessage(error)}</p>}
+          {error && <p className="mt-2 text-sm text-destructive">{getApiErrorMessage(error)}</p>}
 
-          <div className="flex justify-end gap-2 border-t pt-6">
+          <div className="mt-6 flex justify-end gap-2 border-t pt-6">
             <Button type="button" variant="outline" onClick={() => navigate("/warehouses")}>
-              취소
+              목록으로
             </Button>
             <Button type="submit" disabled={isPending}>
               {isPending ? "추가 중…" : "추가"}

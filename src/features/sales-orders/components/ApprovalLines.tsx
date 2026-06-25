@@ -13,7 +13,7 @@ interface Props {
 // 승인 화면용 요청 품목 — 가용재고/상태 컬럼(수신 창고 선택 시 채워짐).
 export function ApprovalLines({ lines, availabilityBySku, shortageLineCount }: Props) {
   return (
-    <div className="rounded-lg border border-border/40">
+    <div className="rounded-lg border border-zinc-300 dark:border-zinc-700">
       <div className="flex items-center gap-2 px-5 py-4">
         <p className="text-sm font-medium">요청 품목</p>
         <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
