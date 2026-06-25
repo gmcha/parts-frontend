@@ -31,8 +31,11 @@ export function HqDashboardPage({
 }) {
   const navigate = useNavigate();
   // 본사 스태프(HQ+STAFF)는 할 일 탭을 '입고 처리'만 본다. 매니저·관리자는 전부.
+  // 역할 명명이 HQ_STAFF 또는 (tenancyType=HQ + STAFF) 둘 다 가능해 모두 수용한다.
   const { data: sessionUser } = useSession();
-  const isHqStaff = sessionUser?.tenancyType === "HQ" && sessionUser?.role === "STAFF";
+  const sessionRole = sessionUser?.role ?? "";
+  const isHqStaff =
+    sessionRole === "HQ_STAFF" || (sessionUser?.tenancyType === "HQ" && sessionRole === "STAFF");
   const [tab, setTab] = useState<HqTodoUiTab>("PURCHASE_APPROVAL");
   // 스태프는 다른 탭이 없으므로 항상 입고 처리로 강제.
   const activeTab: HqTodoUiTab = isHqStaff ? "RECEIVING_PENDING" : tab;
