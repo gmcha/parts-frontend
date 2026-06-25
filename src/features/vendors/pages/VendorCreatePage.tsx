@@ -1,12 +1,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronLeft } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 
 import { FormSection } from "@/components/common/FormSection";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { CHAT_PREFILL_STATE_KEY } from "@/features/chat/schemas/action";
 import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useCreateVendor } from "../api/vendorMutations";
@@ -28,11 +30,27 @@ export function VendorCreatePage() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<CreateVendorInput>({
     resolver: zodResolver(createVendorSchema),
     defaultValues: DEFAULT_VALUES,
   });
+
+  // 챗봇 액션의 prefill(nav state)을 받아 폼을 채운다(마운트 1회). 사용자가 확인·수정 후 제출한다.
+  const location = useLocation();
+  const prefillApplied = useRef(false);
+  useEffect(() => {
+    if (prefillApplied.current) return;
+    const state = location.state as Record<string, unknown> | null;
+    const prefill = state?.[CHAT_PREFILL_STATE_KEY] as Partial<CreateVendorInput> | undefined;
+    if (!prefill) return;
+    prefillApplied.current = true;
+    if (prefill.name) setValue("name", prefill.name, { shouldValidate: true });
+    if (prefill.ceo) setValue("ceo", prefill.ceo, { shouldValidate: true });
+    if (prefill.phone) setValue("phone", prefill.phone, { shouldValidate: true });
+    if (prefill.address) setValue("address", prefill.address, { shouldValidate: true });
+  }, [location.state, setValue]);
 
   const onSubmit = handleSubmit(async (values) => {
     try {

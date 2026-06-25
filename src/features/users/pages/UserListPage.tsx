@@ -7,7 +7,6 @@ import { useRole } from "@/features/auth/hooks/useRole";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 
 import { useTenancyOptions, useUsers } from "../api/users";
-import { UserCreateModal } from "../components/UserCreateModal";
 import { UserEditModal } from "../components/UserEditModal";
 import { UserFilters } from "../components/UserFilters";
 import { UserTable } from "../components/UserTable";
@@ -53,7 +52,6 @@ export function UserListPage() {
             <Download className="size-4" />
             내보내기
           </Button>
-          <UserCreateModal />
         </div>
       </div>
 

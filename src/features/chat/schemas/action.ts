@@ -20,6 +20,7 @@ const ALLOWED_EXACT = new Set<string>([
   "/items/new",
   "/warehouses/new",
   "/users/new",
+  "/vendors/new",
   "/purchase-orders/replenish",
   // 목록
   "/purchase-orders",
