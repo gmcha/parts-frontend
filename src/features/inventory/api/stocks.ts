@@ -69,7 +69,7 @@ async function fetchStockList(params: StockListParams): Promise<StockListResult>
 
 // GET /api/stocks/counts — 재고 상태 집계. warehouseCode 주면 그 창고만, 없으면 전사.
 async function fetchStockCounts(warehouseCode?: string): Promise<StockStatusCount> {
-  const { data } = await api.get<StockStatusCount>("/stocks/cosunts", {
+  const { data } = await api.get<StockStatusCount>("/stocks/counts", {
     params: { warehouseCode },
   });
   return stockStatusCountSchema.parse(data);
