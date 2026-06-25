@@ -81,9 +81,24 @@ export function HqDashboardPage({
           danger
           onClick={() => navigate("/stocks?status=SHORTAGE")}
         />
-        <StatCard label="구매 승인 대기" value={po?.pendingCount ?? "—"} unit="건" />
-        <StatCard label="입고 처리 대기" value={po?.expectedArrivalCount ?? "—"} unit="건" />
-        <StatCard label="판매 승인 대기" value={so?.pendingApprovalCount ?? "—"} unit="건" />
+        <StatCard
+          label="구매 승인 대기"
+          value={po?.pendingCount ?? "—"}
+          unit="건"
+          onClick={() => navigate("/mypage/todos?focus=PURCHASE_APPROVAL")}
+        />
+        <StatCard
+          label="입고 처리 대기"
+          value={po?.expectedArrivalCount ?? "—"}
+          unit="건"
+          onClick={() => navigate("/mypage/todos?focus=RECEIVING_PENDING")}
+        />
+        <StatCard
+          label="판매 승인 대기"
+          value={so?.pendingApprovalCount ?? "—"}
+          unit="건"
+          onClick={() => navigate("/mypage/todos?focus=SALES_APPROVAL")}
+        />
         <StatCard label="최근 7일 판매 거절" value={so?.recentRejectedCount ?? "—"} unit="건" />
       </div>
 

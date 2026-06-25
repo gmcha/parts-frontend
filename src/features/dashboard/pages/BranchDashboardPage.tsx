@@ -78,9 +78,15 @@ export function BranchDashboardPage({
           label="지점 구매 승인 대기"
           value={so?.pendingBranchApprovalCount ?? "—"}
           unit="건"
+          onClick={() => navigate("/mypage/todos?focus=PENDING_APPROVAL")}
         />
         <StatCard label="본사 구매 승인 대기" value={so?.pendingHqApprovalCount ?? "—"} unit="건" />
-        <StatCard label="입고 처리 대기" value={so?.pendingArrivalCount ?? "—"} unit="건" />
+        <StatCard
+          label="입고 처리 대기"
+          value={so?.pendingArrivalCount ?? "—"}
+          unit="건"
+          onClick={() => navigate("/mypage/todos?focus=DELAYED_ARRIVAL")}
+        />
         <StatCard label="최근 7일 입고" value={so?.recentReceivedCount ?? "—"} unit="건" />
       </div>
 
