@@ -34,12 +34,21 @@ function splitBlocks(text: string): Segment[] {
 }
 
 // 모델이 규칙을 어기고 가끔 내는 HTML 태그 방어 — react-markdown은 raw HTML을 렌더하지 않아(XSS 안전) <br> 등이 글자로 노출된다.
-// rehype-raw(위험)로 렌더하는 대신 여기서 중화한다: <br>은 공백으로(표 셀 안이든 블록 사이든 안전), 알려진 포매팅 태그는 제거(텍스트는 보존).
-// 화이트리스트라 'a < b' 비교나 코드의 <,> 에는 영향 없다.
+// rehype-raw(위험) 대신 여기서 중화하되, **코드는 보존**한다: 펜스(```...```)·인라인(`...`) 코드 구간은 건드리지 않아
+// 챗봇이 답하는 HTML/XML 예시 원문이 훼손되지 않게 한다. split 캡처 그룹으로 코드 구간이 홀수 인덱스에 분리·보존된다.
+// 코드 밖 텍스트에서만: <br>·블록 태그(p/div)는 공백으로(문장 붙음 방지), 인라인 포매팅 태그는 제거(텍스트 보존). 'a < b' 비교는 화이트리스트라 무영향.
 function stripStrayHtml(md: string): string {
   return md
-    .replace(/<br\s*\/?>/gi, " ")
-    .replace(/<\/?(?:span|div|font|p|small|sub|sup|u|b|i|em|strong|center)\b[^>]*>/gi, "");
+    .split(/(```[\s\S]*?```|`[^`\n]*`)/g)
+    .map((part, i) =>
+      i % 2 === 1
+        ? part
+        : part
+            .replace(/<br\s*\/?>/gi, " ")
+            .replace(/<\/?(?:p|div)\b[^>]*>/gi, " ")
+            .replace(/<\/?(?:span|font|small|sub|sup|u|b|i|em|strong|center)\b[^>]*>/gi, ""),
+    )
+    .join("");
 }
 
 /**

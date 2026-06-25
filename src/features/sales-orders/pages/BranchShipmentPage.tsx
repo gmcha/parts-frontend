@@ -101,7 +101,11 @@ export function BranchShipmentPage() {
       | undefined;
     if (!prefill) return;
     prefillApplied.current = true;
-    const items = (prefill.items ?? []).slice(0, MAX_LINES);
+    // 중복 SKU는 수량을 합쳐 단일 라인으로(제출 시 mergeBySku와 동일 원칙) — enrich가 sku로 첫 인덱스만 찾으므로
+    // 중복이 있으면 뒤 라인 보강이 누락된다. 미리 합쳐 SKU를 유일하게 만든다.
+    const bySku = new Map<string, number>();
+    for (const it of prefill.items ?? []) bySku.set(it.sku, (bySku.get(it.sku) ?? 0) + it.qty);
+    const items = Array.from(bySku, ([sku, qty]) => ({ sku, qty })).slice(0, MAX_LINES);
     if (items.length === 0) return;
     replace(
       items.map((it) => ({
@@ -115,7 +119,7 @@ export function BranchShipmentPage() {
         stockLevel: null,
       })),
     );
-    // sku만 채운 라인을 폼 BFF로 품명·재고 보강.
+    // sku만 채운 라인을 폼 BFF로 품명·재고 보강(SKU가 유일하므로 enrich 인덱스 모호 없음).
     items.forEach((it) => void enrich(it.sku));
   }, [warehouseCode, location.state, replace, enrich]);
 

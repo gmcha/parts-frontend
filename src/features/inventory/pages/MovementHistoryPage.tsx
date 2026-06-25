@@ -64,6 +64,17 @@ export function MovementHistoryPage() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
 
+  // 같은 라우트에 머문 채 쿼리만 바뀌면(예: 챗봇이 같은 목록을 다른 필터로 이동)
+  // lazy initializer가 재실행되지 않아 필터가 stale해진다. searchParams 참조가 바뀌면
+  // 렌더 중 동일 로직으로 필터를 다시 읽어 동기화하고 페이지를 1로 되돌린다.
+  // (수동 필터 변경은 URL을 건드리지 않으므로 여기서 덮어쓰이지 않는다.)
+  const [syncedParams, setSyncedParams] = useState(searchParams);
+  if (syncedParams !== searchParams) {
+    setSyncedParams(searchParams);
+    setFilter(initialFilterFrom(searchParams));
+    setPage(1);
+  }
+
   const { data, isLoading } = useMovementReport({ ...filter, page, pageSize });
 
   const total = data?.total ?? 0;

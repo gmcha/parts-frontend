@@ -45,6 +45,16 @@ export function ItemMasterPage() {
   const [page, setPage] = useState(1);
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
 
+  // 같은 라우트에 머문 채 쿼리만 바뀌면(챗봇이 같은 목록을 다른 필터로 navigate) lazy init이
+  // 재실행되지 않아 필터가 stale해진다. 렌더 중 직전 searchParams와 비교해 동기화(React 권장 패턴 — effect 불필요).
+  // 수동 필터 변경은 URL을 건드리지 않아(searchParams 참조 동일) 덮어쓰지 않는다.
+  const [prevSearch, setPrevSearch] = useState(searchParams);
+  if (prevSearch !== searchParams) {
+    setPrevSearch(searchParams);
+    setFilter(readFilterFromSearch(searchParams));
+    setPage(1);
+  }
+
   // 키워드는 타이핑마다 요청 나가지 않게 디바운스. 나머지(카테고리/상태/정렬)는 즉시 반영.
   const debouncedKeyword = useDebouncedValue(filter.keyword, 300);
 

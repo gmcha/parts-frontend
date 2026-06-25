@@ -29,18 +29,33 @@ function parseStatusParam(raw: string | null): SalesOrderFilterValue["status"] {
     : INITIAL.status;
 }
 
+// URL 쿼리파라미터(status/startDate/endDate/keyword)에서 필터 값을 만든다.
+function filterFromParams(params: URLSearchParams): SalesOrderFilterValue {
+  return {
+    ...INITIAL,
+    keyword: params.get("keyword") ?? INITIAL.keyword,
+    status: parseStatusParam(params.get("status")),
+    startDate: params.get("startDate") ?? INITIAL.startDate,
+    endDate: params.get("endDate") ?? INITIAL.endDate,
+  };
+}
+
 // 본사(ADMIN/HQ_*) 주문 목록.
 export function HqOrderListView() {
   const [searchParams] = useSearchParams();
   // 마운트 시 URL 쿼리파라미터(status/startDate/endDate/keyword)를 초기 필터로 읽는다.
-  const [filter, setFilter] = useState<SalesOrderFilterValue>(() => ({
-    ...INITIAL,
-    keyword: searchParams.get("keyword") ?? INITIAL.keyword,
-    status: parseStatusParam(searchParams.get("status")),
-    startDate: searchParams.get("startDate") ?? INITIAL.startDate,
-    endDate: searchParams.get("endDate") ?? INITIAL.endDate,
-  }));
+  const [filter, setFilter] = useState<SalesOrderFilterValue>(() => filterFromParams(searchParams));
   const [page, setPage] = useState(1);
+
+  // 같은 라우트에 머문 채 쿼리만 바뀌면(예: 챗봇이 같은 목록을 다른 필터로 이동) lazy init이
+  // 재실행되지 않으므로, 렌더 중 직전 searchParams와 비교해 변경 시 필터를 다시 읽어 동기화하고
+  // 페이지를 1로 리셋한다. effect 대신 렌더 중 setState라 cascading render 없이 즉시 반영된다.
+  const [prevSearch, setPrevSearch] = useState(searchParams);
+  if (prevSearch !== searchParams) {
+    setPrevSearch(searchParams);
+    setFilter(filterFromParams(searchParams));
+    setPage(1);
+  }
 
   // 키워드는 타이핑마다 요청 나가지 않게 디바운스. 나머지(상태/지점/기간)는 즉시 반영.
   const keyword = useDebouncedValue(filter.keyword, 300).trim();

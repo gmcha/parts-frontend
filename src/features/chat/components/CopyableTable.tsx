@@ -51,7 +51,7 @@ export function CopyableTable({
         onClick={handleCopy}
         aria-label="표 복사"
         title="표 복사 (Excel 붙여넣기)"
-        className="absolute right-1 top-1 z-10 inline-flex items-center gap-1 rounded-md border border-border/60 bg-background/85 px-1.5 py-0.5 text-xs text-muted-foreground opacity-0 backdrop-blur transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover/table:opacity-100"
+        className="absolute right-1 top-1 z-10 inline-flex items-center gap-1 rounded-md border border-border/60 bg-background/85 px-1.5 py-0.5 text-xs text-muted-foreground opacity-100 backdrop-blur transition-opacity [@media(hover:hover)]:opacity-0 hover:text-foreground focus-visible:opacity-100 group-hover/table:opacity-100"
       >
         {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
         {copied ? "복사됨" : "복사"}
