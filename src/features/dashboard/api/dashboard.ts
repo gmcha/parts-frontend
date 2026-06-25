@@ -12,12 +12,12 @@ const poStatsSchema = z.object({
 });
 export type PoStats = z.infer<typeof poStatsSchema>;
 
-// 전 지점 전역 집계 (warehouseCode 필터 미지원 — 백엔드 계약).
-export function usePoStats() {
+// warehouseCode 주면 그 창고 한정 집계, 없으면 전체 창고 합산.
+export function usePoStats(warehouseCode?: string) {
   return useQuery({
-    queryKey: ["dashboard", "po-stats"],
+    queryKey: ["dashboard", "po-stats", warehouseCode ?? null],
     queryFn: async (): Promise<PoStats> => {
-      const { data } = await api.get("/purchase-orders/stats");
+      const { data } = await api.get("/purchase-orders/stats", { params: { warehouseCode } });
       return poStatsSchema.parse(data);
     },
     staleTime: 60 * 1000,
@@ -114,11 +114,14 @@ export interface HqTodos {
   receivingPendingCount: number;
 }
 
-export function useHqTodos(tab: HqTodoTab, size = 8) {
+// warehouseCode 주면 그 창고 한정, 없으면 전체 창고.
+export function useHqTodos(tab: HqTodoTab, size = 8, warehouseCode?: string) {
   return useQuery({
-    queryKey: ["dashboard", "hq-todos", tab, size],
+    queryKey: ["dashboard", "hq-todos", tab, size, warehouseCode ?? null],
     queryFn: async (): Promise<HqTodos> => {
-      const { data } = await api.get("/dashboard/hq/todos", { params: { tab, size } });
+      const { data } = await api.get("/dashboard/hq/todos", {
+        params: { tab, size, warehouseCode },
+      });
       const p = hqTodosApiSchema.parse(data);
       return {
         items: p.todos.content.map(mapTodoItem),

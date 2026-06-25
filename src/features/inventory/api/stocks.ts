@@ -67,10 +67,17 @@ async function fetchStockList(params: StockListParams): Promise<StockListResult>
   };
 }
 
-// GET /api/stocks/counts — 재고 상태 집계. warehouseCode 주면 그 창고만, 없으면 전사.
-async function fetchStockCounts(warehouseCode?: string): Promise<StockStatusCount> {
+// 소속 유형 필터 — /stocks/counts scope 파라미터 값.
+export type StockScope = "HQ" | "BRANCH";
+
+// GET /api/stocks/counts — 재고 상태 집계.
+// warehouseCode 주면 그 창고만, scope 주면 그 소속(본사/지점) 전체, 둘 다 없으면 전사.
+async function fetchStockCounts(
+  warehouseCode?: string,
+  scope?: StockScope,
+): Promise<StockStatusCount> {
   const { data } = await api.get<StockStatusCount>("/stocks/counts", {
-    params: { warehouseCode },
+    params: { warehouseCode, scope },
   });
   return stockStatusCountSchema.parse(data);
 }
@@ -100,11 +107,11 @@ export function useStockList(params: StockListParams, enabled = true) {
   });
 }
 
-// warehouseCode 주면 그 창고 집계(창고 상세), 없으면 전사(재고 조회 상단 카드)
-export function useStockCounts(warehouseCode?: string) {
+// warehouseCode 주면 그 창고, scope(HQ/BRANCH) 주면 그 소속 전체, 둘 다 없으면 전사.
+export function useStockCounts(warehouseCode?: string, scope?: StockScope) {
   return useQuery({
-    queryKey: ["stocks", "counts", warehouseCode ?? null],
-    queryFn: () => fetchStockCounts(warehouseCode),
+    queryKey: ["stocks", "counts", warehouseCode ?? null, scope ?? null],
+    queryFn: () => fetchStockCounts(warehouseCode, scope),
   });
 }
 

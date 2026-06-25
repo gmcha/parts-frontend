@@ -13,29 +13,32 @@ import { useWarehouses } from "@/features/inventory/api/warehouses";
 import { BranchDashboardPage } from "./BranchDashboardPage";
 import { HqDashboardPage } from "./HqDashboardPage";
 
-// 관리자 통합 대시보드 지점 섹션: 활성 DEALER 창고(=지점) 드랍다운으로 조회 대상 선택.
-// 창고코드 == tenancyCode 라 선택값을 그대로 warehouseCode로 내려보낸다. 전 지점 선택지 없음 — 항상 단일 지점.
+// 전체 선택지 sentinel — 선택 시 warehouseCode 미전달(백엔드 전체 창고 합산).
+const ALL_SCOPE = "ALL";
+
+// 관리자 통합 대시보드 지점 섹션: 전체 또는 활성 DEALER 창고(=지점) 선택.
+// 창고코드 == tenancyCode. 전체면 warehouseCode 미전달, 아니면 선택 코드 전달.
 function BranchSection() {
-  const [picked, setPicked] = useState<string | undefined>(undefined);
-  const { data: warehouses, isLoading, isError } = useWarehouses();
+  const [picked, setPicked] = useState<string>(ALL_SCOPE);
+  const { data: warehouses } = useWarehouses();
   const dealers = (warehouses ?? []).filter((w) => w.active && w.type === "DEALER");
-  // 미선택이면 첫 지점 기본.
-  const selected = picked ?? dealers[0]?.code;
+  const warehouseCode = picked === ALL_SCOPE ? undefined : picked;
 
   return (
     <div className="-mt-2 flex flex-col gap-6">
       <div className="flex items-center justify-start gap-2">
-        <Select
-          value={selected ?? ""}
-          onValueChange={(v) => setPicked(v ?? undefined)}
-          disabled={dealers.length === 0}
-        >
+        <Select value={picked} onValueChange={(v) => v && setPicked(v)}>
           <SelectTrigger className="w-48">
             <SelectValue>
-              {(v: string) => dealers.find((w) => w.code === v)?.name ?? "지점 선택"}
+              {(v: string) =>
+                v === ALL_SCOPE
+                  ? "전체 지점"
+                  : (dealers.find((w) => w.code === v)?.name ?? "지점 선택")
+              }
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
+            <SelectItem value={ALL_SCOPE}>전체 지점</SelectItem>
             {dealers.map((w) => (
               <SelectItem key={w.code} value={w.code}>
                 {w.name}
@@ -44,28 +47,17 @@ function BranchSection() {
           </SelectContent>
         </Select>
       </div>
-      {/* ADMIN은 warehouseCode 필수(없으면 400) — 지점 확정 전까지 발사 보류. */}
-      {selected ? (
-        <BranchDashboardPage embedded warehouseCode={selected} />
-      ) : isLoading ? (
-        <p className="text-sm text-muted-foreground">창고 목록 불러오는 중…</p>
-      ) : isError ? (
-        <p className="text-sm text-destructive">창고 목록을 불러오지 못했습니다.</p>
-      ) : (
-        <p className="text-sm text-muted-foreground">등록된 지점(DEALER) 창고가 없습니다.</p>
-      )}
+      <BranchDashboardPage embedded warehouseCode={warehouseCode} stockScope="BRANCH" />
     </div>
   );
 }
 
-// 본사 재고 집계 대상 선택: 활성 HQ 창고 드랍다운. 선택 코드를 warehouseCode로 내려보낸다.
-// (지점 섹션과 동일 패턴 — 재고 부족/품절을 창고별로 본다)
+// 본사 섹션: 전체 또는 활성 HQ 창고 선택. 전체면 warehouseCode 미전달(전체 합산).
 function HqSection({ embedded = true }: { embedded?: boolean }) {
-  const [picked, setPicked] = useState<string | undefined>(undefined);
-  const { data: warehouses, isLoading, isError } = useWarehouses();
+  const [picked, setPicked] = useState<string>(ALL_SCOPE);
+  const { data: warehouses } = useWarehouses();
   const hqs = (warehouses ?? []).filter((w) => w.active && w.type === "HQ");
-  // 미선택이면 첫 본사 창고 기본.
-  const selected = picked ?? hqs[0]?.code;
+  const warehouseCode = picked === ALL_SCOPE ? undefined : picked;
 
   return (
     <div className={`flex flex-col gap-6 ${embedded ? "-mt-2" : ""}`}>
@@ -76,17 +68,18 @@ function HqSection({ embedded = true }: { embedded?: boolean }) {
         </div>
       )}
       <div className="flex items-center justify-start gap-2">
-        <Select
-          value={selected ?? ""}
-          onValueChange={(v) => setPicked(v ?? undefined)}
-          disabled={hqs.length === 0}
-        >
+        <Select value={picked} onValueChange={(v) => v && setPicked(v)}>
           <SelectTrigger className="w-48">
             <SelectValue>
-              {(v: string) => hqs.find((w) => w.code === v)?.name ?? "본사 창고 선택"}
+              {(v: string) =>
+                v === ALL_SCOPE
+                  ? "전체 본사"
+                  : (hqs.find((w) => w.code === v)?.name ?? "본사 창고 선택")
+              }
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
+            <SelectItem value={ALL_SCOPE}>전체 본사</SelectItem>
             {hqs.map((w) => (
               <SelectItem key={w.code} value={w.code}>
                 {w.name}
@@ -95,15 +88,7 @@ function HqSection({ embedded = true }: { embedded?: boolean }) {
           </SelectContent>
         </Select>
       </div>
-      {selected ? (
-        <HqDashboardPage embedded warehouseCode={selected} />
-      ) : isLoading ? (
-        <p className="text-sm text-muted-foreground">창고 목록 불러오는 중…</p>
-      ) : isError ? (
-        <p className="text-sm text-destructive">창고 목록을 불러오지 못했습니다.</p>
-      ) : (
-        <p className="text-sm text-muted-foreground">등록된 본사(HQ) 창고가 없습니다.</p>
-      )}
+      <HqDashboardPage embedded warehouseCode={warehouseCode} />
     </div>
   );
 }

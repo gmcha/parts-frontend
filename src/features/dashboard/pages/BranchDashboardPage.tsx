@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { StatCard } from "@/components/common/StatCard";
-import { useStockCounts } from "@/features/inventory/api/stocks";
+import { type StockScope, useStockCounts } from "@/features/inventory/api/stocks";
 
 import {
   activityBarsProps,
@@ -16,17 +16,25 @@ import { TodoList } from "../components/TodoList";
 
 // embedded: 관리자 통합 대시보드 안에 섹션으로 끼워질 때 자체 제목을 숨긴다.
 // warehouseCode: 관리자가 창고(=지점) 드랍다운으로 선택한 조회 대상. 미지정이면 호출자 소속 기준.
+// stockScope: 관리자 '전체 지점'일 때 BRANCH 전달 → 재고 집계를 지점 전체로 한정(전사 아님).
+//   지점 유저 단독 화면은 미전달(자기 창고 기준).
 export function BranchDashboardPage({
   embedded = false,
   warehouseCode,
+  stockScope,
 }: {
   embedded?: boolean;
   warehouseCode?: string;
+  stockScope?: StockScope;
 }) {
   const navigate = useNavigate();
   const [tab, setTab] = useState<BranchTodoTab>("PENDING_APPROVAL");
   const { data: so } = useSoKpis(warehouseCode);
-  const { data: stockCounts } = useStockCounts(warehouseCode);
+  // 특정 창고면 warehouseCode만, 전체면 scope만(둘 다 보내면 백엔드가 충돌).
+  const { data: stockCounts } = useStockCounts(
+    warehouseCode,
+    warehouseCode ? undefined : stockScope,
+  );
   const { data: todos, isLoading: todosLoading } = useBranchTodos(tab, 7, warehouseCode);
   const { data: activity, isLoading: activityLoading } = useActivitySummary(7, warehouseCode);
 
