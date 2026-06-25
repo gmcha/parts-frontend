@@ -31,7 +31,7 @@ export function RequestInfoCard({
   hqWarehouse,
 }: Props) {
   return (
-    <div className="rounded-lg border border-border/40 p-5">
+    <div className="rounded-lg border border-zinc-300 p-5 dark:border-zinc-700">
       <div className="mb-4 flex items-center justify-between">
         <p className="text-sm font-medium text-muted-foreground">요청 정보</p>
         {order.lastModifiedAt && (

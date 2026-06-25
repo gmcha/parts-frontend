@@ -15,13 +15,20 @@ import { ActivityBars } from "../components/ActivityBars";
 import { TodoList } from "../components/TodoList";
 
 // embedded: 관리자 통합 대시보드 안에 섹션으로 끼워질 때 자체 제목을 숨긴다.
-export function BranchDashboardPage({ embedded = false }: { embedded?: boolean }) {
+// warehouseCode: 관리자가 창고(=지점) 드랍다운으로 선택한 조회 대상. 미지정이면 호출자 소속 기준.
+export function BranchDashboardPage({
+  embedded = false,
+  warehouseCode,
+}: {
+  embedded?: boolean;
+  warehouseCode?: string;
+}) {
   const navigate = useNavigate();
   const [tab, setTab] = useState<BranchTodoTab>("PENDING_APPROVAL");
-  const { data: so } = useSoKpis();
-  const { data: stockCounts } = useStockCounts();
-  const { data: todos, isLoading: todosLoading } = useBranchTodos(tab);
-  const { data: activity, isLoading: activityLoading } = useActivitySummary(7);
+  const { data: so } = useSoKpis(warehouseCode);
+  const { data: stockCounts } = useStockCounts(warehouseCode);
+  const { data: todos, isLoading: todosLoading } = useBranchTodos(tab, 7, warehouseCode);
+  const { data: activity, isLoading: activityLoading } = useActivitySummary(7, warehouseCode);
 
   return (
     <div className="flex flex-col gap-6">
@@ -53,14 +60,14 @@ export function BranchDashboardPage({ embedded = false }: { embedded?: boolean }
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <TodoList
-          totalCount={(so?.pendingBranchApprovalCount ?? 0) + (so?.pendingArrivalCount ?? 0)}
+          totalCount={todos?.totalCount ?? 0}
           tabs={[
             {
               key: "PENDING_APPROVAL",
               label: "지점 구매 승인",
-              count: so?.pendingBranchApprovalCount ?? 0,
+              count: todos?.pendingApprovalCount ?? 0,
             },
-            { key: "DELAYED_ARRIVAL", label: "입고 처리", count: so?.pendingArrivalCount ?? 0 },
+            { key: "DELAYED_ARRIVAL", label: "입고 처리", count: todos?.delayedArrivalCount ?? 0 },
           ]}
           activeKey={tab}
           onTab={(k) => setTab(k as BranchTodoTab)}

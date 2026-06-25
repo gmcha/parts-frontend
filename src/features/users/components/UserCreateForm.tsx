@@ -3,6 +3,7 @@ import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
+import { FormSection } from "@/components/common/FormSection";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -50,9 +51,12 @@ function errorCode(e: unknown): string | undefined {
 export function UserCreateForm({
   onDone,
   cancelLabel = "취소",
+  variant = "modal",
 }: {
   onDone: () => void;
   cancelLabel?: string;
+  /** modal=컴팩트 그리드(기본), page=큰 화면용 섹션 분할 레이아웃. */
+  variant?: "modal" | "page";
 }) {
   const [result, setResult] = useState<CreateUserResult | null>(null);
   const [copied, setCopied] = useState(false);
@@ -149,130 +153,133 @@ export function UserCreateForm({
     );
   }
 
-  return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field>
-          <FieldLabel htmlFor="u-emp">사번 *</FieldLabel>
-          <Input id="u-emp" placeholder="HMC0096" {...register("employeeNumber")} />
-          <FieldError errors={[errors.employeeNumber]} />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="u-name">이름 *</FieldLabel>
-          <Input id="u-name" placeholder="홍길동" {...register("name")} />
-          <FieldError errors={[errors.name]} />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="u-email">이메일 *</FieldLabel>
-          <Input
-            id="u-email"
-            type="email"
-            placeholder="name@hyundaiparts.com"
-            {...register("email")}
-          />
-          <FieldError errors={[errors.email]} />
-        </Field>
-        <Field>
-          <FieldLabel>소속 *</FieldLabel>
-          <Select
-            value={tenancyCode}
-            onValueChange={(v) => setValue("tenancyCode", v ?? "", { shouldValidate: true })}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="소속 선택" />
-            </SelectTrigger>
-            <SelectContent>
-              {tenancyOptions.map((t) => (
-                <SelectItem key={t} value={t}>
-                  {t}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <FieldError errors={[errors.tenancyCode]} />
-        </Field>
-        <Field>
-          <FieldLabel>Role *</FieldLabel>
-          <Select
-            value={role}
-            onValueChange={(v) =>
-              setValue("role", v as CreateUserInput["role"], { shouldValidate: true })
-            }
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {ROLES.map((r) => (
-                <SelectItem key={r} value={r}>
-                  {r}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-        <Field>
-          <FieldLabel>직급</FieldLabel>
-          <Select value={position ?? ""} onValueChange={(v) => setValue("position", v ?? "")}>
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="직급 선택" />
-            </SelectTrigger>
-            <SelectContent>
-              {POSITIONS.map((p) => (
-                <SelectItem key={p} value={p}>
-                  {p}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-      </div>
-
+  // 필드 블록 — 모달/페이지 공용. 래퍼만 variant로 달라진다.
+  const basicsFields = (
+    <>
       <Field>
-        <FieldLabel>초기 비밀번호 발급 방식</FieldLabel>
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            variant={pwMode === "auto" ? "default" : "outline"}
-            size="sm"
-            className="flex-1"
-            onClick={() => setValue("pwMode", "auto", { shouldValidate: true })}
-          >
-            자동 발급
-          </Button>
-          <Button
-            type="button"
-            variant={pwMode === "manual" ? "default" : "outline"}
-            size="sm"
-            className="flex-1"
-            onClick={() => setValue("pwMode", "manual", { shouldValidate: true })}
-          >
-            직접 입력
-          </Button>
-        </div>
-        {pwMode === "manual" && (
-          <>
-            <Input
-              type="password"
-              placeholder="초기 비밀번호"
-              className="mt-2"
-              {...register("password")}
-            />
-            <FieldError errors={[errors.password]} />
-          </>
-        )}
+        <FieldLabel htmlFor="u-emp">사번 *</FieldLabel>
+        <Input id="u-emp" placeholder="HMC0096" {...register("employeeNumber")} />
+        <FieldError errors={[errors.employeeNumber]} />
       </Field>
+      <Field>
+        <FieldLabel htmlFor="u-name">이름 *</FieldLabel>
+        <Input id="u-name" placeholder="홍길동" {...register("name")} />
+        <FieldError errors={[errors.name]} />
+      </Field>
+      <Field>
+        <FieldLabel htmlFor="u-email">이메일 *</FieldLabel>
+        <Input
+          id="u-email"
+          type="email"
+          placeholder="name@hyundaiparts.com"
+          {...register("email")}
+        />
+        <FieldError errors={[errors.email]} />
+      </Field>
+      <Field>
+        <FieldLabel>소속 *</FieldLabel>
+        <Select
+          value={tenancyCode}
+          onValueChange={(v) => setValue("tenancyCode", v ?? "", { shouldValidate: true })}
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="소속 선택" />
+          </SelectTrigger>
+          <SelectContent>
+            {tenancyOptions.map((t) => (
+              <SelectItem key={t} value={t}>
+                {t}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <FieldError errors={[errors.tenancyCode]} />
+      </Field>
+      <Field>
+        <FieldLabel>Role *</FieldLabel>
+        <Select
+          value={role}
+          onValueChange={(v) =>
+            setValue("role", v as CreateUserInput["role"], { shouldValidate: true })
+          }
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {ROLES.map((r) => (
+              <SelectItem key={r} value={r}>
+                {r}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
+      <Field>
+        <FieldLabel>직급</FieldLabel>
+        <Select value={position ?? ""} onValueChange={(v) => setValue("position", v ?? "")}>
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="직급 선택" />
+          </SelectTrigger>
+          <SelectContent>
+            {POSITIONS.map((p) => (
+              <SelectItem key={p} value={p}>
+                {p}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
+    </>
+  );
 
+  const passwordField = (
+    <Field>
+      <FieldLabel>초기 비밀번호 발급 방식</FieldLabel>
+      <div className="flex gap-2">
+        <Button
+          type="button"
+          variant={pwMode === "auto" ? "default" : "outline"}
+          size="sm"
+          className="flex-1"
+          onClick={() => setValue("pwMode", "auto", { shouldValidate: true })}
+        >
+          자동 발급
+        </Button>
+        <Button
+          type="button"
+          variant={pwMode === "manual" ? "default" : "outline"}
+          size="sm"
+          className="flex-1"
+          onClick={() => setValue("pwMode", "manual", { shouldValidate: true })}
+        >
+          직접 입력
+        </Button>
+      </div>
+      {pwMode === "manual" && (
+        <>
+          <Input
+            type="password"
+            placeholder="초기 비밀번호"
+            className="mt-2"
+            {...register("password")}
+          />
+          <FieldError errors={[errors.password]} />
+        </>
+      )}
+    </Field>
+  );
+
+  const footer = (
+    <>
       {errors.root && (
         <p className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">
           {errors.root.message}
         </p>
       )}
-
       <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
         등록 후 첫 로그인 시 비밀번호 변경이 강제됩니다.
       </p>
-
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={onDone}>
           {cancelLabel}
@@ -281,6 +288,32 @@ export function UserCreateForm({
           {isPending ? "등록 중…" : "등록"}
         </Button>
       </div>
+    </>
+  );
+
+  if (variant === "page") {
+    return (
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col">
+        <FormSection title="기본 정보" description="사번·이름·이메일과 소속·권한입니다.">
+          {basicsFields}
+        </FormSection>
+        <FormSection
+          title="초기 비밀번호"
+          description="자동 발급 시 임시 비밀번호가 생성되어 등록 직후 1회만 표시됩니다."
+          fieldsClassName="flex flex-col gap-4"
+        >
+          {passwordField}
+        </FormSection>
+        <div className="mt-6 flex flex-col gap-4 border-t pt-6">{footer}</div>
+      </form>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{basicsFields}</div>
+      {passwordField}
+      {footer}
     </form>
   );
 }

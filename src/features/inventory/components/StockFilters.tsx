@@ -37,9 +37,11 @@ interface Props {
   value: StockFilterValue;
   onChange: (next: StockFilterValue) => void;
   onReset: () => void;
+  hideWarehouse?: boolean; // 관리자: 창고는 본사/지점 탭에서 고르므로 자체 드롭다운 숨김
+  lockWarehouse?: boolean; // 지점: 자기 창고로 고정(변경 불가)
 }
 
-export function StockFilters({ value, onChange, onReset }: Props) {
+export function StockFilters({ value, onChange, onReset, hideWarehouse, lockWarehouse }: Props) {
   const { data: warehouses } = useWarehouseOptions();
   const isDirty =
     value.keyword !== "" ||
@@ -55,30 +57,33 @@ export function StockFilters({ value, onChange, onReset }: Props) {
         onChange={(keyword) => onChange({ ...value, keyword })}
         className="w-64"
       />
-      <Select
-        value={value.warehouseId === undefined ? "ALL" : String(value.warehouseId)}
-        onValueChange={(v) =>
-          onChange({ ...value, warehouseId: v === "ALL" ? undefined : Number(v) })
-        }
-      >
-        <SelectTrigger className="w-40">
-          <SelectValue>
-            {(v: string) =>
-              v === "ALL"
-                ? "창고: 전체"
-                : (warehouses?.find((w) => String(w.id) === v)?.name ?? "창고")
-            }
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="ALL">창고: 전체</SelectItem>
-          {warehouses?.map((w) => (
-            <SelectItem key={w.id} value={String(w.id)}>
-              {w.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      {!hideWarehouse && (
+        <Select
+          value={value.warehouseId === undefined ? "ALL" : String(value.warehouseId)}
+          onValueChange={(v) =>
+            onChange({ ...value, warehouseId: v === "ALL" ? undefined : Number(v) })
+          }
+          disabled={lockWarehouse}
+        >
+          <SelectTrigger className="w-40">
+            <SelectValue>
+              {(v: string) =>
+                v === "ALL"
+                  ? "창고: 전체"
+                  : (warehouses?.find((w) => String(w.id) === v)?.name ?? "창고")
+              }
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">창고: 전체</SelectItem>
+            {warehouses?.map((w) => (
+              <SelectItem key={w.id} value={String(w.id)}>
+                {w.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
       <Select
         value={value.status}
         onValueChange={(v) => onChange({ ...value, status: v as StockFilterValue["status"] })}

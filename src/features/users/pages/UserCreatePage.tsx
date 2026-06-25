@@ -19,8 +19,8 @@ export function UserCreatePage() {
         </p>
         <h1 className="mt-1 text-2xl font-bold">사용자 등록</h1>
       </div>
-      <section className="max-w-2xl rounded-lg border border-border/40 p-6">
-        <UserCreateForm onDone={toList} cancelLabel="목록으로" />
+      <section className="rounded-xl border border-border bg-card p-6 shadow-sm sm:p-8">
+        <UserCreateForm onDone={toList} cancelLabel="목록으로" variant="page" />
       </section>
     </div>
   );

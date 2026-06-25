@@ -52,7 +52,14 @@ const sections: MenuSection[] = [
           { to: "/items/new", label: "부품 추가", hqOnly: true },
         ],
       },
-      { to: "/vendors", label: "공급사 마스터", hqOnly: true },
+      {
+        label: "공급사 마스터",
+        hqOnly: true,
+        children: [
+          { to: "/vendors", label: "공급사 목록", hqOnly: true },
+          { to: "/vendors/new", label: "공급사 추가", hqOnly: true },
+        ],
+      },
       {
         label: "창고 마스터",
         children: [

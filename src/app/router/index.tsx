@@ -28,6 +28,7 @@ import { SalesOrderListPage } from "@/features/sales-orders/pages/SalesOrderList
 import { UserCreatePage } from "@/features/users/pages/UserCreatePage";
 import { UserListPage } from "@/features/users/pages/UserListPage";
 // [procurement] vendors 추가분 (병합 시 충돌 주의)
+import { VendorCreatePage } from "@/features/vendors/pages/VendorCreatePage";
 import { VendorDetailPage } from "@/features/vendors/pages/VendorDetailPage";
 import { VendorListPage } from "@/features/vendors/pages/VendorListPage";
 
@@ -60,6 +61,7 @@ export const router = createBrowserRouter([
           },
           // [procurement] vendors 추가분 (병합 시 충돌 주의)
           { path: "vendors", element: <VendorListPage /> },
+          { path: "vendors/new", element: <VendorCreatePage /> },
           { path: "vendors/:vendorCode", element: <VendorDetailPage /> },
           // [procurement] purchase-orders 추가분 (병합 시 충돌 주의)
           { path: "purchase-orders", element: <PurchaseRequestStatusPage /> },
