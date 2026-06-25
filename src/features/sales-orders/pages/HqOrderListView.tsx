@@ -41,7 +41,7 @@ function filterFromParams(params: URLSearchParams): SalesOrderFilterValue {
 }
 
 // 본사(ADMIN/HQ_*) 주문 목록.
-export function HqOrderListView() {
+export function HqOrderListView({ embedded = false }: { embedded?: boolean }) {
   const [searchParams] = useSearchParams();
   // 마운트 시 URL 쿼리파라미터(status/startDate/endDate/keyword)를 초기 필터로 읽는다.
   const [filter, setFilter] = useState<SalesOrderFilterValue>(() => filterFromParams(searchParams));
@@ -94,10 +94,12 @@ export function HqOrderListView() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <p className="text-sm text-muted-foreground">업무 › 판매 관리</p>
-        <h1 className="mt-1 text-2xl font-bold">지점 주문</h1>
-      </div>
+      {!embedded && (
+        <div>
+          <p className="text-sm text-muted-foreground">업무 › 판매 관리</p>
+          <h1 className="mt-1 text-2xl font-bold">지점 주문</h1>
+        </div>
+      )}
 
       <SalesOrderStatsCards cards={cards} isLoading={kpiLoading} />
 

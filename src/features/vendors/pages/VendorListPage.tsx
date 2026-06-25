@@ -76,7 +76,7 @@ export function VendorListPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">공통 정보 › 공급사</p>
+          <p className="text-sm text-muted-foreground">공통 정보 › 공급사 마스터 › 공급사 목록</p>
           <h1 className="mt-1 text-2xl font-bold">공급사 목록</h1>
         </div>
         <CreateVendorDialog

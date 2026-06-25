@@ -35,7 +35,7 @@ function readInitialFilter(params: URLSearchParams): OrderFilterValue {
   };
 }
 
-export function OrderListPage() {
+export function OrderListPage({ embedded = false }: { embedded?: boolean }) {
   const [searchParams] = useSearchParams();
   const [filter, setFilter] = useState<OrderFilterValue>(() => readInitialFilter(searchParams));
   const [page, setPage] = useState(1);
@@ -71,12 +71,12 @@ export function OrderListPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-start justify-between">
+      {!embedded && (
         <div>
           <p className="text-sm text-muted-foreground">업무 › 구매 관리 › 구매 요청 현황</p>
           <h1 className="mt-1 text-2xl font-bold">구매 주문</h1>
         </div>
-      </div>
+      )}
 
       <OrderStatsCards
         stats={data?.stats}
