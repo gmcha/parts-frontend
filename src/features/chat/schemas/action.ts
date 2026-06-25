@@ -31,6 +31,8 @@ const ALLOWED_EXACT = new Set<string>([
   "/items",
   "/warehouses",
   "/users",
+  // MY(개인) — 본인 작업 이력(필터는 ?category=&q=&from=&to=)
+  "/mypage/activities",
 ]);
 
 // 상세(detail-nav) 패턴 — id/code 단일 세그먼트만. 수정(/edit 등 2세그먼트 이상)은 일부러 제외.
