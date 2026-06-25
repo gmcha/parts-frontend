@@ -7,6 +7,7 @@ import { Pagination } from "@/components/common/Pagination";
 import { useRole } from "@/features/auth/hooks/useRole";
 
 import { useStockCounts, useStockList } from "../api/stocks";
+import { useWarehouseOptions } from "../api/warehouses";
 import { StockDetailPanel } from "../components/StockDetailPanel";
 import { StockFilters, type StockFilterValue } from "../components/StockFilters";
 import { StockSummaryCards } from "../components/StockSummaryCards";
@@ -26,7 +27,7 @@ const FILTER_INITIAL: StockFilterValue = {
 const STATUS_PARAMS: StockStatus[] = ["NORMAL", "SHORTAGE", "NONE"];
 
 export function StockListPage() {
-  const { isAdmin } = useRole();
+  const { user, isAdmin, isBranch } = useRole();
   const [searchParams] = useSearchParams();
   const initialStatus = searchParams.get("status");
   const [filter, setFilter] = useState<StockFilterValue>(() => ({
@@ -37,9 +38,18 @@ export function StockListPage() {
   }));
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<StockListItem | null>(null);
-  // 관리자: 본사/지점 탭에서 고른 창고로 조회. 비관리자: 기존 필터의 창고.
+  // 관리자: 본사/지점 탭에서 고른 창고로 조회.
   const [scope, setScope] = useState<ScopeWarehouse | undefined>(undefined);
-  const warehouseId = isAdmin ? scope?.id : filter.warehouseId;
+
+  // 지점 사용자: 어차피 자기 지점만 보므로 자기 창고로 고정·잠금(파생값, state 불필요).
+  const { data: whOptions } = useWarehouseOptions();
+  const branchWarehouseId =
+    isBranch && user?.tenancyCode
+      ? whOptions?.find((w) => w.code === user.tenancyCode)?.id
+      : undefined;
+  // 표시·조회용 유효 필터: 지점이면 창고를 자기 창고로 덮어쓴다.
+  const effectiveFilter = isBranch ? { ...filter, warehouseId: branchWarehouseId } : filter;
+  const warehouseId = isAdmin ? scope?.id : effectiveFilter.warehouseId;
 
   // branch/hq = 소속 전체 부족/품절, admin = 선택 창고 부족/품절.
   const { data: counts, isLoading: countsLoading } = useStockCounts(
@@ -108,10 +118,11 @@ export function StockListPage() {
       />
 
       <StockFilters
-        value={filter}
+        value={effectiveFilter}
         onChange={changeFilter}
         onReset={() => changeFilter(FILTER_INITIAL)}
         hideWarehouse={isAdmin}
+        lockWarehouse={isBranch}
       />
 
       <div

@@ -38,9 +38,10 @@ interface Props {
   onChange: (next: StockFilterValue) => void;
   onReset: () => void;
   hideWarehouse?: boolean; // 관리자: 창고는 본사/지점 탭에서 고르므로 자체 드롭다운 숨김
+  lockWarehouse?: boolean; // 지점: 자기 창고로 고정(변경 불가)
 }
 
-export function StockFilters({ value, onChange, onReset, hideWarehouse }: Props) {
+export function StockFilters({ value, onChange, onReset, hideWarehouse, lockWarehouse }: Props) {
   const { data: warehouses } = useWarehouseOptions();
   const isDirty =
     value.keyword !== "" ||
@@ -62,6 +63,7 @@ export function StockFilters({ value, onChange, onReset, hideWarehouse }: Props)
           onValueChange={(v) =>
             onChange({ ...value, warehouseId: v === "ALL" ? undefined : Number(v) })
           }
+          disabled={lockWarehouse}
         >
           <SelectTrigger className="w-40">
             <SelectValue>
