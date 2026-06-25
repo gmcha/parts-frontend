@@ -1,7 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronLeft, NotebookPen } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { type DefaultValues, useForm, useWatch } from "react-hook-form";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 
 import { FormSection } from "@/components/common/FormSection";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { CHAT_PREFILL_STATE_KEY } from "@/features/chat/schemas/action";
 import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useCreateItem } from "../api/itemMutations";
@@ -50,6 +52,39 @@ export function ItemCreatePage() {
 
   const category = useWatch({ control, name: "category" });
   const unit = useWatch({ control, name: "unit" });
+
+  // 챗봇 액션의 prefill(nav state)을 받아 폼을 채운다(마운트 1회). 사용자가 확인·수정 후 제출한다.
+  // sku는 신규 부품이라 사용자 입력 — prefill하지 않는다.
+  const location = useLocation();
+  const prefillApplied = useRef(false);
+  useEffect(() => {
+    if (prefillApplied.current) return;
+    const state = location.state as Record<string, unknown> | null;
+    const prefill = state?.[CHAT_PREFILL_STATE_KEY] as
+      | {
+          name?: string;
+          safetyStock?: number;
+          unitPrice?: number;
+          category?: string;
+          unit?: string;
+        }
+      | undefined;
+    if (!prefill) return;
+    // 카테고리·단위 선택지는 비동기 로드 — 매핑이 필요한데 아직 비어 있으면 로드 후 다시 시도한다.
+    const needsOptions = Boolean(prefill.category) || Boolean(prefill.unit);
+    if (needsOptions && categories.length === 0 && units.length === 0) return;
+    prefillApplied.current = true;
+    if (prefill.name) setValue("name", prefill.name);
+    if (typeof prefill.safetyStock === "number")
+      setValue("safetyStock", prefill.safetyStock, { shouldValidate: true });
+    if (typeof prefill.unitPrice === "number")
+      setValue("unitPrice", prefill.unitPrice, { shouldValidate: true });
+    // 카테고리·단위는 서버 선택지에 있는 값일 때만 세팅(없으면 사용자가 드롭다운에서 직접 선택).
+    if (prefill.category && categories.includes(prefill.category))
+      setValue("category", prefill.category, { shouldValidate: true });
+    if (prefill.unit && units.includes(prefill.unit))
+      setValue("unit", prefill.unit, { shouldValidate: true });
+  }, [location.state, setValue, categories, units]);
 
   const onSubmit = handleSubmit(async (values) => {
     try {

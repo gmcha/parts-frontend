@@ -1,5 +1,6 @@
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 
 import { Pagination } from "@/components/common/Pagination";
 
@@ -7,6 +8,7 @@ import { DEFAULT_ORDER_SORT, useOrders } from "../api/orders";
 import { OrderFilters, type OrderFilterValue } from "../components/OrderFilters";
 import { OrderStatsCards } from "../components/OrderStatsCards";
 import { OrderTable } from "../components/OrderTable";
+import { orderStatusSchema } from "../schemas/order";
 
 const PAGE_SIZE = 8;
 const INITIAL: OrderFilterValue = {
@@ -17,9 +19,36 @@ const INITIAL: OrderFilterValue = {
   sort: DEFAULT_ORDER_SORT,
 };
 
+// 쿼리파라미터에서 초기 필터를 읽는다. 잘못된 status는 무시하고 기본값으로 폴백.
+function readInitialFilter(params: URLSearchParams): OrderFilterValue {
+  const statusParam = params.get("status");
+  const status = orderStatusSchema.safeParse(statusParam).success
+    ? (statusParam as OrderFilterValue["status"])
+    : INITIAL.status;
+
+  return {
+    ...INITIAL,
+    keyword: params.get("keyword") ?? INITIAL.keyword,
+    status,
+    fromDate: params.get("fromDate") ?? INITIAL.fromDate,
+    toDate: params.get("toDate") ?? INITIAL.toDate,
+  };
+}
+
 export function OrderListPage({ embedded = false }: { embedded?: boolean }) {
-  const [filter, setFilter] = useState<OrderFilterValue>(INITIAL);
+  const [searchParams] = useSearchParams();
+  const [filter, setFilter] = useState<OrderFilterValue>(() => readInitialFilter(searchParams));
   const [page, setPage] = useState(1);
+
+  // 같은 라우트에 머문 채 URL 쿼리만 바뀌면(예: 챗봇이 다른 필터로 navigate) lazy initializer는
+  // 재실행되지 않으므로, 렌더 중 직전 searchParams와 비교해 필터를 다시 읽어 동기화하고 1페이지로 리셋한다(React 권장 패턴).
+  // 수동 필터 변경은 URL을 건드리지 않아(searchParams 참조 동일) 덮어쓰지 않는다.
+  const [prevSearch, setPrevSearch] = useState(searchParams);
+  if (prevSearch !== searchParams) {
+    setPrevSearch(searchParams);
+    setFilter(readInitialFilter(searchParams));
+    setPage(1);
+  }
 
   const { data, isLoading, isFetching, refetch } = useOrders({
     ...filter,

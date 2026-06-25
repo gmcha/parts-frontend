@@ -1,12 +1,15 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check } from "lucide-react";
-import { FormProvider, useForm, useWatch } from "react-hook-form";
+import { useCallback, useEffect, useRef } from "react";
+import { FormProvider, useFieldArray, useForm, useWatch } from "react-hook-form";
+import { useLocation } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
+import { CHAT_PREFILL_STATE_KEY } from "@/features/chat/schemas/action";
 import { getApiErrorMessage } from "@/lib/apiError";
 
-import { useCreateForm } from "../api/salesOrders";
+import { fetchFormItem, useCreateForm } from "../api/salesOrders";
 import { useConsumeStock } from "../api/stockConsume";
 import { MAX_LINES, ShipmentFormLines } from "../components/ShipmentFormLines";
 import { useSalesUser } from "../hooks/useSalesUser";
@@ -63,12 +66,71 @@ export function BranchShipmentPage({
     control,
     handleSubmit,
     reset,
+    setValue,
+    getValues,
     formState: { errors },
   } = form;
+
+  const { replace } = useFieldArray({ control, name: "lines" });
 
   const lines = useWatch({ control, name: "lines" });
   const filled = (lines ?? []).filter((l) => l.sku.trim());
   const totalQty = filled.reduce((sum, l) => sum + (Number(l.qty) || 0), 0);
+  const warehouseCode = warehouse?.code;
+
+  // 라인 추가 후 폼 BFF로 내 지점 재고(현재고·안전재고·레벨)를 보강한다.
+  // sku 일치만 확인하고 덮어쓰며, 그 사이 라인이 바뀌었으면 건너뛴다.
+  const enrich = useCallback(
+    async (sku: string) => {
+      if (!warehouseCode) return;
+      try {
+        const r = await fetchFormItem(sku, warehouseCode);
+        const idx = getValues("lines").findIndex((l) => l.sku === sku);
+        if (idx < 0) return; // 그 사이 삭제됨
+        setValue(`lines.${idx}.name`, r.name);
+        setValue(`lines.${idx}.unit`, r.unit);
+        setValue(`lines.${idx}.currentStock`, r.currentStock);
+        setValue(`lines.${idx}.safetyStock`, r.safetyStock);
+        setValue(`lines.${idx}.stockLevel`, r.stockLevel);
+      } catch {
+        // 조회 실패 시 기본 정보만 유지
+      }
+    },
+    [warehouseCode, getValues, setValue],
+  );
+
+  // 챗봇 액션의 prefill(nav state)을 받아 요청 품목을 채운다. 보강(enrich)에 창고가 필요하므로 창고 로드 후 1회 적용.
+  const location = useLocation();
+  const prefillApplied = useRef(false);
+  useEffect(() => {
+    if (prefillApplied.current || !warehouseCode) return;
+    const state = location.state as Record<string, unknown> | null;
+    const prefill = state?.[CHAT_PREFILL_STATE_KEY] as
+      | { items?: { sku: string; qty: number }[] }
+      | undefined;
+    if (!prefill) return;
+    prefillApplied.current = true;
+    // 중복 SKU는 수량을 합쳐 단일 라인으로(제출 시 mergeBySku와 동일 원칙) — enrich가 sku로 첫 인덱스만 찾으므로
+    // 중복이 있으면 뒤 라인 보강이 누락된다. 미리 합쳐 SKU를 유일하게 만든다.
+    const bySku = new Map<string, number>();
+    for (const it of prefill.items ?? []) bySku.set(it.sku, (bySku.get(it.sku) ?? 0) + it.qty);
+    const items = Array.from(bySku, ([sku, qty]) => ({ sku, qty })).slice(0, MAX_LINES);
+    if (items.length === 0) return;
+    replace(
+      items.map((it) => ({
+        sku: it.sku,
+        name: "",
+        unit: "",
+        qty: it.qty,
+        unitPrice: 0,
+        currentStock: null,
+        safetyStock: null,
+        stockLevel: null,
+      })),
+    );
+    // sku만 채운 라인을 폼 BFF로 품명·재고 보강(SKU가 유일하므로 enrich 인덱스 모호 없음).
+    items.forEach((it) => void enrich(it.sku));
+  }, [warehouseCode, location.state, replace, enrich]);
 
   // zod 검증 통과 후 — 모든 라인이 유효하므로 같은 sku만 합산해 전송한다.
   const submit = handleSubmit(async (values) => {
