@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { StatCard } from "@/components/common/StatCard";
+import { useSession } from "@/features/auth/api/session";
 import { useStockCounts } from "@/features/inventory/api/stocks";
 
 import {
@@ -29,15 +30,21 @@ export function HqDashboardPage({
   warehouseCode?: string;
 }) {
   const navigate = useNavigate();
+  // 본사 스태프(HQ+STAFF)는 할 일 탭을 '입고 처리'만 본다. 매니저·관리자는 전부.
+  const { data: sessionUser } = useSession();
+  const isHqStaff = sessionUser?.tenancyType === "HQ" && sessionUser?.role === "STAFF";
   const [tab, setTab] = useState<HqTodoUiTab>("PURCHASE_APPROVAL");
+  // 스태프는 다른 탭이 없으므로 항상 입고 처리로 강제.
+  const activeTab: HqTodoUiTab = isHqStaff ? "RECEIVING_PENDING" : tab;
   // 본사 KPI·할 일 모두 선택 창고 기준(전체=warehouseCode 미지정 → 백엔드 전역 집계).
   const { data: po } = usePoStats(warehouseCode);
   const { data: so } = useSoStats(warehouseCode);
   // 재고만 전체 시 scope=HQ로 한정(전사 아님). 특정 창고면 warehouseCode만.
   const { data: stockCounts } = useStockCounts(warehouseCode, warehouseCode ? undefined : "HQ");
   // PO 할 일 한 호출이 두 탭 카운트를 함께 주므로, 판매 탭일 때도 PURCHASE_APPROVAL로 카운트를 받아둔다.
-  const isSales = tab === "SALES_APPROVAL";
-  const poTab: HqTodoTab = tab === "RECEIVING_PENDING" ? "RECEIVING_PENDING" : "PURCHASE_APPROVAL";
+  const isSales = activeTab === "SALES_APPROVAL";
+  const poTab: HqTodoTab =
+    activeTab === "RECEIVING_PENDING" ? "RECEIVING_PENDING" : "PURCHASE_APPROVAL";
   const { data: poTodos, isLoading: poLoading } = useHqTodos(poTab, 8, warehouseCode);
   const { data: salesTodos, isLoading: salesLoading } = useHqSalesTodos(8, warehouseCode);
   // 전체면 scope=HQ로 본사 전체 활동 합산, 특정 창고면 그 창고.
@@ -79,13 +86,21 @@ export function HqDashboardPage({
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <TodoList
-          totalCount={purchaseApprovalCount + receivingPendingCount + salesApprovalCount}
-          tabs={[
-            { key: "PURCHASE_APPROVAL", label: "구매 승인", count: purchaseApprovalCount },
-            { key: "RECEIVING_PENDING", label: "입고 처리", count: receivingPendingCount },
-            { key: "SALES_APPROVAL", label: "판매 승인", count: salesApprovalCount },
-          ]}
-          activeKey={tab}
+          totalCount={
+            isHqStaff
+              ? receivingPendingCount
+              : purchaseApprovalCount + receivingPendingCount + salesApprovalCount
+          }
+          tabs={
+            isHqStaff
+              ? [{ key: "RECEIVING_PENDING", label: "입고 처리", count: receivingPendingCount }]
+              : [
+                  { key: "PURCHASE_APPROVAL", label: "구매 승인", count: purchaseApprovalCount },
+                  { key: "RECEIVING_PENDING", label: "입고 처리", count: receivingPendingCount },
+                  { key: "SALES_APPROVAL", label: "판매 승인", count: salesApprovalCount },
+                ]
+          }
+          activeKey={activeTab}
           onTab={(k) => setTab(k as HqTodoUiTab)}
           items={todoItems ?? []}
           loading={todoLoading}
