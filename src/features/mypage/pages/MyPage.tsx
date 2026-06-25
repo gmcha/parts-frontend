@@ -5,8 +5,6 @@ import { markPasswordChangePending } from "@/features/auth/api/logout";
 import { useSession } from "@/features/auth/api/session";
 import { LOGIN_URL } from "@/lib/axios";
 
-import { ACTION_LABEL, CATEGORY_BADGE, useMyActivities } from "../api/activities";
-
 // 게이트웨이 인증 진입점에 kc_action=UPDATE_PASSWORD를 실어 보낸다.
 // 게이트웨이가 Keycloak 인증요청에 이 액션을 주입(PKCE는 Spring이 처리) → 비번 변경 화면 직행.
 const CHANGE_PASSWORD_URL = `${LOGIN_URL}?kc_action=UPDATE_PASSWORD`;
@@ -15,9 +13,6 @@ const DASH = "—";
 
 function fmtDate(iso: string) {
   return iso.slice(0, 10);
-}
-function fmtDateTime(iso: string) {
-  return iso.slice(0, 16).replace("T", " ");
 }
 
 function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
@@ -31,7 +26,6 @@ function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
 
 export function MyPage() {
   const { data: user, isLoading } = useSession();
-  const { data: activities, isLoading: actLoading } = useMyActivities(5);
 
   const goChangePassword = () => {
     // 변경 후 복귀하면 앱이 강제 로그아웃하도록 예약(main.tsx에서 감지).
@@ -91,48 +85,6 @@ export function MyPage() {
           <Lock className="size-4" />
           비밀번호 변경
         </Button>
-      </section>
-
-      {/* 작업 이력 */}
-      <section className="rounded-lg border border-border/40">
-        <div className="flex items-center justify-between px-6 py-4">
-          <p className="text-sm font-medium text-muted-foreground">작업 이력</p>
-          <span className="text-xs text-muted-foreground">최근 5건</span>
-        </div>
-        <div className="divide-y">
-          {actLoading ? (
-            <div className="px-6 py-10 text-center text-sm text-muted-foreground">불러오는 중…</div>
-          ) : activities && activities.content.length > 0 ? (
-            activities.content.map((a) => (
-              <div
-                key={`${a.targetCode ?? a.items[0]?.activityId}-${a.action}-${a.createdAt}`}
-                className="flex items-center gap-4 px-6 py-3"
-              >
-                <span className="w-36 shrink-0 text-sm text-muted-foreground">
-                  {fmtDateTime(a.createdAt)}
-                </span>
-                <span
-                  className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-medium ${CATEGORY_BADGE[a.category] ?? "bg-muted text-muted-foreground"}`}
-                >
-                  {ACTION_LABEL[a.action] ?? a.action}
-                </span>
-                <span className="truncate text-sm">
-                  {a.targetCode ?? a.items[0]?.itemName ?? DASH}
-                  {a.items.length > 1 && (
-                    <span className="text-muted-foreground"> 외 {a.items.length - 1}건</span>
-                  )}
-                  {a.totalQuantity != null && (
-                    <span className="text-muted-foreground"> · {a.totalQuantity}</span>
-                  )}
-                </span>
-              </div>
-            ))
-          ) : (
-            <div className="px-6 py-10 text-center text-sm text-muted-foreground">
-              작업 이력이 없습니다.
-            </div>
-          )}
-        </div>
       </section>
     </div>
   );
