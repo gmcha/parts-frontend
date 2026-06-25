@@ -76,7 +76,7 @@ const sections: MenuSection[] = [
         label: "사용자",
         adminOnly: true,
         children: [
-          { to: "/users", label: "사용자 조회" },
+          { to: "/users", label: "사용자 목록" },
           { to: "/users/new", label: "사용자 등록" },
         ],
       },
