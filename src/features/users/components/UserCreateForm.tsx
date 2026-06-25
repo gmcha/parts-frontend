@@ -16,15 +16,25 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CHAT_PREFILL_STATE_KEY } from "@/features/chat/schemas/action";
-import { useWarehouseOptions } from "@/features/inventory/api/warehouses";
+import { useWarehouses } from "@/features/inventory/api/warehouses";
 
 import { type CreateUserResult, useCreateUser } from "../api/users";
-import { type CreateUserInput, createUserSchema, userRoleSchema } from "../schemas/user";
+import {
+  type CreateUserInput,
+  createUserSchema,
+  USER_ROLE_LABEL,
+  userRoleSchema,
+} from "../schemas/user";
 
 // Role은 백엔드 enum과 중복하지 않도록 스키마에서 파생(단일 소스).
 const ROLES = userRoleSchema.options;
 // 직급은 백엔드에서 free-form 문자열이라 검증 enum이 없다. 입력 편의용 UI 목록.
 const POSITIONS = ["사원", "주임", "대리", "과장", "차장", "부장", "이사"] as const;
+
+// 역할 → 소속 창고 유형. 본사(ADMIN·HQ_*)=HQ, 지점(BRANCH_*)=DEALER.
+function warehouseTypeOfRole(role: CreateUserInput["role"]): "HQ" | "DEALER" {
+  return role.startsWith("BRANCH") ? "DEALER" : "HQ";
+}
 
 const DEFAULT: CreateUserInput = {
   employeeNumber: "",
@@ -66,8 +76,10 @@ export function UserCreateForm({
   const [copyFailed, setCopyFailed] = useState(false);
   const { mutateAsync, isPending } = useCreateUser();
   // 소속(tenancyCode) == 창고코드. 창고 마스터에서 전체 지점·본사를 받아 "지점명(코드)"로 노출.
-  const { data: warehouses = [] } = useWarehouseOptions();
-  const tenancyOptions = warehouses.map((w) => w.code);
+  // 역할↔소속 유형 필터를 위해 type을 가진 전체 창고(useWarehouses)를 쓴다(경량 options엔 type 없음).
+  const { data: allWarehouses = [] } = useWarehouses();
+  const activeWarehouses = allWarehouses.filter((w) => w.active);
+  const tenancyCodes = activeWarehouses.map((w) => w.code);
 
   const {
     register,
@@ -85,6 +97,20 @@ export function UserCreateForm({
   const tenancyCode = useWatch({ control, name: "tenancyCode" });
   const position = useWatch({ control, name: "position" });
   const pwMode = useWatch({ control, name: "pwMode" });
+
+  // 역할 → 소속 단방향 필터. 역할은 항상 전체(ADMIN 포함) 선택 가능하게 두고,
+  // 소속 목록만 역할 유형(본사/지점)에 맞춰 좁힌다. 역할을 바꾸면 안 맞는 소속만 비운다.
+  // (양쪽을 다 잠그면 지점 → 본사 전환이 막혀 데드락 → 소속 한쪽만 필터)
+  const selectedWarehouse = activeWarehouses.find((w) => w.code === tenancyCode);
+  const warehouseChoices = activeWarehouses.filter((w) => w.type === warehouseTypeOfRole(role));
+
+  // 역할 변경 — 유형이 바뀌어 현재 소속이 안 맞으면 소속을 비운다.
+  const changeRole = (next: CreateUserInput["role"]) => {
+    setValue("role", next, { shouldValidate: true });
+    if (selectedWarehouse && selectedWarehouse.type !== warehouseTypeOfRole(next)) {
+      setValue("tenancyCode", "", { shouldValidate: true });
+    }
+  };
 
   // 챗봇 액션의 prefill(nav state)을 받아 폼을 채운다(마운트 1회). 비밀번호는 절대 채우지 않는다.
   const location = useLocation();
@@ -104,14 +130,14 @@ export function UserCreateForm({
       | undefined;
     if (!prefill) return;
     // 소속 옵션은 비동기로 늦게 도착할 수 있어, tenancyCode가 있으면 옵션이 채워질 때까지 적용을 미룬다.
-    if (prefill.tenancyCode && tenancyOptions.length === 0) return;
+    if (prefill.tenancyCode && tenancyCodes.length === 0) return;
     prefillApplied.current = true;
     // 자유 텍스트 필드는 present하면 그대로 채운다.
     if (prefill.employeeNumber) setValue("employeeNumber", prefill.employeeNumber);
     if (prefill.name) setValue("name", prefill.name);
     if (prefill.email) setValue("email", prefill.email);
     // 드롭다운 필드는 유효한 선택지일 때만 채운다(아니면 기본값 유지).
-    if (prefill.tenancyCode && tenancyOptions.includes(prefill.tenancyCode)) {
+    if (prefill.tenancyCode && tenancyCodes.includes(prefill.tenancyCode)) {
       setValue("tenancyCode", prefill.tenancyCode, { shouldValidate: true });
     }
     if (prefill.role && (ROLES as readonly string[]).includes(prefill.role)) {
@@ -120,7 +146,7 @@ export function UserCreateForm({
     if (prefill.position && (POSITIONS as readonly string[]).includes(prefill.position)) {
       setValue("position", prefill.position);
     }
-  }, [location.state, setValue, tenancyOptions]);
+  }, [location.state, setValue, tenancyCodes]);
 
   const onSubmit = async (values: CreateUserInput) => {
     try {
@@ -227,7 +253,7 @@ export function UserCreateForm({
             <SelectValue placeholder="소속 선택" />
           </SelectTrigger>
           <SelectContent>
-            {warehouses.map((w) => (
+            {warehouseChoices.map((w) => (
               <SelectItem key={w.code} value={w.code}>
                 {w.name} ({w.code})
               </SelectItem>
@@ -238,19 +264,14 @@ export function UserCreateForm({
       </Field>
       <Field>
         <FieldLabel>Role *</FieldLabel>
-        <Select
-          value={role}
-          onValueChange={(v) =>
-            setValue("role", v as CreateUserInput["role"], { shouldValidate: true })
-          }
-        >
+        <Select value={role} onValueChange={(v) => changeRole(v as CreateUserInput["role"])}>
           <SelectTrigger className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {ROLES.map((r) => (
               <SelectItem key={r} value={r}>
-                {r}
+                {USER_ROLE_LABEL[r]}
               </SelectItem>
             ))}
           </SelectContent>
