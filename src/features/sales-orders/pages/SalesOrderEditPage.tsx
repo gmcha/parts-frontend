@@ -182,7 +182,7 @@ export function SalesOrderEditPage() {
           </Button>
           <Button type="submit" variant="outline" className="gap-1.5" disabled={busy}>
             <Save className="size-4" />
-            {update.isPending ? "저장 중…" : "임시저장"}
+            {update.isPending ? "저장 중…" : "저장"}
           </Button>
           {isBranchManager && (
             <Button type="button" className="gap-1.5" disabled={busy} onClick={submitRequest}>
