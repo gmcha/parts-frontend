@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { useRole } from "@/features/auth/hooks/useRole";
@@ -20,6 +20,27 @@ const DASH = "—";
 const todayStr = () => new Date().toLocaleDateString("sv-SE");
 const daysAgoStr = (d: number) => new Date(Date.now() - d * 86_400_000).toLocaleDateString("sv-SE");
 
+// 챗봇/딥링크에서 ?category=&q=&from=&to= 로 넘어오면 그 조건으로 시작. 잘못된 값은 기본값 폴백.
+type FormState = { category: string; q: string; from: string; to: string };
+function initialFormFrom(params: URLSearchParams): FormState {
+  const category = params.get("category");
+  return {
+    category: category && CATEGORY_LABEL[category] ? category : "ALL",
+    q: params.get("q") ?? "",
+    from: params.get("from") || daysAgoStr(29),
+    to: params.get("to") || todayStr(),
+  };
+}
+// 폼값 → 적용 필터(category=ALL이면 미지정).
+function appliedFrom(f: FormState): ActivityHistoryFilter {
+  return {
+    category: f.category === "ALL" ? undefined : f.category,
+    q: f.q.trim() || undefined,
+    from: f.from || undefined,
+    to: f.to || undefined,
+  };
+}
+
 const fieldClass =
   "h-9 rounded-md border border-border/60 bg-transparent px-3 text-sm outline-none focus:border-primary";
 
@@ -37,27 +58,34 @@ export function MyActivityHistoryPage() {
       label: CATEGORY_LABEL[c] ?? c,
     })),
   ];
-  const [category, setCategory] = useState("ALL");
-  const [q, setQ] = useState("");
-  const [from, setFrom] = useState(() => daysAgoStr(29));
-  const [to, setTo] = useState(() => todayStr());
-  const [applied, setApplied] = useState<ActivityHistoryFilter>(() => ({
-    from: daysAgoStr(29),
-    to: todayStr(),
-  }));
+  // 딥링크 파라미터로 폼·적용 필터를 초기화한다(챗봇이 카테고리·기간을 지정해 보낼 수 있음).
+  const [searchParams] = useSearchParams();
+  const init = initialFormFrom(searchParams);
+  const [category, setCategory] = useState(init.category);
+  const [q, setQ] = useState(init.q);
+  const [from, setFrom] = useState(init.from);
+  const [to, setTo] = useState(init.to);
+  const [applied, setApplied] = useState<ActivityHistoryFilter>(() => appliedFrom(init));
+
+  // 같은 라우트에 머문 채 쿼리만 바뀌면 lazy init이 재실행되지 않아 stale → 렌더 중 동기화.
+  // (수동 필터 변경은 URL을 안 건드리므로 덮어쓰이지 않는다. 이 repo eslint은 useEffect setState 금지.)
+  const [syncedParams, setSyncedParams] = useState(searchParams);
+  if (syncedParams !== searchParams) {
+    setSyncedParams(searchParams);
+    const f = initialFormFrom(searchParams);
+    setCategory(f.category);
+    setQ(f.q);
+    setFrom(f.from);
+    setTo(f.to);
+    setApplied(appliedFrom(f));
+  }
 
   const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useMyActivityHistory(applied);
 
   const groups = data?.pages.flatMap((p) => p.content) ?? [];
 
-  const apply = () =>
-    setApplied({
-      category: category === "ALL" ? undefined : category,
-      q: q.trim() || undefined,
-      from: from || undefined,
-      to: to || undefined,
-    });
+  const apply = () => setApplied(appliedFrom({ category, q, from, to }));
 
   const reset = () => {
     setCategory("ALL");
