@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
 import { Button } from "@/components/ui/button";
+import { useSalesUser } from "@/features/sales-orders/hooks/useSalesUser";
 import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useConfirmOrder } from "../api/orderMutations";
@@ -50,6 +51,8 @@ export function OrderDetailPage() {
   const navigate = useNavigate();
   const { data, isLoading } = useOrder(id);
   const { mutate: confirmOrder, isPending: isConfirming, error: confirmError } = useConfirmOrder();
+  // 구매 승인·거절은 승인 권한자(ADMIN·HQ_MANAGER)만. 본사 스태프(HQ_STAFF)에겐 노출하지 않는다.
+  const { isHqApprover } = useSalesUser();
   const [cancelOpen, setCancelOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
@@ -125,7 +128,7 @@ export function OrderDetailPage() {
                 발주 취소
               </Button>
             )}
-            {isDraft && (
+            {isDraft && isHqApprover && (
               <Button
                 variant="outline"
                 className="gap-1.5 border-amber-300 text-amber-700 hover:bg-amber-50 hover:text-amber-800"
@@ -135,7 +138,7 @@ export function OrderDetailPage() {
                 구매 승인 거절
               </Button>
             )}
-            {isDraft && (
+            {isDraft && isHqApprover && (
               <Button className="gap-1.5" disabled={isConfirming} onClick={() => confirmOrder(id)}>
                 <Check className="size-4" />
                 {isConfirming ? "승인 중…" : "구매 승인"}

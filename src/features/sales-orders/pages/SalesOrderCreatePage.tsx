@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronLeft, Maximize2, Minimize2, Save, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router";
 
@@ -206,8 +206,16 @@ export function SalesOrderCreatePage() {
     );
   }
 
+  // 품목 검색·수량 입력 등에서 Enter로 폼이 암묵 제출(자동 저장)되는 것을 막는다.
+  // 저장은 '저장' 버튼으로만. 메모(textarea) 줄바꿈과 콤보박스 항목 선택(Enter)은 그대로 둔다.
+  const blockEnterSubmit = (e: KeyboardEvent<HTMLFormElement>) => {
+    if (e.key === "Enter" && (e.target as HTMLElement).tagName !== "TEXTAREA") {
+      e.preventDefault();
+    }
+  };
+
   return (
-    <form onSubmit={submit} className="flex flex-col gap-6">
+    <form onSubmit={submit} onKeyDown={blockEnterSubmit} className="flex flex-col gap-6">
       {/* 헤더 */}
       <div className="flex items-start justify-between">
         <div>
