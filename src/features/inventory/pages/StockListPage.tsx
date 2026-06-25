@@ -143,8 +143,7 @@ export function StockListPage() {
           {adminAll ? (
             // 통합(전체) 보기 — 목록 API가 소속 scope를 못 받아 위 집계 카드만 통합 노출.
             <div className="p-10 text-center text-sm text-muted-foreground">
-              {scope?.tab === "HQ" ? "본사" : "지점"} 통합 집계입니다. 개별 재고 목록은 위
-              드롭다운에서 창고를 선택하세요.
+              목록은 창고를 선택하면 표시됩니다.
             </div>
           ) : (
             <>

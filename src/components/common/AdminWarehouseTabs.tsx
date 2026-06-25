@@ -91,14 +91,14 @@ export function AdminWarehouseTabs({
             <SelectValue>
               {(v: string) =>
                 v === ALL
-                  ? "전체 (통합)"
+                  ? "전체"
                   : (list.find((w) => w.code === v)?.name ??
                     (isLoading ? "불러오는 중…" : isError ? "로드 실패" : "창고 없음"))
               }
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {allowAllOption && <SelectItem value={ALL}>전체 (통합)</SelectItem>}
+            {allowAllOption && <SelectItem value={ALL}>전체</SelectItem>}
             {list.map((w) => (
               <SelectItem key={w.code} value={w.code}>
                 {w.name}
