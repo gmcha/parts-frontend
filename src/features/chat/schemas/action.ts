@@ -31,7 +31,8 @@ const ALLOWED_EXACT = new Set<string>([
   "/items",
   "/warehouses",
   "/users",
-  // MY(개인) — 본인 작업 이력(필터는 ?category=&q=&from=&to=)
+  // MY(개인) — 나의 할 일(쿼리 없음)·작업 이력(필터는 ?category=&q=&from=&to=)
+  "/mypage/todos",
   "/mypage/activities",
 ]);
 
