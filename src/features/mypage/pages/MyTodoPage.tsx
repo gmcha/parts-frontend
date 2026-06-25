@@ -1,11 +1,13 @@
 import {
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   ClipboardCheck,
   type LucideIcon,
   PackageCheck,
   ShoppingCart,
 } from "lucide-react";
+import { useState } from "react";
 import { useNavigate } from "react-router";
 
 import { useSession } from "@/features/auth/api/session";
@@ -17,8 +19,11 @@ import {
   useHqTodos,
 } from "@/features/dashboard/api/dashboard";
 
-// 대시보드 할 일은 탭으로 전환하지만, 이 페이지는 분류마다 카드 섹션으로 나눠 전부 펼쳐 보여준다.
+// 대시보드 할 일은 탭으로 전환하지만, 이 페이지는 분류마다 카드 섹션으로 나눠 보여준다.
+// SIZE: 한 번에 받는 건수. procurement /dashboard/hq/todos가 size ≤ 20만 허용(@Max 20)이라 20이 상한.
+// PREVIEW: 접힘 시 미리 보일 건수.
 const SIZE = 20;
+const PREVIEW = 5;
 
 // 여기서 SO 상세로 들어가면 상세의 뒤로 가기·브레드크럼이 목록 대신 이 페이지로 돌아오도록
 // 진입 경로를 라우터 state로 넘긴다. (useSoNav가 soNavFrom을 읽어 오버라이드)
@@ -147,6 +152,9 @@ function TodoSection({
   showBranch?: boolean;
 }) {
   const c = ACCENT[accent];
+  const [expanded, setExpanded] = useState(false);
+  const shown = expanded ? items : items.slice(0, PREVIEW);
+  const moreCount = items.length - PREVIEW;
   return (
     <section className="overflow-hidden rounded-xl border border-border/50 bg-card/40">
       <div className="flex items-center gap-3 border-b border-border/50 px-5 py-3.5">
@@ -168,16 +176,30 @@ function TodoSection({
           <p className="text-sm text-muted-foreground">처리할 항목이 없습니다</p>
         </div>
       ) : (
-        <div className="divide-y divide-border/50">
-          {items.map((it) => (
-            <TodoRow
-              key={it.requestNo}
-              it={it}
-              showBranch={showBranch}
-              onClick={() => onItemClick(it.requestNo)}
-            />
-          ))}
-        </div>
+        <>
+          <div className="divide-y divide-border/50">
+            {shown.map((it) => (
+              <TodoRow
+                key={it.requestNo}
+                it={it}
+                showBranch={showBranch}
+                onClick={() => onItemClick(it.requestNo)}
+              />
+            ))}
+          </div>
+          {moreCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              className="flex w-full items-center justify-center gap-1 border-t border-border/50 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-muted/40"
+            >
+              {expanded ? "접기" : `+${moreCount}건 더 보기`}
+              <ChevronDown
+                className={`size-4 transition-transform ${expanded ? "rotate-180" : ""}`}
+              />
+            </button>
+          )}
+        </>
       )}
     </section>
   );
