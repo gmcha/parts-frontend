@@ -2,26 +2,23 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
+import { useRole } from "@/features/auth/hooks/useRole";
 
 import {
   ACTION_LABEL,
   type Activity,
   type ActivityHistoryFilter,
+  BRANCH_CATEGORIES,
   CATEGORY_BADGE,
   CATEGORY_LABEL,
   fmtKst,
+  HQ_CATEGORIES,
   useMyActivityHistory,
 } from "../api/activities";
 
 const DASH = "—";
 const todayStr = () => new Date().toLocaleDateString("sv-SE");
 const daysAgoStr = (d: number) => new Date(Date.now() - d * 86_400_000).toLocaleDateString("sv-SE");
-
-// 구분 필터 — 실제 ActivityCategory 전부. 라벨은 activities.ts의 CATEGORY_LABEL과 동기화.
-const CATEGORY_OPTIONS = [
-  { value: "ALL", label: "전체" },
-  ...Object.entries(CATEGORY_LABEL).map(([value, label]) => ({ value, label })),
-];
 
 const fieldClass =
   "h-9 rounded-md border border-border/60 bg-transparent px-3 text-sm outline-none focus:border-primary";
@@ -31,6 +28,15 @@ const COL_TEMPLATE = "grid-cols-[10rem_6rem_minmax(7rem,11rem)_minmax(8rem,1fr)_
 
 export function MyActivityHistoryPage() {
   const navigate = useNavigate();
+  const { isBranch } = useRole();
+  // 지점은 본인이 생성 못 하는 구분(발주·공급사·재고 조정·창고·사용자)을 숨긴다.
+  const categoryOptions = [
+    { value: "ALL", label: "전체" },
+    ...(isBranch ? BRANCH_CATEGORIES : HQ_CATEGORIES).map((c) => ({
+      value: c,
+      label: CATEGORY_LABEL[c] ?? c,
+    })),
+  ];
   const [category, setCategory] = useState("ALL");
   const [q, setQ] = useState("");
   const [from, setFrom] = useState(() => daysAgoStr(29));
@@ -81,7 +87,7 @@ export function MyActivityHistoryPage() {
             onChange={(e) => setCategory(e.target.value)}
             className={`${fieldClass} w-32`}
           >
-            {CATEGORY_OPTIONS.map((o) => (
+            {categoryOptions.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
               </option>

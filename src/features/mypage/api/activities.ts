@@ -91,6 +91,24 @@ export const CATEGORY_LABEL: Record<string, string> = {
   USER: "사용자",
 };
 
+/**
+ * tenancy별 노출할 작업 구분 — 본인이 생성 가능한 ActivityCategory만 보여 빈 필터를 줄인다.
+ * 지점: 구매 주문(SO)·입고(지점입고)·출고(소비)만. 재고 조정·창고·발주·공급사·사용자는 본사/관리자 권한.
+ *   (근거: Inventory StockController @PreAuthorize — adjust=HQ_MANAGER/ADMIN, consume/branch-inbound=BRANCH_*)
+ * 본사·관리자: 전체.
+ */
+export const HQ_CATEGORIES = [
+  "PO",
+  "SO",
+  "INBOUND",
+  "OUTBOUND",
+  "STOCK",
+  "VENDOR",
+  "WAREHOUSE",
+  "USER",
+];
+export const BRANCH_CATEGORIES = ["SO", "INBOUND", "OUTBOUND"];
+
 /** 나의 작업 이력 (최신순 커서 페이지). 마이페이지는 최근 size건만 본다. */
 export function useMyActivities(size = 5) {
   return useQuery({
