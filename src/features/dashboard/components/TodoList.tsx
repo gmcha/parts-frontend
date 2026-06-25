@@ -1,4 +1,5 @@
 import { ChevronRight } from "lucide-react";
+import { useRef } from "react";
 
 export interface TodoItem {
   requestNo: string;
@@ -36,15 +37,24 @@ export function TodoList({
   showBranch = true,
   onItemClick,
 }: Props) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  // 탭 전환 시 할 일 목록을 화면 상단으로 올려 아래 항목까지 한 번에 보이게.
+  const selectTab = (key: string) => {
+    onTab(key);
+    // rAF로 리렌더 커밋 후 실행 — smooth 끊김 방지.
+    requestAnimationFrame(() =>
+      rootRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  };
   return (
-    <div className="rounded-lg border border-border/40">
+    <div ref={rootRef} className="scroll-mt-4 rounded-lg border border-border/40">
       <div className="flex items-center justify-between px-5 py-4">
         <p className="text-sm font-medium">
           할 일 <span className="ml-1 text-muted-foreground">총 {totalCount}건</span>
         </p>
         <div className="flex gap-1">
           {tabs.map((t) => (
-            <Tab key={t.key} active={t.key === activeKey} onClick={() => onTab(t.key)}>
+            <Tab key={t.key} active={t.key === activeKey} onClick={() => selectTab(t.key)}>
               {t.label} {t.count}
             </Tab>
           ))}

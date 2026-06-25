@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   Select,
@@ -45,6 +45,7 @@ export function AdminWarehouseTabs({
   const [tab, setTab] = useState<"HQ" | "DEALER">("HQ");
   const [code, setCode] = useState<string>();
   const { data, isLoading, isError } = useWarehouses();
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const list = (data ?? []).filter((w) => w.active && w.type === tab) as ScopeWarehouse[];
   // 본사 탭 드롭다운을 숨기는 경우만 무조건 전체.
@@ -60,7 +61,7 @@ export function AdminWarehouseTabs({
   }, [tab, selected, onChange]);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={rootRef} className="flex flex-col gap-4">
       <div className="flex gap-1 border-b border-zinc-300 dark:border-zinc-700">
         {(["HQ", "DEALER"] as const).map((t) => (
           <button
@@ -69,6 +70,11 @@ export function AdminWarehouseTabs({
             onClick={() => {
               setTab(t);
               setCode(undefined);
+              // 탭 영역을 화면 상단으로 올려 집계 카드·목록까지 한 번에 보이게.
+              // rAF로 리렌더 커밋 후 실행 — 같은 프레임 레이아웃 변경에 smooth가 끊기는 것 방지.
+              requestAnimationFrame(() =>
+                rootRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+              );
             }}
             className={`-mb-px border-b-2 px-4 py-2 text-sm font-bold transition ${
               tab === t

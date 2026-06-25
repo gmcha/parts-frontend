@@ -15,7 +15,7 @@ import {
   Warehouse,
   Wrench,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 
 import { Logo } from "@/components/common/Logo";
@@ -357,11 +357,16 @@ function MenuGroup({
     setPrevBest(bestLen);
     if (bestLen >= 0) setOpen(true);
   }
+  // 펼칠 때 사이드바(overflow-y-auto nav)를 이 그룹으로 스크롤해 하위 항목까지 보이게.
+  const groupRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (open) groupRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [open]);
   if (children.length === 0) return null;
   const headerActive = bestLen >= 0;
 
   return (
-    <div className="flex flex-col gap-1">
+    <div ref={groupRef} className="flex flex-col gap-1">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
