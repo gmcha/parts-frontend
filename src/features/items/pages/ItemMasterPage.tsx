@@ -91,7 +91,9 @@ export function ItemMasterPage() {
       />
 
       <div
-        className={isSplit ? "grid grid-cols-1 gap-6 lg:grid-cols-[1fr_400px]" : "grid grid-cols-1"}
+        className={
+          isSplit ? "grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_400px]" : "grid grid-cols-1"
+        }
       >
         <div className="rounded-lg border border-border/40">
           <div className="flex items-center justify-between px-4 py-3">

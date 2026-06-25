@@ -2,7 +2,7 @@ import type { AvailabilityLine } from "../api/salesOrders";
 import type { SalesOrderLineInput } from "../schemas/salesOrder";
 import { AvailabilityBadge } from "./AvailabilityBadge";
 
-const COLS = "grid-cols-[1fr_90px_110px_140px_120px]";
+const COLS = "grid-cols-[minmax(10rem,1fr)_90px_110px_140px_120px]";
 
 interface Props {
   lines: SalesOrderLineInput[];
@@ -26,57 +26,59 @@ export function ApprovalLines({ lines, availabilityBySku, shortageLineCount }: P
         )}
       </div>
 
-      <div
-        className={`grid ${COLS} items-center gap-3 border-y bg-muted/30 px-5 py-2 text-xs text-muted-foreground`}
-      >
-        <span className="px-1">부품</span>
-        <span className="text-center">단위</span>
-        <span className="text-center">요청 수량</span>
-        <span className="text-right">가용 재고</span>
-        <span className="text-center">상태</span>
-      </div>
+      <div className="overflow-x-auto">
+        <div
+          className={`grid ${COLS} items-center gap-3 border-y bg-muted/30 px-5 py-2 text-xs text-muted-foreground`}
+        >
+          <span className="px-1">부품</span>
+          <span className="text-center">단위</span>
+          <span className="text-center">요청 수량</span>
+          <span className="text-right">가용 재고</span>
+          <span className="text-center">상태</span>
+        </div>
 
-      {lines.map((line) => {
-        const av = availabilityBySku[line.sku];
-        const shortage = av?.availability === "SHORTAGE";
-        return (
-          <div
-            key={line.sku}
-            className={`grid ${COLS} items-center gap-3 border-b px-5 py-3 ${
-              shortage ? "bg-red-50/40" : ""
-            }`}
-          >
-            <div className="min-w-0 px-1">
-              <p className="truncate text-sm font-medium">{line.name || line.sku}</p>
-              <p className="text-xs text-muted-foreground">{line.sku}</p>
+        {lines.map((line) => {
+          const av = availabilityBySku[line.sku];
+          const shortage = av?.availability === "SHORTAGE";
+          return (
+            <div
+              key={line.sku}
+              className={`grid ${COLS} items-center gap-3 border-b px-5 py-3 ${
+                shortage ? "bg-red-50/40" : ""
+              }`}
+            >
+              <div className="min-w-0 px-1">
+                <p className="truncate text-sm font-medium">{line.name || line.sku}</p>
+                <p className="text-xs text-muted-foreground">{line.sku}</p>
+              </div>
+              <span className="text-center text-sm text-muted-foreground">{line.unit || "—"}</span>
+              <span className="text-center text-sm font-medium">
+                {line.qty.toLocaleString("ko-KR")}
+              </span>
+              <div className="text-right text-sm">
+                {av ? (
+                  <>
+                    <span className={shortage ? "font-semibold text-red-600" : "font-medium"}>
+                      {av.availableStock.toLocaleString("ko-KR")}
+                    </span>{" "}
+                    <span className="text-xs text-muted-foreground">{line.unit}</span>
+                    {shortage && (
+                      <p className="text-xs font-medium text-red-600">
+                        부족 − {av.shortageQuantity.toLocaleString("ko-KR")}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <span className="text-muted-foreground">—</span>
+                )}
+              </div>
+              <div className="flex justify-center">
+                <AvailabilityBadge status={av?.availability} />
+              </div>
             </div>
-            <span className="text-center text-sm text-muted-foreground">{line.unit || "—"}</span>
-            <span className="text-center text-sm font-medium">
-              {line.qty.toLocaleString("ko-KR")}
-            </span>
-            <div className="text-right text-sm">
-              {av ? (
-                <>
-                  <span className={shortage ? "font-semibold text-red-600" : "font-medium"}>
-                    {av.availableStock.toLocaleString("ko-KR")}
-                  </span>{" "}
-                  <span className="text-xs text-muted-foreground">{line.unit}</span>
-                  {shortage && (
-                    <p className="text-xs font-medium text-red-600">
-                      부족 − {av.shortageQuantity.toLocaleString("ko-KR")}
-                    </p>
-                  )}
-                </>
-              ) : (
-                <span className="text-muted-foreground">—</span>
-              )}
-            </div>
-            <div className="flex justify-center">
-              <AvailabilityBadge status={av?.availability} />
-            </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 }

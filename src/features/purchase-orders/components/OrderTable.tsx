@@ -24,7 +24,7 @@ const columns = [
   }),
   ch.accessor("orderedAt", {
     header: "발주일",
-    cell: (c) => <span className="text-muted-foreground">{c.getValue()}</span>,
+    cell: (c) => <span className="text-muted-foreground">{c.getValue() || "—"}</span>,
   }),
   ch.accessor("lineCount", { header: "품목 수량" }),
   ch.accessor("totalQty", {
