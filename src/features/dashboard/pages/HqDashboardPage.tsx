@@ -30,18 +30,22 @@ export function HqDashboardPage({
 }) {
   const navigate = useNavigate();
   const [tab, setTab] = useState<HqTodoUiTab>("PURCHASE_APPROVAL");
-  // 구매(PO) KPI·할 일, 재고, 활동은 선택 창고 기준(엔드포인트 warehouseCode 지원).
+  // 본사 KPI·할 일 모두 선택 창고 기준(전체=warehouseCode 미지정 → 백엔드 전역 집계).
   const { data: po } = usePoStats(warehouseCode);
-  // 특정 창고면 warehouseCode만, 전체면 scope=HQ만(둘 다 보내면 백엔드가 충돌).
+  const { data: so } = useSoStats(warehouseCode);
+  // 재고만 전체 시 scope=HQ로 한정(전사 아님). 특정 창고면 warehouseCode만.
   const { data: stockCounts } = useStockCounts(warehouseCode, warehouseCode ? undefined : "HQ");
-  // 판매(SO) KPI·할 일은 전 지점 전역 집계라 창고 필터 미지원(백엔드 계약) — warehouseCode 안 넘긴다.
-  const { data: so } = useSoStats();
   // PO 할 일 한 호출이 두 탭 카운트를 함께 주므로, 판매 탭일 때도 PURCHASE_APPROVAL로 카운트를 받아둔다.
   const isSales = tab === "SALES_APPROVAL";
   const poTab: HqTodoTab = tab === "RECEIVING_PENDING" ? "RECEIVING_PENDING" : "PURCHASE_APPROVAL";
   const { data: poTodos, isLoading: poLoading } = useHqTodos(poTab, 8, warehouseCode);
-  const { data: salesTodos, isLoading: salesLoading } = useHqSalesTodos();
-  const { data: activity, isLoading: activityLoading } = useActivitySummary(7, warehouseCode);
+  const { data: salesTodos, isLoading: salesLoading } = useHqSalesTodos(8, warehouseCode);
+  // 전체면 scope=HQ로 본사 전체 활동 합산, 특정 창고면 그 창고.
+  const { data: activity, isLoading: activityLoading } = useActivitySummary(
+    7,
+    warehouseCode,
+    warehouseCode ? undefined : "HQ",
+  );
 
   const purchaseApprovalCount = poTodos?.purchaseApprovalCount ?? 0;
   const receivingPendingCount = poTodos?.receivingPendingCount ?? 0;

@@ -32,12 +32,12 @@ const soStatsSchema = z.object({
 });
 export type SoStats = z.infer<typeof soStatsSchema>;
 
-// 전 지점 전역 집계 (warehouseCode 필터 미지원 — 백엔드 계약).
-export function useSoStats() {
+// warehouseCode 주면 그 창고 한정, 미지정·ALL이면 전 지점 전역 집계.
+export function useSoStats(warehouseCode?: string) {
   return useQuery({
-    queryKey: ["dashboard", "so-stats"],
+    queryKey: ["dashboard", "so-stats", warehouseCode ?? null],
     queryFn: async (): Promise<SoStats> => {
-      const { data } = await api.get("/sales-orders/kpis/hq");
+      const { data } = await api.get("/sales-orders/kpis/hq", { params: { warehouseCode } });
       return soStatsSchema.parse(data);
     },
     staleTime: 60 * 1000,
@@ -146,11 +146,14 @@ export interface HqSalesTodos {
   branchApprovalCount: number;
 }
 
-export function useHqSalesTodos(size = 8) {
+// warehouseCode 주면 그 창고 한정, 미지정·ALL이면 전 지점 전역 집계.
+export function useHqSalesTodos(size = 8, warehouseCode?: string) {
   return useQuery({
-    queryKey: ["dashboard", "hq-sales-todos", size],
+    queryKey: ["dashboard", "hq-sales-todos", size, warehouseCode ?? null],
     queryFn: async (): Promise<HqSalesTodos> => {
-      const { data } = await api.get("/dashboard/hq/todos/sales", { params: { size } });
+      const { data } = await api.get("/dashboard/hq/todos/sales", {
+        params: { size, warehouseCode },
+      });
       const p = hqSalesTodosApiSchema.parse(data);
       return {
         items: p.content.map(mapTodoItem),
@@ -248,12 +251,13 @@ const dailyActivitySchema = z.object({
 });
 export type DailyActivitySummary = z.infer<typeof dailyActivitySchema>;
 
-export function useActivitySummary(days = 7, warehouseCode?: string) {
+// warehouseCode 주면 그 창고, scope(HQ/BRANCH) 주면 그 소속 전체 합산, 둘 다 없으면 actor 소속.
+export function useActivitySummary(days = 7, warehouseCode?: string, scope?: "HQ" | "BRANCH") {
   return useQuery({
-    queryKey: ["dashboard", "activity-summary", days, warehouseCode ?? null],
+    queryKey: ["dashboard", "activity-summary", days, warehouseCode ?? null, scope ?? null],
     queryFn: async (): Promise<DailyActivitySummary> => {
       const { data } = await api.get("/activities/summary/daily", {
-        params: { days, warehouseCode },
+        params: { days, warehouseCode, scope },
       });
       return dailyActivitySchema.parse(data);
     },

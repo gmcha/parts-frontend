@@ -17,12 +17,13 @@ import { HqDashboardPage } from "./HqDashboardPage";
 const ALL_SCOPE = "ALL";
 
 // 관리자 통합 대시보드 지점 섹션: 전체 또는 활성 DEALER 창고(=지점) 선택.
-// 창고코드 == tenancyCode. 전체면 warehouseCode 미전달, 아니면 선택 코드 전달.
+// 창고코드 == tenancyCode. 지점 so/todos는 ADMIN이 미지정 시 400이라 전체는 "ALL"을 보낸다
+// (ALL_SCOPE 값 자체가 "ALL"). 재고만 ALL 대신 scope=BRANCH로 따로 처리(BranchDashboardPage).
 function BranchSection() {
   const [picked, setPicked] = useState<string>(ALL_SCOPE);
   const { data: warehouses } = useWarehouses();
   const dealers = (warehouses ?? []).filter((w) => w.active && w.type === "DEALER");
-  const warehouseCode = picked === ALL_SCOPE ? undefined : picked;
+  const warehouseCode = picked;
 
   return (
     <div className="-mt-2 flex flex-col gap-6">

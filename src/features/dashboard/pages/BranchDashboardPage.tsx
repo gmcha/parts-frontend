@@ -29,14 +29,22 @@ export function BranchDashboardPage({
 }) {
   const navigate = useNavigate();
   const [tab, setTab] = useState<BranchTodoTab>("PENDING_APPROVAL");
+  // 관리자 전체 지점은 warehouseCode="ALL"(so/todos는 ADMIN 미지정 시 400이라 ALL로 전달).
+  const isAll = warehouseCode === "ALL";
   const { data: so } = useSoKpis(warehouseCode);
-  // 특정 창고면 warehouseCode만, 전체면 scope만(둘 다 보내면 백엔드가 충돌).
-  const { data: stockCounts } = useStockCounts(
-    warehouseCode,
-    warehouseCode ? undefined : stockScope,
-  );
   const { data: todos, isLoading: todosLoading } = useBranchTodos(tab, 7, warehouseCode);
-  const { data: activity, isLoading: activityLoading } = useActivitySummary(7, warehouseCode);
+  // 전체(ALL)면 scope=BRANCH로 지점 전체 활동 합산, 특정 창고면 그 창고, 지점 유저 단독은 본인 소속.
+  const { data: activity, isLoading: activityLoading } = useActivitySummary(
+    7,
+    isAll ? undefined : warehouseCode,
+    isAll ? stockScope : undefined,
+  );
+  // 재고는 /stocks/counts가 ALL 대신 scope 사용 → 전체(ALL·미지정)면 scope, 특정이면 warehouseCode.
+  const aggregate = isAll || !warehouseCode;
+  const { data: stockCounts } = useStockCounts(
+    aggregate ? undefined : warehouseCode,
+    aggregate ? stockScope : undefined,
+  );
 
   return (
     <div className="flex flex-col gap-6">
