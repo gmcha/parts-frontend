@@ -1,6 +1,7 @@
 import { Lock } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { markPasswordChangePending } from "@/features/auth/api/logout";
 import { useSession } from "@/features/auth/api/session";
 import { LOGIN_URL } from "@/lib/axios";
 
@@ -33,6 +34,8 @@ export function MyPage() {
   const { data: activities, isLoading: actLoading } = useMyActivities(5);
 
   const goChangePassword = () => {
+    // 변경 후 복귀하면 앱이 강제 로그아웃하도록 예약(main.tsx에서 감지).
+    markPasswordChangePending();
     window.location.href = CHANGE_PASSWORD_URL;
   };
 
