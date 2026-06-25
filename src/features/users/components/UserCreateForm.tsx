@@ -16,8 +16,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CHAT_PREFILL_STATE_KEY } from "@/features/chat/schemas/action";
+import { useWarehouseOptions } from "@/features/inventory/api/warehouses";
 
-import { type CreateUserResult, useCreateUser, useTenancyOptions } from "../api/users";
+import { type CreateUserResult, useCreateUser } from "../api/users";
 import { type CreateUserInput, createUserSchema, userRoleSchema } from "../schemas/user";
 
 // Role은 백엔드 enum과 중복하지 않도록 스키마에서 파생(단일 소스).
@@ -64,7 +65,9 @@ export function UserCreateForm({
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
   const { mutateAsync, isPending } = useCreateUser();
-  const { data: tenancyOptions = [] } = useTenancyOptions();
+  // 소속(tenancyCode) == 창고코드. 창고 마스터에서 전체 지점·본사를 받아 "지점명(코드)"로 노출.
+  const { data: warehouses = [] } = useWarehouseOptions();
+  const tenancyOptions = warehouses.map((w) => w.code);
 
   const {
     register,
@@ -224,9 +227,9 @@ export function UserCreateForm({
             <SelectValue placeholder="소속 선택" />
           </SelectTrigger>
           <SelectContent>
-            {tenancyOptions.map((t) => (
-              <SelectItem key={t} value={t}>
-                {t}
+            {warehouses.map((w) => (
+              <SelectItem key={w.code} value={w.code}>
+                {w.name} ({w.code})
               </SelectItem>
             ))}
           </SelectContent>
