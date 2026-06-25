@@ -42,6 +42,10 @@ export function useSoStats() {
   });
 }
 
+// 관리자 통합 대시보드 지점 섹션: 창고(=tenancyCode) 선택 조회.
+// warehouseCode를 주면 그 지점 기준, 없으면 호출자 소속(전 지점 합산은 백엔드 계약).
+// 창고코드 == tenancyCode (userbackend data.sql: WH-BR-001 …) 이므로 그대로 전달한다.
+
 // ── 할 일 (GET /api/dashboard/hq/todos · /todos/sales · /branch/todos) ────────
 // 소스별로 응답 봉투(envelope)가 다르다:
 //  - 본사 PO  : { purchaseApprovalCount, receivingPendingCount, todos:{ content:[…] } } — 두 탭 카운트 동봉
@@ -152,24 +156,46 @@ export function useHqSalesTodos(size = 8) {
   });
 }
 
-// ── 지점 할 일 (GET /api/dashboard/branch/todos) — 요청자 소속 지점 한정 ────────
+// ── 지점 할 일 (GET /api/dashboard/branch/todos) ──────────────────────────────
+// BRANCH_*는 본인 소속, ADMIN은 warehouseCode로 지정 지점(없으면 400) 조회.
+// 응답: 두 탭 카운트(pendingApprovalCount·delayedArrivalCount) + 요청 탭의 오프셋 페이지(content).
 const branchTodosApiSchema = z.object({
+  pendingApprovalCount: z.number(),
+  delayedArrivalCount: z.number(),
+  totalCount: z.number().optional(),
   content: z.array(todoItemApiSchema),
   totalElements: z.number().optional(),
-  totalCount: z.number().optional(),
 });
 
-export function useBranchTodos(tab: BranchTodoTab, size = 7) {
+export interface BranchTodos {
+  items: TodoItem[];
+  pendingApprovalCount: number;
+  delayedArrivalCount: number;
+  totalCount: number;
+}
+
+// enabled=false면 미발사 — ADMIN은 warehouseCode 확정 전 호출 금지(없으면 400).
+export function useBranchTodos(
+  tab: BranchTodoTab,
+  size = 7,
+  warehouseCode?: string,
+  enabled = true,
+) {
   return useQuery({
-    queryKey: ["dashboard", "branch-todos", tab, size],
-    queryFn: async (): Promise<Todos> => {
-      const { data } = await api.get("/dashboard/branch/todos", { params: { tab, size } });
+    queryKey: ["dashboard", "branch-todos", tab, size, warehouseCode ?? null],
+    queryFn: async (): Promise<BranchTodos> => {
+      const { data } = await api.get("/dashboard/branch/todos", {
+        params: { tab, size, warehouseCode },
+      });
       const p = branchTodosApiSchema.parse(data);
       return {
-        totalCount: p.totalElements ?? p.totalCount ?? p.content.length,
         items: p.content.map(mapTodoItem),
+        pendingApprovalCount: p.pendingApprovalCount,
+        delayedArrivalCount: p.delayedArrivalCount,
+        totalCount: p.totalCount ?? p.pendingApprovalCount + p.delayedArrivalCount,
       };
     },
+    enabled,
     staleTime: 30 * 1000,
   });
 }
@@ -184,11 +210,13 @@ const soKpiSchema = z.object({
 });
 export type SoKpi = z.infer<typeof soKpiSchema>;
 
-export function useSoKpis() {
+export function useSoKpis(warehouseCode?: string) {
   return useQuery({
-    queryKey: ["dashboard", "so-kpis"],
+    queryKey: ["dashboard", "so-kpis", warehouseCode ?? null],
     queryFn: async (): Promise<SoKpi> => {
-      const { data } = await api.get("/sales-orders/kpis/branches");
+      const { data } = await api.get("/sales-orders/kpis/branches", {
+        params: { warehouseCode },
+      });
       return soKpiSchema.parse(data);
     },
     staleTime: 60 * 1000,
@@ -215,11 +243,13 @@ const dailyActivitySchema = z.object({
 });
 export type DailyActivitySummary = z.infer<typeof dailyActivitySchema>;
 
-export function useActivitySummary(days = 7) {
+export function useActivitySummary(days = 7, warehouseCode?: string) {
   return useQuery({
-    queryKey: ["dashboard", "activity-summary", days],
+    queryKey: ["dashboard", "activity-summary", days, warehouseCode ?? null],
     queryFn: async (): Promise<DailyActivitySummary> => {
-      const { data } = await api.get("/activities/summary/daily", { params: { days } });
+      const { data } = await api.get("/activities/summary/daily", {
+        params: { days, warehouseCode },
+      });
       return dailyActivitySchema.parse(data);
     },
     staleTime: 60 * 1000,

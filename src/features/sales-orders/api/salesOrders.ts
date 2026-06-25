@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
 
 import { api } from "@/lib/axios";
 import { mapSafe } from "@/lib/zodList";
@@ -274,19 +274,35 @@ interface AvailabilityApiResponse {
   summary: { shortageLineCount: number; totalShortageQuantity: number; approvable: boolean };
 }
 
-export function useAvailability(soNumber: string, warehouseCode: string) {
-  return useQuery({
+async function fetchAvailability(
+  soNumber: string,
+  warehouseCode: string,
+): Promise<AvailabilityResult> {
+  const { data } = await api.get<AvailabilityApiResponse>(
+    `/sales-orders/${encodeURIComponent(soNumber)}/availability`,
+    { params: { warehouseCode } },
+  );
+  const bySku: Record<string, AvailabilityLine> = {};
+  for (const l of data.content) bySku[l.sku] = l;
+  return { warehouseCode: data.warehouseCode, bySku, summary: data.summary };
+}
+
+function availabilityQuery(soNumber: string, warehouseCode: string) {
+  return {
     queryKey: ["sales-orders", "availability", soNumber, warehouseCode],
     enabled: Boolean(soNumber && warehouseCode),
-    queryFn: async (): Promise<AvailabilityResult> => {
-      const { data } = await api.get<AvailabilityApiResponse>(
-        `/sales-orders/${encodeURIComponent(soNumber)}/availability`,
-        { params: { warehouseCode } },
-      );
-      const bySku: Record<string, AvailabilityLine> = {};
-      for (const l of data.content) bySku[l.sku] = l;
-      return { warehouseCode: data.warehouseCode, bySku, summary: data.summary };
-    },
+    queryFn: () => fetchAvailability(soNumber, warehouseCode),
+  };
+}
+
+export function useAvailability(soNumber: string, warehouseCode: string) {
+  return useQuery(availabilityQuery(soNumber, warehouseCode));
+}
+
+// 본사 창고별 가용성 일괄 — 승인 화면 창고 리스트(창고마다 전체 품목 충족 여부).
+export function useAvailabilities(soNumber: string, warehouseCodes: string[]) {
+  return useQueries({
+    queries: warehouseCodes.map((code) => availabilityQuery(soNumber, code)),
   });
 }
 

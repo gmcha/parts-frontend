@@ -3,25 +3,18 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useApproveSalesOrder } from "../api/salesOrderMutations";
-import { type SalesOrderDetail, useAvailability, useWarehouseOptions } from "../api/salesOrders";
-import { ApprovalLines } from "../components/ApprovalLines";
+import { type SalesOrderDetail, useWarehouseOptions } from "../api/salesOrders";
 import { RejectReasonDialog } from "../components/RejectReasonDialog";
 import { RequestInfoCard } from "../components/RequestInfoCard";
 import { SalesOrderHistory } from "../components/SalesOrderHistory";
 import { SalesOrderStatusBadge } from "../components/SalesOrderStatusBadge";
+import { WarehouseFeasibilityPanel } from "../components/WarehouseFeasibilityPanel";
 import { useSoNav } from "../hooks/useSoNav";
 
-// 승인 화면 (ADMIN / HQ_MANAGER, REQUESTED) — 수신 창고 선택 + 가용성 점검 + 승인/거절.
+// 승인 화면 (ADMIN / HQ_MANAGER, REQUESTED) — 본사 창고별 가용성 리스트 + 선택 상세 + 승인/거절.
 export function ApprovalView({ order }: { order: SalesOrderDetail }) {
   const navigate = useNavigate();
   const { listPath, group, listLabel } = useSoNav();
@@ -29,11 +22,7 @@ export function ApprovalView({ order }: { order: SalesOrderDetail }) {
   const [rejectOpen, setRejectOpen] = useState(false);
 
   const { data: warehouses = [] } = useWarehouseOptions();
-  const { data: availability } = useAvailability(order.soNumber, recvWarehouse);
   const approve = useApproveSalesOrder();
-
-  const bySku = availability?.bySku ?? {};
-  const summary = availability?.summary;
 
   const handleApprove = async () => {
     if (!recvWarehouse) return;
@@ -103,68 +92,46 @@ export function ApprovalView({ order }: { order: SalesOrderDetail }) {
         </div>
       )}
 
+      {/* 위 섹션: 요청 정보 + 변경 이력 (좌우) */}
       <div className="flex flex-col gap-6 lg:flex-row">
-        <div className="flex min-w-0 flex-1 flex-col gap-6">
+        <div className="min-w-0 flex-1">
           <RequestInfoCard
             order={order}
             dateLabel="요청일"
             dateValue={order.requestedAt}
             actorLabel="승인자"
             actorValue="미정"
-            hqWarehouse={
-              <Select value={recvWarehouse} onValueChange={(v) => setRecvWarehouse(v ?? "")}>
-                <SelectTrigger className="w-full max-w-xs">
-                  <SelectValue placeholder="본사 창고 선택" />
-                </SelectTrigger>
-                <SelectContent>
-                  {warehouses.map((w) => (
-                    <SelectItem key={w.code} value={w.code}>
-                      {w.name} ({w.code})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            }
           />
-
-          <ApprovalLines
-            lines={order.lines}
-            availabilityBySku={bySku}
-            shortageLineCount={summary?.shortageLineCount}
-          />
-
-          {order.note?.trim() && (
-            <div className="rounded-lg border border-border/40 p-5">
-              <p className="mb-1 text-sm font-medium text-muted-foreground">요청 메모</p>
-              <p className="text-sm whitespace-pre-wrap">{order.note}</p>
-            </div>
-          )}
-
-          {/* 합계 */}
-          <div className="flex items-center justify-between rounded-lg border border-border/40 px-5 py-4 text-sm">
-            <p className="text-muted-foreground">
-              총 품목 수{" "}
-              <span className="font-medium text-foreground">{order.totalLineCount}종</span> · 요청
-              합계{" "}
-              <span className="font-medium text-foreground">
-                {order.totalItemQuantity.toLocaleString("ko-KR")}
-              </span>
-              {summary && summary.totalShortageQuantity > 0 && (
-                <>
-                  {" "}
-                  · 부족{" "}
-                  <span className="font-medium text-red-600">
-                    −{summary.totalShortageQuantity.toLocaleString("ko-KR")}
-                  </span>
-                </>
-              )}
-            </p>
-            <span className="text-xs text-muted-foreground">승인 권한 · ADMIN · HQ_MANAGER</span>
-          </div>
         </div>
-
         <SalesOrderHistory history={order.history} />
       </div>
+
+      {/* 합계 (가용성 위) */}
+      <div className="rounded-lg border border-zinc-300 px-5 py-4 text-sm dark:border-zinc-700">
+        <p className="text-muted-foreground">
+          총 품목 수 <span className="font-medium text-foreground">{order.totalLineCount}종</span> ·
+          요청 합계{" "}
+          <span className="font-medium text-foreground">
+            {order.totalItemQuantity.toLocaleString("ko-KR")}
+          </span>
+        </p>
+      </div>
+
+      {/* 본사 창고별 가용성 — 창고 선택 시 상세가 좌우로 꽉 차게 펼쳐진다 */}
+      <WarehouseFeasibilityPanel
+        soNumber={order.soNumber}
+        lines={order.lines}
+        warehouses={warehouses}
+        selected={recvWarehouse}
+        onSelect={setRecvWarehouse}
+      />
+
+      {order.note?.trim() && (
+        <div className="rounded-lg border border-zinc-300 p-5 dark:border-zinc-700">
+          <p className="mb-1 text-sm font-medium text-muted-foreground">요청 메모</p>
+          <p className="text-sm whitespace-pre-wrap">{order.note}</p>
+        </div>
+      )}
 
       <RejectReasonDialog
         soNumber={order.soNumber}

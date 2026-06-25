@@ -45,7 +45,9 @@ export function CancelOrderDialog({
         <DialogHeader>
           <DialogTitle>발주 취소</DialogTitle>
           <DialogDescription>
-            {poNo} 발주를 취소하시겠어요? 취소 후에는 되돌릴 수 없습니다.
+            {poNo} 발주를 취소하시겠어요?
+            <br />
+            취소 후에는 되돌릴 수 없습니다.
           </DialogDescription>
         </DialogHeader>
         {error && <p className="text-sm text-destructive">{getApiErrorMessage(error)}</p>}

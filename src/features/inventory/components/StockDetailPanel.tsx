@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useSalesUser } from "@/features/sales-orders/hooks/useSalesUser";
 
 import { useRecentMovementsBySku, useStocksBySku } from "../api/stocks";
 import type { Movement } from "../schemas/movement";
@@ -66,6 +67,8 @@ interface Props {
 
 export function StockDetailPanel({ stock, onClose }: Props) {
   const [adjustOpen, setAdjustOpen] = useState(false);
+  // 재고 조정 = ADMIN·HQ_MANAGER 전용 (그 외 역할은 버튼 숨김).
+  const { isHqApprover } = useSalesUser();
   const { data: rows } = useStocksBySku(stock.sku);
   const { data: movements } = useRecentMovementsBySku(stock.sku);
 
@@ -122,11 +125,14 @@ export function StockDetailPanel({ stock, onClose }: Props) {
         )}
       </div>
 
-      <Button className="mt-1" onClick={() => setAdjustOpen(true)}>
-        재고 조정
-      </Button>
-
-      <AdjustStockDialog stock={stock} open={adjustOpen} onOpenChange={setAdjustOpen} />
+      {isHqApprover && (
+        <>
+          <Button className="mt-1" onClick={() => setAdjustOpen(true)}>
+            재고 조정
+          </Button>
+          <AdjustStockDialog stock={stock} open={adjustOpen} onOpenChange={setAdjustOpen} />
+        </>
+      )}
     </div>
   );
 }
