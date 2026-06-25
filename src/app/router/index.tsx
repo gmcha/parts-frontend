@@ -13,6 +13,8 @@ import { WarehouseListPage } from "@/features/inventory/pages/WarehouseListPage"
 // [item] items 추가분 (병합 시 충돌 주의)
 import { ItemCreatePage } from "@/features/items/pages/ItemCreatePage";
 import { ItemMasterPage } from "@/features/items/pages/ItemMasterPage";
+import { MyActivityDetailPage } from "@/features/mypage/pages/MyActivityDetailPage";
+import { MyActivityHistoryPage } from "@/features/mypage/pages/MyActivityHistoryPage";
 import { MyPage } from "@/features/mypage/pages/MyPage";
 // [procurement] purchase-orders 추가분 (병합 시 충돌 주의)
 import { OrderDetailPage } from "@/features/purchase-orders/pages/OrderDetailPage";
@@ -42,6 +44,8 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <DashboardHome /> },
           { path: "mypage", element: <MyPage /> },
+          { path: "mypage/activities", element: <MyActivityHistoryPage /> },
+          { path: "mypage/activities/detail", element: <MyActivityDetailPage /> },
           // [item] items 추가분 (병합 시 충돌 주의)
           { path: "items", element: <ItemMasterPage /> },
           { path: "items/new", element: <ItemCreatePage /> },

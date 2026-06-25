@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { api } from "@/lib/axios";
@@ -85,5 +85,53 @@ export function useMyActivities(size = 5) {
       return cursorPageSchema.parse(data);
     },
     staleTime: 60 * 1000,
+  });
+}
+
+export type ActivityHistoryFilter = {
+  /** ActivityCategory(INBOUND/OUTBOUND/STOCK/PO/SO/...) — 미지정이면 전체 */
+  category?: string;
+  /** 부품명/코드 부분일치 */
+  q?: string;
+  /** YYYY-MM-DD */
+  from?: string;
+  to?: string;
+};
+
+/** 내 작업 이력 전체 페이지 — 필터 + "더 보기"(커서 무한 페이지). */
+export function useMyActivityHistory(filter: ActivityHistoryFilter, size = 20) {
+  return useInfiniteQuery({
+    queryKey: ["activities", "me", "history", filter, size],
+    initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam }) => {
+      const { data } = await api.get("/activities/me", {
+        params: {
+          category: filter.category || undefined,
+          q: filter.q?.trim() || undefined,
+          from: filter.from || undefined,
+          to: filter.to || undefined,
+          cursor: pageParam,
+          size,
+        },
+      });
+      return cursorPageSchema.parse(data);
+    },
+    getNextPageParam: (last) => (last.hasNext ? (last.nextCursor ?? undefined) : undefined),
+    staleTime: 30 * 1000,
+  });
+}
+
+/** ISO(타임존 포함) → KST 'YYYY-MM-DD HH:mm'. sv-SE 로케일이 ISO 포맷이라 변환이 깔끔하다(마이페이지 위젯의 UTC 슬라이스 버그 회피). */
+export function fmtKst(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 16).replace("T", " ");
+  return d.toLocaleString("sv-SE", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
   });
 }
