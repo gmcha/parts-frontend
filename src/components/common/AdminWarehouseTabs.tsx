@@ -22,19 +22,27 @@ export interface AdminScope {
 }
 
 /**
- * 관리자 전용 본사/지점 스코프 탭.
- * 본사 탭은 창고 선택 없이 전체를 본다(warehouse undefined).
- * 지점 탭만 DEALER 창고 드롭다운을 띄워 branchCode로 필터한다.
- * 선택 상태({tab, warehouse})를 onChange로 올린다. 창고코드 == tenancyCode.
+ * 관리자 전용 본사/지점 스코프 탭 + 창고 드롭다운.
+ * 기본은 본사·지점 두 탭 모두 해당 유형 창고 드롭다운을 띄운다(창고코드 == tenancyCode).
+ * hideHqDropdown=true면 본사 탭만 드롭다운을 숨기고 전체(warehouse undefined)로 본다.
+ * (구매 요청 현황 본사 탭처럼 창고 선택이 무의미한 화면용. 재고 관리는 기본값 사용.)
+ * 선택 상태({tab, warehouse})를 onChange로 올린다.
  */
-export function AdminWarehouseTabs({ onChange }: { onChange: (scope: AdminScope) => void }) {
+export function AdminWarehouseTabs({
+  onChange,
+  hideHqDropdown = false,
+}: {
+  onChange: (scope: AdminScope) => void;
+  hideHqDropdown?: boolean;
+}) {
   const [tab, setTab] = useState<"HQ" | "DEALER">("HQ");
   const [code, setCode] = useState<string>();
   const { data, isLoading, isError } = useWarehouses();
 
   const list = (data ?? []).filter((w) => w.active && w.type === tab) as ScopeWarehouse[];
-  // 본사 탭은 창고 미선택(전체). 지점 탭만 드롭다운으로 창고를 고른다.
-  const selected = tab === "DEALER" ? (list.find((w) => w.code === code) ?? list[0]) : undefined;
+  // 본사 탭 드롭다운을 숨기는 경우만 창고 미선택(전체). 그 외엔 드롭다운으로 창고를 고른다.
+  const hqAll = hideHqDropdown && tab === "HQ";
+  const selected = hqAll ? undefined : (list.find((w) => w.code === code) ?? list[0]);
 
   useEffect(() => {
     onChange({ tab, warehouse: selected });
@@ -62,7 +70,7 @@ export function AdminWarehouseTabs({ onChange }: { onChange: (scope: AdminScope)
         ))}
       </div>
 
-      {tab === "DEALER" && (
+      {!hqAll && (
         <Select
           value={selected?.code ?? ""}
           onValueChange={(v) => v && setCode(v)}

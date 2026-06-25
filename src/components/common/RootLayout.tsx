@@ -2,6 +2,7 @@ import { ChevronDown, LogOut, PanelLeft, User } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 
+import { Logo } from "@/components/common/Logo";
 import { useLogout } from "@/features/auth/api/logout";
 import { useSession } from "@/features/auth/api/session";
 import { useRole } from "@/features/auth/hooks/useRole";
@@ -144,8 +145,16 @@ export function RootLayout() {
       )}
       {navOpen && (
         <aside className="flex w-60 shrink-0 flex-col overflow-hidden rounded-xl border border-border/40 bg-card/55 p-4 backdrop-blur-xl">
-          <div className="mb-8 flex items-center justify-between pl-3">
-            <span className="text-lg font-bold">Partsworks</span>
+          <div className="mb-8 flex items-center justify-between">
+            <NavLink
+              to="/"
+              end
+              aria-label="홈으로"
+              className="flex items-center gap-2 transition-opacity hover:opacity-80"
+            >
+              <Logo className="h-6 w-auto" />
+              <span className="text-sm font-bold leading-tight tracking-tight">HYUNDAI PARTS</span>
+            </NavLink>
             <button
               type="button"
               title="사이드바 접기"
