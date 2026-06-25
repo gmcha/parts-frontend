@@ -28,7 +28,7 @@ const fieldClass =
   "h-9 rounded-md border border-border/60 bg-transparent px-3 text-sm outline-none focus:border-primary";
 
 // 일시 | 구분 | 작업번호 | 품목 | 수량 — 헤더와 행이 동일 템플릿을 써야 정렬된다.
-const COL_TEMPLATE = "grid-cols-[10rem_5rem_minmax(7rem,11rem)_minmax(8rem,1fr)_4rem_5rem]";
+const COL_TEMPLATE = "grid-cols-[10rem_6rem_minmax(7rem,11rem)_minmax(8rem,1fr)_4rem_5rem]";
 
 export function MyActivityHistoryPage() {
   const navigate = useNavigate();
