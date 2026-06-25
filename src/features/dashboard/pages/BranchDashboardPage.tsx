@@ -125,7 +125,10 @@ export function BranchDashboardPage({
             showBranch={false}
             onItemClick={(no) => navigate(`/purchase-orders/requests/${no}`)}
           />
-          <Link to="/mypage/todos" className="self-center text-sm text-primary hover:underline">
+          <Link
+            to={`/mypage/todos?focus=${activeTab}`}
+            className="self-center text-sm text-primary hover:underline"
+          >
             할 일 전체 보기 →
           </Link>
         </div>
