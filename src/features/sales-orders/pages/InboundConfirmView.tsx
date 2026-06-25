@@ -187,9 +187,9 @@ export function InboundConfirmView({ order }: { order: SalesOrderDetail }) {
           <DialogHeader>
             <DialogTitle>입고 등록</DialogTitle>
             <DialogDescription>
-              {order.soNumber}을(를) 입고 처리하시겠어요? 확정 시 {order.warehouse.name} 창고재고에
-              {" +"}
-              {order.totalItemQuantity.toLocaleString("ko-KR")}이 반영되며 되돌릴 수 없습니다.
+              {order.soNumber}을(를) 입고 처리하시겠어요?
+              <br />
+              확정 후에는 되돌릴 수 없습니다.
             </DialogDescription>
           </DialogHeader>
           {deliver.error && (

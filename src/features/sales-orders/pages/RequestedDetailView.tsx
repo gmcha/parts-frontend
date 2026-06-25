@@ -178,7 +178,9 @@ export function RequestedDetailView({ order }: { order: SalesOrderDetail }) {
           <DialogHeader>
             <DialogTitle>주문 취소</DialogTitle>
             <DialogDescription>
-              {order.soNumber} 요청을 취소하시겠어요? 취소 후에는 되돌릴 수 없습니다.
+              {order.soNumber} 요청을 취소하시겠어요?
+              <br />
+              취소 후에는 되돌릴 수 없습니다.
             </DialogDescription>
           </DialogHeader>
           {cancel.error && (

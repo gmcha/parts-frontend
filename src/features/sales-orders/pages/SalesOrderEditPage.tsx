@@ -249,7 +249,8 @@ export function SalesOrderEditPage() {
           <DialogHeader>
             <DialogTitle>주문 삭제</DialogTitle>
             <DialogDescription>
-              {order.soNumber} 요청을 삭제하시겠어요? 이 작업은 되돌릴 수 없습니다.
+              {order.soNumber} 요청을 삭제하시겠어요?
+              <br />이 작업은 되돌릴 수 없습니다.
             </DialogDescription>
           </DialogHeader>
           {del.error && <p className="text-sm text-destructive">{getApiErrorMessage(del.error)}</p>}

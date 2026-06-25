@@ -56,7 +56,9 @@ export function RejectOrderDialog({
         <DialogHeader>
           <DialogTitle>발주 반려</DialogTitle>
           <DialogDescription>
-            {poNo} 발주를 반려합니다. 확정 불가 사유를 남겨주세요(반려 후 되돌릴 수 없습니다).
+            {poNo} 발주를 반려합니다. 확정 불가 사유를 남겨주세요.
+            <br />
+            반려 후에는 되돌릴 수 없습니다.
           </DialogDescription>
         </DialogHeader>
 
