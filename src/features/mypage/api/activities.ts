@@ -55,6 +55,13 @@ export const ACTION_LABEL: Record<string, string> = {
   VENDOR_ACTIVATE: "공급사 활성",
   VENDOR_DEACTIVATE: "공급사 비활성",
   TENANCY_CHANGE: "소속 변경",
+  // Inventory 소관 액션(합의 표 외) — raw enum 노출 방지용 라벨.
+  STOCK_CONSUME: "출고",
+  STOCK_BRANCH_INBOUND: "입고",
+  STOCK_ADJUST: "재고 조정",
+  WAREHOUSE_CREATE: "창고 등록",
+  WAREHOUSE_ACTIVATE: "창고 활성",
+  WAREHOUSE_DEACTIVATE: "창고 비활성",
 };
 
 /** category별 배지 색. */
@@ -65,6 +72,8 @@ export const CATEGORY_BADGE: Record<string, string> = {
   OUTBOUND: "bg-amber-50 text-amber-700",
   VENDOR: "bg-slate-100 text-slate-700",
   USER: "bg-slate-100 text-slate-700",
+  STOCK: "bg-slate-100 text-slate-700",
+  WAREHOUSE: "bg-slate-100 text-slate-700",
 };
 
 /** 내 작업 이력 (최신순 커서 페이지). 마이페이지는 최근 size건만 본다. */
