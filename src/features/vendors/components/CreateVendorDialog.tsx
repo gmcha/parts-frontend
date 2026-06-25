@@ -27,8 +27,21 @@ const DEFAULT_VALUES: CreateVendorInput = {
   address: "",
 };
 
-export function CreateVendorDialog() {
-  const [open, setOpen] = useState(false);
+interface Props {
+  // 챗봇 prefill로 폼을 채우고 싶을 때 부모가 열림 상태를 제어한다(미지정 시 내부 토글).
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  // 열릴 때 폼에 채워 넣을 초기값(부분 지정 가능). 닫히면 기본값으로 복귀.
+  initialValues?: Partial<CreateVendorInput>;
+}
+
+export function CreateVendorDialog({ open: openProp, onOpenChange, initialValues }: Props = {}) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = openProp ?? internalOpen;
+  const setOpen = (next: boolean) => {
+    onOpenChange?.(next);
+    if (openProp === undefined) setInternalOpen(next);
+  };
   const { mutateAsync, isPending, error, reset: resetMutation } = useCreateVendor();
 
   const {
@@ -41,13 +54,16 @@ export function CreateVendorDialog() {
     defaultValues: DEFAULT_VALUES,
   });
 
-  // 모달이 닫히면 폼·뮤테이션 상태 초기화 (재오픈 시 이전 실패 에러 노출 방지)
+  // 열리면 prefill 반영(부분값은 기본값 위에 덮어씀), 닫히면 폼·뮤테이션 상태 초기화
+  // (재오픈 시 이전 실패 에러 노출 방지)
   useEffect(() => {
-    if (!open) {
+    if (open) {
+      reset({ ...DEFAULT_VALUES, ...initialValues });
+    } else {
       reset(DEFAULT_VALUES);
       resetMutation();
     }
-  }, [open, reset, resetMutation]);
+  }, [open, initialValues, reset, resetMutation]);
 
   const onSubmit = async (values: CreateVendorInput) => {
     try {

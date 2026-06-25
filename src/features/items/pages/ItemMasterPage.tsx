@@ -1,13 +1,15 @@
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 
 import { Pagination } from "@/components/common/Pagination";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 
-import { useItems } from "../api/items";
+import { type ItemSort, useItems } from "../api/items";
 import { ItemDetailPanel } from "../components/ItemDetailPanel";
 import { ItemFilters, type ItemFilterValue } from "../components/ItemFilters";
 import { ItemTable } from "../components/ItemTable";
+import { ITEM_CATEGORIES } from "../schemas/item";
 
 const INITIAL_FILTER: ItemFilterValue = {
   keyword: "",
@@ -16,10 +18,42 @@ const INITIAL_FILTER: ItemFilterValue = {
   sort: "recentCreated",
 };
 
+const STATUS_VALUES: ReadonlyArray<ItemFilterValue["status"]> = ["ALL", "ACTIVE", "INACTIVE"];
+const SORT_VALUES: ReadonlyArray<ItemSort> = ["recentCreated", "code"];
+
+// 챗봇 액션/딥링크가 넘긴 쿼리파라미터를 초기 필터로 매핑. 알 수 없는 값은 기본값으로 폴백.
+function readFilterFromSearch(params: URLSearchParams): ItemFilterValue {
+  const category = params.get("category");
+  const status = params.get("status");
+  const sort = params.get("sort");
+  return {
+    keyword: params.get("keyword") ?? INITIAL_FILTER.keyword,
+    category:
+      category === "ALL" || (category && (ITEM_CATEGORIES as readonly string[]).includes(category))
+        ? (category as ItemFilterValue["category"])
+        : INITIAL_FILTER.category,
+    status: STATUS_VALUES.includes(status as ItemFilterValue["status"])
+      ? (status as ItemFilterValue["status"])
+      : INITIAL_FILTER.status,
+    sort: SORT_VALUES.includes(sort as ItemSort) ? (sort as ItemSort) : INITIAL_FILTER.sort,
+  };
+}
+
 export function ItemMasterPage() {
-  const [filter, setFilter] = useState<ItemFilterValue>(INITIAL_FILTER);
+  const [searchParams] = useSearchParams();
+  const [filter, setFilter] = useState<ItemFilterValue>(() => readFilterFromSearch(searchParams));
   const [page, setPage] = useState(1);
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
+
+  // 같은 라우트에 머문 채 쿼리만 바뀌면(챗봇이 같은 목록을 다른 필터로 navigate) lazy init이
+  // 재실행되지 않아 필터가 stale해진다. 렌더 중 직전 searchParams와 비교해 동기화(React 권장 패턴 — effect 불필요).
+  // 수동 필터 변경은 URL을 건드리지 않아(searchParams 참조 동일) 덮어쓰지 않는다.
+  const [prevSearch, setPrevSearch] = useState(searchParams);
+  if (prevSearch !== searchParams) {
+    setPrevSearch(searchParams);
+    setFilter(readFilterFromSearch(searchParams));
+    setPage(1);
+  }
 
   // 키워드는 타이핑마다 요청 나가지 않게 디바운스. 나머지(카테고리/상태/정렬)는 즉시 반영.
   const debouncedKeyword = useDebouncedValue(filter.keyword, 300);
