@@ -68,73 +68,75 @@ export function OrderFormLines({ fields, append, remove }: Props) {
         </button>
       </div>
 
-      <div className="grid grid-cols-[1fr_100px_110px_120px_140px_auto] items-center gap-3 border-y bg-muted/30 px-5 py-2 text-xs text-muted-foreground">
-        <span className="px-1">부품</span>
-        <span className="text-center">단위</span>
-        <span className="text-center">수량</span>
-        <span className="text-center">단가</span>
-        <span className="text-center">금액</span>
-        <span className="w-6" />
-      </div>
+      <div className="overflow-x-auto">
+        <div className="grid grid-cols-[minmax(12rem,1fr)_100px_110px_120px_140px_auto] items-center gap-3 border-y bg-muted/30 px-5 py-2 text-xs text-muted-foreground">
+          <span className="px-1">부품</span>
+          <span className="text-center">단위</span>
+          <span className="text-center">수량</span>
+          <span className="text-center">단가</span>
+          <span className="text-center">금액</span>
+          <span className="w-6" />
+        </div>
 
-      {fields.map((field, index) => {
-        const line = lines?.[index];
-        const amount = (Number(line?.qty) || 0) * (Number(line?.unitPrice) || 0);
-        return (
-          <div
-            key={field.id}
-            className="grid grid-cols-[1fr_100px_110px_120px_140px_auto] items-start gap-3 border-b px-5 py-3"
-          >
-            <div>
-              <ItemPicker
-                value={
-                  line?.partId
-                    ? {
-                        id: line.partId,
-                        code: line.partCode,
-                        name: line.partName,
-                        unit: line.unit,
-                        unitPrice: line.unitPrice,
-                        category: "",
-                      }
-                    : null
-                }
-                onSelect={(item) => selectItem(index, item)}
-                onClear={() => clearItem(index)}
-              />
-              {line?.partCode && (
-                <p className="mt-1 px-1 text-xs text-muted-foreground">{line.partCode}</p>
-              )}
-            </div>
-            <span className="flex h-9 items-center justify-center text-sm text-muted-foreground">
-              {line?.unit || "—"}
-            </span>
-            <Input
-              type="number"
-              min={1}
-              className="text-center"
-              {...register(`lines.${index}.qty`, { valueAsNumber: true })}
-            />
-            <Input
-              type="number"
-              min={0}
-              className="text-center"
-              {...register(`lines.${index}.unitPrice`, { valueAsNumber: true })}
-            />
-            <span className="flex h-9 items-center justify-center text-sm font-semibold">
-              ₩{amount.toLocaleString("ko-KR")}
-            </span>
-            <button
-              type="button"
-              onClick={() => remove(index)}
-              aria-label={`라인 ${index + 1} 삭제`}
-              className="flex h-9 items-center rounded-md px-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+        {fields.map((field, index) => {
+          const line = lines?.[index];
+          const amount = (Number(line?.qty) || 0) * (Number(line?.unitPrice) || 0);
+          return (
+            <div
+              key={field.id}
+              className="grid grid-cols-[minmax(12rem,1fr)_100px_110px_120px_140px_auto] items-start gap-3 border-b px-5 py-3"
             >
-              <X className="size-4" />
-            </button>
-          </div>
-        );
-      })}
+              <div>
+                <ItemPicker
+                  value={
+                    line?.partId
+                      ? {
+                          id: line.partId,
+                          code: line.partCode,
+                          name: line.partName,
+                          unit: line.unit,
+                          unitPrice: line.unitPrice,
+                          category: "",
+                        }
+                      : null
+                  }
+                  onSelect={(item) => selectItem(index, item)}
+                  onClear={() => clearItem(index)}
+                />
+                {line?.partCode && (
+                  <p className="mt-1 px-1 text-xs text-muted-foreground">{line.partCode}</p>
+                )}
+              </div>
+              <span className="flex h-9 items-center justify-center text-sm text-muted-foreground">
+                {line?.unit || "—"}
+              </span>
+              <Input
+                type="number"
+                min={1}
+                className="text-center"
+                {...register(`lines.${index}.qty`, { valueAsNumber: true })}
+              />
+              <Input
+                type="number"
+                min={0}
+                className="text-center"
+                {...register(`lines.${index}.unitPrice`, { valueAsNumber: true })}
+              />
+              <span className="flex h-9 items-center justify-center text-sm font-semibold">
+                ₩{amount.toLocaleString("ko-KR")}
+              </span>
+              <button
+                type="button"
+                onClick={() => remove(index)}
+                aria-label={`라인 ${index + 1} 삭제`}
+                className="flex h-9 items-center rounded-md px-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+          );
+        })}
+      </div>
 
       <button
         type="button"

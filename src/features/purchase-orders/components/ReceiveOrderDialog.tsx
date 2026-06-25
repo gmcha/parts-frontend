@@ -104,44 +104,46 @@ export function ReceiveOrderDialog({
           <div>
             <p className="mb-2 text-sm font-medium">라인별 입고 수량</p>
             <div className="rounded-xl border">
-              <div className="grid grid-cols-[1fr_80px_120px_80px] gap-3 border-b bg-muted/30 px-4 py-2 text-xs text-muted-foreground">
-                <span>부품</span>
-                <span className="text-right">발주</span>
-                <span className="text-right">이번 입고</span>
-                <span className="text-right">잔여</span>
-              </div>
-              {order.lines.map((l, i) => {
-                const remainAfter = remainings[i] - (quantities[i] ?? 0);
-                return (
-                  <div
-                    key={l.partCode}
-                    className="grid grid-cols-[1fr_80px_120px_80px] items-center gap-3 border-b px-4 py-3 last:border-b-0"
-                  >
-                    <div>
-                      <div className="text-sm font-medium">{l.partName}</div>
-                      <div className="text-xs text-muted-foreground">{l.partCode}</div>
-                    </div>
-                    <span className="text-right text-sm">
-                      {l.orderedQty.toLocaleString("ko-KR")}
-                    </span>
-                    <Input
-                      type="number"
-                      min={0}
-                      max={remainings[i]}
-                      value={quantities[i] ?? 0}
-                      onChange={(e) => setQty(i, e.target.value)}
-                      className="text-right"
-                    />
-                    <span
-                      className={`text-right text-sm ${
-                        remainAfter === 0 ? "text-muted-foreground" : "font-medium text-amber-600"
-                      }`}
+              <div className="overflow-x-auto">
+                <div className="grid grid-cols-[minmax(10rem,1fr)_80px_120px_80px] gap-3 border-b bg-muted/30 px-4 py-2 text-xs text-muted-foreground">
+                  <span>부품</span>
+                  <span className="text-right">발주</span>
+                  <span className="text-right">이번 입고</span>
+                  <span className="text-right">잔여</span>
+                </div>
+                {order.lines.map((l, i) => {
+                  const remainAfter = remainings[i] - (quantities[i] ?? 0);
+                  return (
+                    <div
+                      key={l.partCode}
+                      className="grid grid-cols-[minmax(10rem,1fr)_80px_120px_80px] items-center gap-3 border-b px-4 py-3 last:border-b-0"
                     >
-                      {remainAfter.toLocaleString("ko-KR")}
-                    </span>
-                  </div>
-                );
-              })}
+                      <div>
+                        <div className="text-sm font-medium">{l.partName}</div>
+                        <div className="text-xs text-muted-foreground">{l.partCode}</div>
+                      </div>
+                      <span className="text-right text-sm">
+                        {l.orderedQty.toLocaleString("ko-KR")}
+                      </span>
+                      <Input
+                        type="number"
+                        min={0}
+                        max={remainings[i]}
+                        value={quantities[i] ?? 0}
+                        onChange={(e) => setQty(i, e.target.value)}
+                        className="text-right"
+                      />
+                      <span
+                        className={`text-right text-sm ${
+                          remainAfter === 0 ? "text-muted-foreground" : "font-medium text-amber-600"
+                        }`}
+                      >
+                        {remainAfter.toLocaleString("ko-KR")}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
