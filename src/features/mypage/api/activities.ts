@@ -76,6 +76,21 @@ export const CATEGORY_BADGE: Record<string, string> = {
   WAREHOUSE: "bg-slate-100 text-slate-700",
 };
 
+/**
+ * category → 한글 라벨 (구분 필터·표시용). 백엔드 ActivityCategory 전체를 담으며
+ * CATEGORY_BADGE와 같은 키 집합을 유지한다(둘 중 하나만 늘면 드리프트).
+ */
+export const CATEGORY_LABEL: Record<string, string> = {
+  PO: "구매 발주",
+  SO: "구매 주문",
+  INBOUND: "입고",
+  OUTBOUND: "출고",
+  STOCK: "재고 조정",
+  VENDOR: "공급사",
+  WAREHOUSE: "창고",
+  USER: "사용자",
+};
+
 /** 나의 작업 이력 (최신순 커서 페이지). 마이페이지는 최근 size건만 본다. */
 export function useMyActivities(size = 5) {
   return useQuery({

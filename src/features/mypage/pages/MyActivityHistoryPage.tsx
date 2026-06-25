@@ -8,6 +8,7 @@ import {
   type Activity,
   type ActivityHistoryFilter,
   CATEGORY_BADGE,
+  CATEGORY_LABEL,
   fmtKst,
   useMyActivityHistory,
 } from "../api/activities";
@@ -16,12 +17,10 @@ const DASH = "—";
 const todayStr = () => new Date().toLocaleDateString("sv-SE");
 const daysAgoStr = (d: number) => new Date(Date.now() - d * 86_400_000).toLocaleDateString("sv-SE");
 
-// 구분 필터 — ActivityCategory. 지점 작업 중심(입고/출고/조정) + 전체.
+// 구분 필터 — 실제 ActivityCategory 전부. 라벨은 activities.ts의 CATEGORY_LABEL과 동기화.
 const CATEGORY_OPTIONS = [
   { value: "ALL", label: "전체" },
-  { value: "INBOUND", label: "입고" },
-  { value: "OUTBOUND", label: "출고" },
-  { value: "STOCK", label: "재고 조정" },
+  ...Object.entries(CATEGORY_LABEL).map(([value, label]) => ({ value, label })),
 ];
 
 const fieldClass =
