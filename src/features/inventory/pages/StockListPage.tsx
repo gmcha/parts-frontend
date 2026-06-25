@@ -2,11 +2,11 @@ import { History, PackagePlus } from "lucide-react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
-import { AdminWarehouseTabs, type ScopeWarehouse } from "@/components/common/AdminWarehouseTabs";
+import { type AdminScope, AdminWarehouseTabs } from "@/components/common/AdminWarehouseTabs";
 import { Pagination } from "@/components/common/Pagination";
 import { useRole } from "@/features/auth/hooks/useRole";
 
-import { useStockCounts, useStockList } from "../api/stocks";
+import { type StockScope, useStockCounts, useStockList } from "../api/stocks";
 import { useWarehouseOptions } from "../api/warehouses";
 import { StockDetailPanel } from "../components/StockDetailPanel";
 import { StockFilters, type StockFilterValue } from "../components/StockFilters";
@@ -38,8 +38,8 @@ export function StockListPage() {
   }));
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<StockListItem | null>(null);
-  // 관리자: 본사/지점 탭에서 고른 창고로 조회.
-  const [scope, setScope] = useState<ScopeWarehouse | undefined>(undefined);
+  // 관리자: 본사/지점 탭 + 드롭다운(창고 1곳 또는 '전체 통합').
+  const [scope, setScope] = useState<AdminScope | undefined>(undefined);
 
   // 지점 사용자: 어차피 자기 지점만 보므로 자기 창고로 고정·잠금(파생값, state 불필요).
   const { data: whOptions } = useWarehouseOptions();
@@ -49,15 +49,23 @@ export function StockListPage() {
       : undefined;
   // 표시·조회용 유효 필터: 지점이면 창고를 자기 창고로 덮어쓴다.
   const effectiveFilter = isBranch ? { ...filter, warehouseId: branchWarehouseId } : filter;
-  const warehouseId = isAdmin ? scope?.id : effectiveFilter.warehouseId;
 
-  // branch/hq = 소속 전체 부족/품절, admin = 선택 창고 부족/품절.
+  const adminWarehouse = scope?.warehouse;
+  // 관리자 '전체(통합)' = 창고 미선택 → tab으로 소속 집계(scope=HQ/BRANCH) 조회.
+  const adminScopeType: StockScope | undefined =
+    scope && !adminWarehouse ? (scope.tab === "HQ" ? "HQ" : "BRANCH") : undefined;
+  // 통합은 목록 API가 scope를 안 받아 목록을 못 좁힌다 → 집계 카드만 보여주고 목록은 안내.
+  const adminAll = isAdmin && scope != null && adminWarehouse == null;
+  const warehouseId = isAdmin ? adminWarehouse?.id : effectiveFilter.warehouseId;
+
+  // branch/hq = 소속 전체 부족/품절. admin = 선택 창고 or 소속 통합(scope) 부족/품절.
   const { data: counts, isLoading: countsLoading } = useStockCounts(
-    isAdmin ? scope?.code : undefined,
+    isAdmin ? adminWarehouse?.code : undefined,
+    isAdmin ? adminScopeType : undefined,
   );
   const { data, isLoading } = useStockList(
     { ...filter, warehouseId, page, pageSize: PAGE_SIZE },
-    !isAdmin || scope != null, // 관리자는 창고 확정 후 조회
+    !isAdmin || adminWarehouse != null, // 관리자는 창고 1곳 확정 후에만 목록 조회
   );
 
   const total = data?.total ?? 0;
@@ -103,8 +111,9 @@ export function StockListPage() {
 
       {isAdmin && (
         <AdminWarehouseTabs
+          allowAllOption
           onChange={(s) => {
-            setScope(s.warehouse);
+            setScope(s);
             setPage(1);
           }}
         />
@@ -131,25 +140,35 @@ export function StockListPage() {
         }
       >
         <div className="rounded-lg border border-border/40">
-          <div className="px-4 py-3 text-sm text-muted-foreground">
-            전체 {total.toLocaleString("ko-KR")}건 중 {startIdx}-{endIdx}
-          </div>
-
-          {isLoading ? (
-            <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>
-          ) : !data ? (
+          {adminAll ? (
+            // 통합(전체) 보기 — 목록 API가 소속 scope를 못 받아 위 집계 카드만 통합 노출.
             <div className="p-10 text-center text-sm text-muted-foreground">
-              데이터를 불러오지 못했습니다. 다시 시도해 주세요.
-            </div>
-          ) : total === 0 ? (
-            <div className="p-10 text-center text-sm text-muted-foreground">
-              조건에 맞는 재고가 없습니다.
+              {scope?.tab === "HQ" ? "본사" : "지점"} 통합 집계입니다. 개별 재고 목록은 위
+              드롭다운에서 창고를 선택하세요.
             </div>
           ) : (
-            <StockTable data={data.items} selectedId={selected?.id} onSelect={setSelected} />
-          )}
+            <>
+              <div className="px-4 py-3 text-sm text-muted-foreground">
+                전체 {total.toLocaleString("ko-KR")}건 중 {startIdx}-{endIdx}
+              </div>
 
-          <Pagination page={displayPage} totalPages={totalPages} onChange={setPage} />
+              {isLoading ? (
+                <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>
+              ) : !data ? (
+                <div className="p-10 text-center text-sm text-muted-foreground">
+                  데이터를 불러오지 못했습니다. 다시 시도해 주세요.
+                </div>
+              ) : total === 0 ? (
+                <div className="p-10 text-center text-sm text-muted-foreground">
+                  조건에 맞는 재고가 없습니다.
+                </div>
+              ) : (
+                <StockTable data={data.items} selectedId={selected?.id} onSelect={setSelected} />
+              )}
+
+              <Pagination page={displayPage} totalPages={totalPages} onChange={setPage} />
+            </>
+          )}
         </div>
 
         {isSplit && selected && (
