@@ -54,6 +54,7 @@ export const salesOrderSchema = z.object({
   requestedAt: z.string(), // 요청일 (YYYY-MM-DD)
   lineCount: z.number(), // 품목 수
   totalQty: z.number(), // 총 요청 수량
+  totalAmount: z.number().default(0), // 총 금액 (백엔드 미제공 시 0)
   status: salesOrderStatusSchema,
 });
 
