@@ -127,39 +127,41 @@ export function InboundConfirmView({ order }: { order: SalesOrderDetail }) {
           </span>
         </div>
 
-        <div className="grid grid-cols-[1fr_90px_110px_130px] items-center gap-3 border-y bg-muted/30 px-5 py-2 text-xs text-muted-foreground">
-          <span className="px-1">부품</span>
-          <span className="text-center">단위</span>
-          <span className="text-right">출고 수량</span>
-          <span className="text-right">도착 수량</span>
-        </div>
-
-        {order.lines.map((line, index) => (
-          <div
-            key={index}
-            className="grid grid-cols-[1fr_90px_110px_130px] items-center gap-3 border-b px-5 py-3"
-          >
-            <div className="min-w-0 px-1">
-              <p className="truncate text-sm font-medium">{line.name || line.sku}</p>
-              <p className="text-xs text-muted-foreground">{line.sku}</p>
-            </div>
-            <span className="text-center text-sm text-muted-foreground">{line.unit || "—"}</span>
-            <span className="text-right text-sm font-medium">
-              {line.qty.toLocaleString("ko-KR")}
-            </span>
-            <div className="flex justify-end">
-              {/* 입력칸처럼 보이지만 편집·클릭 불가 (전량 입고이므로 출고 수량 그대로) */}
-              <input
-                type="text"
-                value={line.qty.toLocaleString("ko-KR")}
-                readOnly
-                tabIndex={-1}
-                aria-label="도착 수량"
-                className="pointer-events-none w-20 rounded-md border bg-background px-2 py-1 text-right text-sm font-medium"
-              />
-            </div>
+        <div className="overflow-x-auto">
+          <div className="grid grid-cols-[minmax(10rem,1fr)_90px_110px_130px] items-center gap-3 border-y bg-muted/30 px-5 py-2 text-xs text-muted-foreground">
+            <span className="px-1">부품</span>
+            <span className="text-center">단위</span>
+            <span className="text-right">출고 수량</span>
+            <span className="text-right">도착 수량</span>
           </div>
-        ))}
+
+          {order.lines.map((line, index) => (
+            <div
+              key={index}
+              className="grid grid-cols-[minmax(10rem,1fr)_90px_110px_130px] items-center gap-3 border-b px-5 py-3"
+            >
+              <div className="min-w-0 px-1">
+                <p className="truncate text-sm font-medium">{line.name || line.sku}</p>
+                <p className="text-xs text-muted-foreground">{line.sku}</p>
+              </div>
+              <span className="text-center text-sm text-muted-foreground">{line.unit || "—"}</span>
+              <span className="text-right text-sm font-medium">
+                {line.qty.toLocaleString("ko-KR")}
+              </span>
+              <div className="flex justify-end">
+                {/* 입력칸처럼 보이지만 편집·클릭 불가 (전량 입고이므로 출고 수량 그대로) */}
+                <input
+                  type="text"
+                  value={line.qty.toLocaleString("ko-KR")}
+                  readOnly
+                  tabIndex={-1}
+                  aria-label="도착 수량"
+                  className="pointer-events-none w-20 rounded-md border bg-background px-2 py-1 text-right text-sm font-medium"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
 
         {/* 합계 */}
         <div className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">

@@ -94,7 +94,7 @@ export function VendorDetailPage() {
 
       {vendor.status === "INACTIVE" && <VendorInactiveBanner info={vendor.deactivation} />}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* 좌측 본문 */}
         <div className="flex flex-col gap-6">
           {/* 요약 카드 */}

@@ -17,7 +17,7 @@ const columns = [
   }),
   ch.accessor("requestedAt", {
     header: "요청일",
-    cell: (c) => <span className="text-muted-foreground">{c.getValue()}</span>,
+    cell: (c) => <span className="text-muted-foreground">{c.getValue() || "—"}</span>,
   }),
   ch.accessor("lineCount", {
     header: "품목",

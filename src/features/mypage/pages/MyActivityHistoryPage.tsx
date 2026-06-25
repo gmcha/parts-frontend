@@ -161,37 +161,39 @@ export function MyActivityHistoryPage() {
       {/* 표 */}
       <div className="overflow-hidden rounded-lg border border-border/40">
         {/* 컬럼 헤더 */}
-        <div
-          className={`grid ${COL_TEMPLATE} gap-4 border-b bg-muted/40 px-6 py-2.5 text-xs font-medium text-muted-foreground`}
-        >
-          <span>일시</span>
-          <span>구분</span>
-          <span>작업번호 / 주문번호</span>
-          <span>품목</span>
-          <span className="text-right">종류</span>
-          <span className="text-right">총합</span>
-        </div>
+        <div className="overflow-x-auto">
+          <div
+            className={`grid ${COL_TEMPLATE} gap-4 border-b bg-muted/40 px-6 py-2.5 text-xs font-medium text-muted-foreground`}
+          >
+            <span>일시</span>
+            <span>구분</span>
+            <span>작업번호 / 주문번호</span>
+            <span>품목</span>
+            <span className="text-right">종류</span>
+            <span className="text-right">총합</span>
+          </div>
 
-        <div className="divide-y">
-          {isLoading ? (
-            <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>
-          ) : isError ? (
-            <div className="p-10 text-center text-sm text-muted-foreground">
-              불러오지 못했습니다. 다시 시도해 주세요.
-            </div>
-          ) : groups.length === 0 ? (
-            <div className="p-10 text-center text-sm text-muted-foreground">
-              조건에 맞는 작업 이력이 없습니다.
-            </div>
-          ) : (
-            groups.map((a) => (
-              <ActivityRow
-                key={a.items[0]?.activityId ?? `${a.targetCode}-${a.action}-${a.createdAt}`}
-                a={a}
-                onClick={() => openDetail(a)}
-              />
-            ))
-          )}
+          <div className="divide-y">
+            {isLoading ? (
+              <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>
+            ) : isError ? (
+              <div className="p-10 text-center text-sm text-muted-foreground">
+                불러오지 못했습니다. 다시 시도해 주세요.
+              </div>
+            ) : groups.length === 0 ? (
+              <div className="p-10 text-center text-sm text-muted-foreground">
+                조건에 맞는 작업 이력이 없습니다.
+              </div>
+            ) : (
+              groups.map((a) => (
+                <ActivityRow
+                  key={a.items[0]?.activityId ?? `${a.targetCode}-${a.action}-${a.createdAt}`}
+                  a={a}
+                  onClick={() => openDetail(a)}
+                />
+              ))
+            )}
+          </div>
         </div>
 
         {hasNextPage && (
