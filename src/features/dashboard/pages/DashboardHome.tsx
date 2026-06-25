@@ -23,7 +23,7 @@ function BranchSection() {
   const selected = picked ?? dealers[0]?.code;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="-mt-2 flex flex-col gap-6">
       <div className="flex items-center justify-start gap-2">
         <Select
           value={selected ?? ""}
@@ -58,6 +58,56 @@ function BranchSection() {
   );
 }
 
+// 본사 재고 집계 대상 선택: 활성 HQ 창고 드랍다운. 선택 코드를 warehouseCode로 내려보낸다.
+// (지점 섹션과 동일 패턴 — 재고 부족/품절을 창고별로 본다)
+function HqSection({ embedded = true }: { embedded?: boolean }) {
+  const [picked, setPicked] = useState<string | undefined>(undefined);
+  const { data: warehouses, isLoading, isError } = useWarehouses();
+  const hqs = (warehouses ?? []).filter((w) => w.active && w.type === "HQ");
+  // 미선택이면 첫 본사 창고 기본.
+  const selected = picked ?? hqs[0]?.code;
+
+  return (
+    <div className={`flex flex-col gap-6 ${embedded ? "-mt-2" : ""}`}>
+      {!embedded && (
+        <div>
+          <p className="text-sm text-muted-foreground">대시보드</p>
+          <h1 className="mt-1 text-2xl font-bold">본사 대시보드</h1>
+        </div>
+      )}
+      <div className="flex items-center justify-start gap-2">
+        <Select
+          value={selected ?? ""}
+          onValueChange={(v) => setPicked(v ?? undefined)}
+          disabled={hqs.length === 0}
+        >
+          <SelectTrigger className="w-48">
+            <SelectValue>
+              {(v: string) => hqs.find((w) => w.code === v)?.name ?? "본사 창고 선택"}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {hqs.map((w) => (
+              <SelectItem key={w.code} value={w.code}>
+                {w.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      {selected ? (
+        <HqDashboardPage embedded warehouseCode={selected} />
+      ) : isLoading ? (
+        <p className="text-sm text-muted-foreground">창고 목록 불러오는 중…</p>
+      ) : isError ? (
+        <p className="text-sm text-destructive">창고 목록을 불러오지 못했습니다.</p>
+      ) : (
+        <p className="text-sm text-muted-foreground">등록된 본사(HQ) 창고가 없습니다.</p>
+      )}
+    </div>
+  );
+}
+
 type AdminTab = "HQ" | "BRANCH";
 
 // 본사/지점 탭 — 위아래 스크롤 대신 탭 전환.
@@ -80,7 +130,7 @@ function AdminDashboard() {
         </TabButton>
       </div>
 
-      {tab === "HQ" ? <HqDashboardPage embedded /> : <BranchSection />}
+      {tab === "HQ" ? <HqSection /> : <BranchSection />}
     </div>
   );
 }
@@ -131,5 +181,5 @@ export function DashboardHome() {
     return <AdminDashboard />;
   }
 
-  return isBranch ? <BranchDashboardPage /> : <HqDashboardPage />;
+  return isBranch ? <BranchDashboardPage /> : <HqSection embedded={false} />;
 }

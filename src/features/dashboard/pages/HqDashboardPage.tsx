@@ -20,18 +20,27 @@ import { TodoList } from "../components/TodoList";
 type HqTodoUiTab = HqTodoTab | "SALES_APPROVAL";
 
 // embedded: 관리자 통합 대시보드 안에 섹션으로 끼워질 때 자체 제목을 숨긴다.
-export function HqDashboardPage({ embedded = false }: { embedded?: boolean }) {
+// warehouseCode: 본사 창고 드롭다운으로 선택한 재고 집계 대상. 미지정이면 전사.
+export function HqDashboardPage({
+  embedded = false,
+  warehouseCode,
+}: {
+  embedded?: boolean;
+  warehouseCode?: string;
+}) {
   const navigate = useNavigate();
   const [tab, setTab] = useState<HqTodoUiTab>("PURCHASE_APPROVAL");
+  // PO/SO KPI·할 일은 전 지점 전역 집계라 창고 필터 미지원(백엔드 계약) — warehouseCode 안 넘긴다.
   const { data: po } = usePoStats();
   const { data: so } = useSoStats();
-  const { data: stockCounts } = useStockCounts();
+  // 재고 집계와 활동 차트만 선택 창고 기준(엔드포인트가 warehouseCode 지원).
+  const { data: stockCounts } = useStockCounts(warehouseCode);
   // PO 할 일 한 호출이 두 탭 카운트를 함께 주므로, 판매 탭일 때도 PURCHASE_APPROVAL로 카운트를 받아둔다.
   const isSales = tab === "SALES_APPROVAL";
   const poTab: HqTodoTab = tab === "RECEIVING_PENDING" ? "RECEIVING_PENDING" : "PURCHASE_APPROVAL";
   const { data: poTodos, isLoading: poLoading } = useHqTodos(poTab);
   const { data: salesTodos, isLoading: salesLoading } = useHqSalesTodos();
-  const { data: activity, isLoading: activityLoading } = useActivitySummary(7);
+  const { data: activity, isLoading: activityLoading } = useActivitySummary(7, warehouseCode);
 
   const purchaseApprovalCount = poTodos?.purchaseApprovalCount ?? 0;
   const receivingPendingCount = poTodos?.receivingPendingCount ?? 0;
@@ -52,14 +61,15 @@ export function HqDashboardPage({ embedded = false }: { embedded?: boolean }) {
         <StatCard
           label="부족 재고"
           value={stockCounts?.shortage ?? "—"}
+          unit="건"
           sub="안전재고 미만"
           danger
           onClick={() => navigate("/stocks?status=SHORTAGE")}
         />
-        <StatCard label="구매 승인 대기" value={po?.pendingCount ?? "—"} />
-        <StatCard label="입고 처리 대기" value={po?.expectedArrivalCount ?? "—"} />
-        <StatCard label="판매 승인 대기" value={so?.pendingApprovalCount ?? "—"} />
-        <StatCard label="최근 7일 판매 거절" value={so?.recentRejectedCount ?? "—"} />
+        <StatCard label="구매 승인 대기" value={po?.pendingCount ?? "—"} unit="건" />
+        <StatCard label="입고 처리 대기" value={po?.expectedArrivalCount ?? "—"} unit="건" />
+        <StatCard label="판매 승인 대기" value={so?.pendingApprovalCount ?? "—"} unit="건" />
+        <StatCard label="최근 7일 판매 거절" value={so?.recentRejectedCount ?? "—"} unit="건" />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

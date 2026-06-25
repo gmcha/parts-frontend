@@ -12,6 +12,7 @@ const poStatsSchema = z.object({
 });
 export type PoStats = z.infer<typeof poStatsSchema>;
 
+// 전 지점 전역 집계 (warehouseCode 필터 미지원 — 백엔드 계약).
 export function usePoStats() {
   return useQuery({
     queryKey: ["dashboard", "po-stats"],
@@ -31,6 +32,7 @@ const soStatsSchema = z.object({
 });
 export type SoStats = z.infer<typeof soStatsSchema>;
 
+// 전 지점 전역 집계 (warehouseCode 필터 미지원 — 백엔드 계약).
 export function useSoStats() {
   return useQuery({
     queryKey: ["dashboard", "so-stats"],
