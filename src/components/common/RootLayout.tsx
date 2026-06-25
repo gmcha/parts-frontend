@@ -29,6 +29,14 @@ interface MenuSection {
 const sections: MenuSection[] = [
   { items: [{ to: "/", label: "대시보드" }] },
   {
+    title: "MY",
+    // 개인 영역 — 나의 할 일·작업 이력.
+    items: [
+      { to: "/mypage/todos", label: "나의 할 일" },
+      { to: "/mypage/activities", label: "나의 작업 이력" },
+    ],
+  },
+  {
     title: "업무",
     items: [
       { to: "/stocks", label: "재고 관리" },
@@ -108,6 +116,7 @@ export function RootLayout() {
             {user && (
               <NavLink
                 to="/mypage"
+                end
                 title="마이페이지"
                 className={({ isActive }) =>
                   `flex size-8 items-center justify-center rounded-full transition-colors ${
@@ -179,10 +188,13 @@ export function RootLayout() {
             {user && (
               <NavLink
                 to="/mypage"
+                end
                 title="마이페이지"
                 className={({ isActive }) =>
-                  `flex min-w-0 flex-1 items-center gap-2 rounded-lg py-1.5 pl-1 pr-2 text-sm transition-colors hover:bg-muted hover:text-foreground ${
-                    isActive ? "bg-primary/10 text-primary" : "text-foreground/75"
+                  `flex min-w-0 flex-1 items-center gap-2 rounded-lg py-1.5 pl-1 pr-2 text-sm transition-colors ${
+                    isActive
+                      ? "bg-primary/10 text-primary"
+                      : "text-foreground/75 hover:bg-muted hover:text-foreground"
                   }`
                 }
               >

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { api } from "@/lib/axios";
@@ -76,7 +76,40 @@ export const CATEGORY_BADGE: Record<string, string> = {
   WAREHOUSE: "bg-slate-100 text-slate-700",
 };
 
-/** 내 작업 이력 (최신순 커서 페이지). 마이페이지는 최근 size건만 본다. */
+/**
+ * category → 한글 라벨 (구분 필터·표시용). 백엔드 ActivityCategory 전체를 담으며
+ * CATEGORY_BADGE와 같은 키 집합을 유지한다(둘 중 하나만 늘면 드리프트).
+ */
+export const CATEGORY_LABEL: Record<string, string> = {
+  PO: "구매 발주",
+  SO: "구매 주문",
+  INBOUND: "입고",
+  OUTBOUND: "출고",
+  STOCK: "재고 조정",
+  VENDOR: "공급사",
+  WAREHOUSE: "창고",
+  USER: "사용자",
+};
+
+/**
+ * tenancy별 노출할 작업 구분 — 본인이 생성 가능한 ActivityCategory만 보여 빈 필터를 줄인다.
+ * 지점: 구매 주문(SO)·입고(지점입고)·출고(소비)만. 재고 조정·창고·발주·공급사·사용자는 본사/관리자 권한.
+ *   (근거: Inventory StockController @PreAuthorize — adjust=HQ_MANAGER/ADMIN, consume/branch-inbound=BRANCH_*)
+ * 본사·관리자: 전체.
+ */
+export const HQ_CATEGORIES = [
+  "PO",
+  "SO",
+  "INBOUND",
+  "OUTBOUND",
+  "STOCK",
+  "VENDOR",
+  "WAREHOUSE",
+  "USER",
+];
+export const BRANCH_CATEGORIES = ["SO", "INBOUND", "OUTBOUND"];
+
+/** 나의 작업 이력 (최신순 커서 페이지). 마이페이지는 최근 size건만 본다. */
 export function useMyActivities(size = 5) {
   return useQuery({
     queryKey: ["activities", "me", size],
@@ -85,5 +118,53 @@ export function useMyActivities(size = 5) {
       return cursorPageSchema.parse(data);
     },
     staleTime: 60 * 1000,
+  });
+}
+
+export type ActivityHistoryFilter = {
+  /** ActivityCategory(INBOUND/OUTBOUND/STOCK/PO/SO/...) — 미지정이면 전체 */
+  category?: string;
+  /** 부품명/코드 부분일치 */
+  q?: string;
+  /** YYYY-MM-DD */
+  from?: string;
+  to?: string;
+};
+
+/** 나의 작업 이력 전체 페이지 — 필터 + "더 보기"(커서 무한 페이지). */
+export function useMyActivityHistory(filter: ActivityHistoryFilter, size = 20) {
+  return useInfiniteQuery({
+    queryKey: ["activities", "me", "history", filter, size],
+    initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam }) => {
+      const { data } = await api.get("/activities/me", {
+        params: {
+          category: filter.category || undefined,
+          q: filter.q?.trim() || undefined,
+          from: filter.from || undefined,
+          to: filter.to || undefined,
+          cursor: pageParam,
+          size,
+        },
+      });
+      return cursorPageSchema.parse(data);
+    },
+    getNextPageParam: (last) => (last.hasNext ? (last.nextCursor ?? undefined) : undefined),
+    staleTime: 30 * 1000,
+  });
+}
+
+/** ISO(타임존 포함) → KST 'YYYY-MM-DD HH:mm'. sv-SE 로케일이 ISO 포맷이라 변환이 깔끔하다(마이페이지 위젯의 UTC 슬라이스 버그 회피). */
+export function fmtKst(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 16).replace("T", " ");
+  return d.toLocaleString("sv-SE", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
   });
 }
