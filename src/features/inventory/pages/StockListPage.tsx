@@ -1,5 +1,5 @@
 import { History, PackagePlus } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
 import { type AdminScope, AdminWarehouseTabs } from "@/components/common/AdminWarehouseTabs";
@@ -84,6 +84,12 @@ export function StockListPage() {
   const selectStatus = (status: StockFilterValue["status"]) =>
     changeFilter({ ...filter, status: filter.status === status ? "ALL" : status });
 
+  // 안정 식별자 — AdminWarehouseTabs effect가 onChange를 의존해, 인라인이면 매 렌더 재실행 → 무한 루프.
+  const handleScopeChange = useCallback((s: AdminScope) => {
+    setScope(s);
+    setPage(1);
+  }, []);
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between">
@@ -109,15 +115,7 @@ export function StockListPage() {
         </div>
       </div>
 
-      {isAdmin && (
-        <AdminWarehouseTabs
-          allowAllOption
-          onChange={(s) => {
-            setScope(s);
-            setPage(1);
-          }}
-        />
-      )}
+      {isAdmin && <AdminWarehouseTabs allowAllOption onChange={handleScopeChange} />}
 
       <StockSummaryCards
         counts={counts}
