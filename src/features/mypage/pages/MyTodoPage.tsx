@@ -6,7 +6,7 @@ import {
   PackageCheck,
   ShoppingCart,
 } from "lucide-react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 import { useSession } from "@/features/auth/api/session";
 import { useRole } from "@/features/auth/hooks/useRole";
@@ -39,12 +39,7 @@ export function MyTodoPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="text-sm text-muted-foreground">
-          <Link to="/mypage" className="hover:underline">
-            MY
-          </Link>{" "}
-          › 나의 할 일
-        </p>
+        <p className="text-sm text-muted-foreground">MY › 나의 할 일</p>
         <h1 className="mt-1 text-2xl font-bold">나의 할 일</h1>
         <p className="mt-1 text-sm text-muted-foreground">승인·입고 등 처리할 작업을 모았습니다.</p>
       </div>

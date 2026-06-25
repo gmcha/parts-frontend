@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
 
@@ -69,12 +69,7 @@ export function MyActivityHistoryPage() {
     <div className="flex flex-col gap-6">
       {/* 헤더 */}
       <div>
-        <p className="text-sm text-muted-foreground">
-          <Link to="/mypage" className="hover:underline">
-            MY
-          </Link>{" "}
-          › 나의 작업 이력
-        </p>
+        <p className="text-sm text-muted-foreground">MY › 나의 작업 이력</p>
         <h1 className="mt-1 text-2xl font-bold">나의 작업 이력</h1>
       </div>
 

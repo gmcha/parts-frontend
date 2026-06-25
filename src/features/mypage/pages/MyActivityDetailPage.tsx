@@ -34,10 +34,7 @@ export function MyActivityDetailPage() {
       {/* 헤더 */}
       <div>
         <p className="text-sm text-muted-foreground">
-          <Link to="/mypage" className="hover:underline">
-            MY
-          </Link>{" "}
-          ›{" "}
+          MY ›{" "}
           <Link to="/mypage/activities" className="hover:underline">
             나의 작업 이력
           </Link>{" "}
