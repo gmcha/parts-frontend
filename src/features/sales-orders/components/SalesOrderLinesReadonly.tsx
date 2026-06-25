@@ -10,15 +10,24 @@ export function SalesOrderLinesReadonly({
   lines: SalesOrderLineInput[];
   showStock?: boolean;
 }) {
-  const cols = showStock ? "grid-cols-[1fr_90px_110px_120px_120px]" : "grid-cols-[1fr_90px_110px]";
+  const cols = showStock
+    ? "grid-cols-[1fr_70px_90px_90px_90px_110px_120px]"
+    : "grid-cols-[1fr_70px_90px_110px_120px]";
   const totalQty = lines.reduce((sum, l) => sum + (Number(l.qty) || 0), 0);
+  const totalAmount = lines.reduce(
+    (sum, l) => sum + (Number(l.qty) || 0) * (Number(l.unitPrice) || 0),
+    0,
+  );
 
   return (
     <div className="rounded-lg border border-border/40">
       <div className="flex items-center justify-between px-5 py-4">
         <p className="text-sm font-medium">요청 품목</p>
         <p className="text-sm text-muted-foreground">
-          총 라인 {lines.length}건 · 총 수량 {totalQty.toLocaleString("ko-KR")}
+          총 라인 {lines.length}건 · 총 수량 {totalQty.toLocaleString("ko-KR")} · 총 금액{" "}
+          <span className="font-semibold text-foreground">
+            ₩{totalAmount.toLocaleString("ko-KR")}
+          </span>
         </p>
       </div>
 
@@ -30,43 +39,54 @@ export function SalesOrderLinesReadonly({
         <span className="text-center">요청 수량</span>
         {showStock && <span className="text-center">현재고</span>}
         {showStock && <span className="text-center">안전재고</span>}
+        <span className="text-right">단가</span>
+        <span className="text-right">금액</span>
       </div>
 
-      {lines.map((line, index) => (
-        <div key={index} className={`grid ${cols} items-start gap-3 border-b px-5 py-3`}>
-          <div className="min-w-0 px-1">
-            <p className="truncate text-sm font-medium">{line.name || line.sku}</p>
-            <p className="text-xs text-muted-foreground">{line.sku}</p>
-          </div>
-          <span className="flex h-9 items-center justify-center text-sm text-muted-foreground">
-            {line.unit || "—"}
-          </span>
-          <span className="flex h-9 items-center justify-center text-sm font-medium">
-            {line.qty.toLocaleString("ko-KR")}
-          </span>
-          {showStock && (
-            <div className="flex h-9 flex-col items-center justify-center leading-tight">
-              {line.currentStock != null ? (
-                <>
-                  <span className="text-sm font-semibold">{line.currentStock}</span>
-                  {line.stockLevel && <StockBadge level={line.stockLevel} />}
-                </>
-              ) : (
-                <span className="text-sm text-muted-foreground">—</span>
-              )}
+      {lines.map((line, index) => {
+        const amount = (Number(line.qty) || 0) * (Number(line.unitPrice) || 0);
+        return (
+          <div key={index} className={`grid ${cols} items-start gap-3 border-b px-5 py-3`}>
+            <div className="min-w-0 px-1">
+              <p className="truncate text-sm font-medium">{line.name || line.sku}</p>
+              <p className="text-xs text-muted-foreground">{line.sku}</p>
             </div>
-          )}
-          {showStock && (
-            <span className="flex h-9 items-center justify-center text-sm">
-              {line.safetyStock != null ? (
-                line.safetyStock
-              ) : (
-                <span className="text-muted-foreground">—</span>
-              )}
+            <span className="flex h-9 items-center justify-center text-sm text-muted-foreground">
+              {line.unit || "—"}
             </span>
-          )}
-        </div>
-      ))}
+            <span className="flex h-9 items-center justify-center text-sm font-medium">
+              {line.qty.toLocaleString("ko-KR")}
+            </span>
+            {showStock && (
+              <div className="flex h-9 flex-col items-center justify-center leading-tight">
+                {line.currentStock != null ? (
+                  <>
+                    <span className="text-sm font-semibold">{line.currentStock}</span>
+                    {line.stockLevel && <StockBadge level={line.stockLevel} />}
+                  </>
+                ) : (
+                  <span className="text-sm text-muted-foreground">—</span>
+                )}
+              </div>
+            )}
+            {showStock && (
+              <span className="flex h-9 items-center justify-center text-sm">
+                {line.safetyStock != null ? (
+                  line.safetyStock
+                ) : (
+                  <span className="text-muted-foreground">—</span>
+                )}
+              </span>
+            )}
+            <span className="flex h-9 items-center justify-end text-sm text-muted-foreground">
+              ₩{(Number(line.unitPrice) || 0).toLocaleString("ko-KR")}
+            </span>
+            <span className="flex h-9 items-center justify-end text-sm font-semibold">
+              ₩{amount.toLocaleString("ko-KR")}
+            </span>
+          </div>
+        );
+      })}
     </div>
   );
 }

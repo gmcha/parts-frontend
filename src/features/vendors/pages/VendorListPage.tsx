@@ -1,28 +1,21 @@
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
-import { useLocation, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 
 import { Pagination } from "@/components/common/Pagination";
-import { CHAT_PREFILL_STATE_KEY } from "@/features/chat/schemas/action";
 
 import { DEFAULT_VENDOR_SORT, useVendors, type VendorSort } from "../api/vendors";
-import { CreateVendorDialog } from "../components/CreateVendorDialog";
 import { VendorFilters, type VendorFilterValue } from "../components/VendorFilters";
 import { VendorStatsCards } from "../components/VendorStatsCards";
 import { VendorTable } from "../components/VendorTable";
-import type { CreateVendorInput } from "../schemas/vendor";
 
 const PAGE_SIZE = 8;
 
 const STATUS_VALUES: VendorFilterValue["status"][] = ["ALL", "ACTIVE", "INACTIVE"];
 const SORT_VALUES: VendorSort[] = ["recentTrade", "code"];
 
-// 챗봇 액션이 navigate state로 넘기는 등록 prefill 모양(부분 지정 가능).
-type VendorCreatePrefill = Partial<Pick<CreateVendorInput, "name" | "ceo" | "phone" | "address">>;
-
 export function VendorListPage() {
   const [searchParams] = useSearchParams();
-  const location = useLocation();
 
   // 쿼리파라미터를 마운트 시 1회 읽어 초기 필터로(잘못된 값이면 기본값 폴백).
   const [filter, setFilter] = useState<VendorFilterValue>(() => {
@@ -37,21 +30,6 @@ export function VendorListPage() {
     };
   });
   const [page, setPage] = useState(1);
-
-  // 챗봇 prefill을 마운트 시 1회 읽어(lazy initializer라 mount에만 실행) 등록 모달을 열고 폼을 채운다.
-  const [createPrefill, setCreatePrefill] = useState<VendorCreatePrefill | undefined>(
-    () =>
-      (location.state as Record<string, unknown> | null)?.[CHAT_PREFILL_STATE_KEY] as
-        | VendorCreatePrefill
-        | undefined,
-  );
-  const [createOpen, setCreateOpen] = useState(() => Boolean(createPrefill));
-
-  const handleCreateOpenChange = (next: boolean) => {
-    setCreateOpen(next);
-    // 닫히면 prefill 비워서 이후 수동 등록은 빈 폼으로 시작.
-    if (!next) setCreatePrefill(undefined);
-  };
 
   const { data, isLoading, isFetching, refetch } = useVendors({
     ...filter,
@@ -74,16 +52,9 @@ export function VendorListPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">공통 정보 › 공급사 마스터 › 공급사 목록</p>
-          <h1 className="mt-1 text-2xl font-bold">공급사 목록</h1>
-        </div>
-        <CreateVendorDialog
-          open={createOpen}
-          onOpenChange={handleCreateOpenChange}
-          initialValues={createPrefill}
-        />
+      <div>
+        <p className="text-sm text-muted-foreground">공통 정보 › 공급사 마스터 › 공급사 목록</p>
+        <h1 className="mt-1 text-2xl font-bold">공급사 목록</h1>
       </div>
 
       <VendorStatsCards stats={data?.stats} isLoading={isLoading} />

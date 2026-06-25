@@ -39,8 +39,8 @@ export function AdminWarehouseTabs({ onChange }: { onChange: (scope: AdminScope)
   }, [tab, selected, onChange]);
 
   return (
-    <div className="flex items-center gap-3 border-b border-zinc-300 dark:border-zinc-700">
-      <div className="flex gap-1">
+    <div className="flex flex-col gap-4">
+      <div className="flex gap-1 border-b border-zinc-300 dark:border-zinc-700">
         {(["HQ", "DEALER"] as const).map((t) => (
           <button
             key={t}
@@ -65,7 +65,7 @@ export function AdminWarehouseTabs({ onChange }: { onChange: (scope: AdminScope)
         onValueChange={(v) => v && setCode(v)}
         disabled={list.length === 0}
       >
-        <SelectTrigger className="mb-1 w-48">
+        <SelectTrigger className="w-48">
           <SelectValue>
             {(v: string) =>
               list.find((w) => w.code === v)?.name ??
