@@ -1,4 +1,3 @@
-import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
@@ -72,20 +71,11 @@ export function MyActivityHistoryPage() {
       <div>
         <p className="text-sm text-muted-foreground">
           <Link to="/mypage" className="hover:underline">
-            마이페이지
+            MY
           </Link>{" "}
-          › 내 작업 이력
+          › 나의 작업 이력
         </p>
-        <div className="mt-1 flex items-center gap-3">
-          <Link
-            to="/mypage"
-            aria-label="마이페이지로"
-            className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-          >
-            <ChevronLeft className="size-5" />
-          </Link>
-          <h1 className="text-2xl font-bold">내 작업 이력</h1>
-        </div>
+        <h1 className="mt-1 text-2xl font-bold">나의 작업 이력</h1>
       </div>
 
       {/* 필터 */}

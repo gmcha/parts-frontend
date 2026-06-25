@@ -76,7 +76,7 @@ export const CATEGORY_BADGE: Record<string, string> = {
   WAREHOUSE: "bg-slate-100 text-slate-700",
 };
 
-/** 내 작업 이력 (최신순 커서 페이지). 마이페이지는 최근 size건만 본다. */
+/** 나의 작업 이력 (최신순 커서 페이지). 마이페이지는 최근 size건만 본다. */
 export function useMyActivities(size = 5) {
   return useQuery({
     queryKey: ["activities", "me", size],
@@ -98,7 +98,7 @@ export type ActivityHistoryFilter = {
   to?: string;
 };
 
-/** 내 작업 이력 전체 페이지 — 필터 + "더 보기"(커서 무한 페이지). */
+/** 나의 작업 이력 전체 페이지 — 필터 + "더 보기"(커서 무한 페이지). */
 export function useMyActivityHistory(filter: ActivityHistoryFilter, size = 20) {
   return useInfiniteQuery({
     queryKey: ["activities", "me", "history", filter, size],

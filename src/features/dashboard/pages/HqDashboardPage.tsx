@@ -85,27 +85,34 @@ export function HqDashboardPage({
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <TodoList
-          totalCount={
-            isHqStaff
-              ? receivingPendingCount
-              : purchaseApprovalCount + receivingPendingCount + salesApprovalCount
-          }
-          tabs={
-            isHqStaff
-              ? [{ key: "RECEIVING_PENDING", label: "입고 처리", count: receivingPendingCount }]
-              : [
-                  { key: "PURCHASE_APPROVAL", label: "구매 승인", count: purchaseApprovalCount },
-                  { key: "RECEIVING_PENDING", label: "입고 처리", count: receivingPendingCount },
-                  { key: "SALES_APPROVAL", label: "판매 승인", count: salesApprovalCount },
-                ]
-          }
-          activeKey={activeTab}
-          onTab={(k) => setTab(k as HqTodoUiTab)}
-          items={todoItems ?? []}
-          loading={todoLoading}
-          onItemClick={(no) => navigate(isSales ? `/sales-orders/${no}` : `/purchase-orders/${no}`)}
-        />
+        <div className="flex flex-col gap-2">
+          <TodoList
+            totalCount={
+              isHqStaff
+                ? receivingPendingCount
+                : purchaseApprovalCount + receivingPendingCount + salesApprovalCount
+            }
+            tabs={
+              isHqStaff
+                ? [{ key: "RECEIVING_PENDING", label: "입고 처리", count: receivingPendingCount }]
+                : [
+                    { key: "PURCHASE_APPROVAL", label: "구매 승인", count: purchaseApprovalCount },
+                    { key: "RECEIVING_PENDING", label: "입고 처리", count: receivingPendingCount },
+                    { key: "SALES_APPROVAL", label: "판매 승인", count: salesApprovalCount },
+                  ]
+            }
+            activeKey={activeTab}
+            onTab={(k) => setTab(k as HqTodoUiTab)}
+            items={todoItems ?? []}
+            loading={todoLoading}
+            onItemClick={(no) =>
+              navigate(isSales ? `/sales-orders/${no}` : `/purchase-orders/${no}`)
+            }
+          />
+          <Link to="/mypage/todos" className="self-center text-sm text-primary hover:underline">
+            할 일 전체 보기 →
+          </Link>
+        </div>
         <ActivityBars {...activityBarsProps(activity, activityLoading)} blurred={activityLoading} />
       </div>
 

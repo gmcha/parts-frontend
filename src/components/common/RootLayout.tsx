@@ -30,8 +30,11 @@ const sections: MenuSection[] = [
   { items: [{ to: "/", label: "대시보드" }] },
   {
     title: "MY",
-    // 개인 영역 — 내 작업 이력(+ 추후 내 할일 등).
-    items: [{ to: "/mypage/activities", label: "내 작업 이력" }],
+    // 개인 영역 — 나의 할 일·작업 이력.
+    items: [
+      { to: "/mypage/todos", label: "나의 할 일" },
+      { to: "/mypage/activities", label: "나의 작업 이력" },
+    ],
   },
   {
     title: "업무",

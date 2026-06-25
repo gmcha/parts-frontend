@@ -13,7 +13,7 @@ export function MyActivityDetailPage() {
     return (
       <div className="flex flex-col gap-4">
         <Link to="/mypage/activities" className="text-sm text-muted-foreground hover:underline">
-          ‹ 내 작업 이력
+          ‹ 나의 작업 이력
         </Link>
         <div className="rounded-lg border border-border/40 p-10 text-center text-sm text-muted-foreground">
           작업 정보가 없습니다.{" "}
@@ -35,11 +35,11 @@ export function MyActivityDetailPage() {
       <div>
         <p className="text-sm text-muted-foreground">
           <Link to="/mypage" className="hover:underline">
-            마이페이지
+            MY
           </Link>{" "}
           ›{" "}
           <Link to="/mypage/activities" className="hover:underline">
-            내 작업 이력
+            나의 작업 이력
           </Link>{" "}
           › 상세
         </p>
