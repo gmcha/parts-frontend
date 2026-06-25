@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Pagination } from "@/components/common/Pagination";
 
 import { useVendors } from "../api/vendors";
-import { CreateVendorDialog } from "../components/CreateVendorDialog";
 import { VendorFilters, type VendorFilterValue } from "../components/VendorFilters";
 import { VendorStatsCards } from "../components/VendorStatsCards";
 import { VendorTable } from "../components/VendorTable";
@@ -37,12 +36,9 @@ export function VendorListPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">공통 정보 › 공급사</p>
-          <h1 className="mt-1 text-2xl font-bold">공급사 목록</h1>
-        </div>
-        <CreateVendorDialog />
+      <div>
+        <p className="text-sm text-muted-foreground">공통 정보 › 공급사 마스터 › 공급사 목록</p>
+        <h1 className="mt-1 text-2xl font-bold">공급사 목록</h1>
       </div>
 
       <VendorStatsCards stats={data?.stats} isLoading={isLoading} />
