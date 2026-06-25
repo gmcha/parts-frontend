@@ -23,14 +23,13 @@ const HQ_ACTIONS: QuickAction[] = [
   { kind: "nav", label: "재고 이력", path: "/stock-movements" },
 ];
 
-// 지점(BRANCH) — 자기 지점 범위(질의는 MCP가 소속으로 자동 스코프). 화면은 지점용(구매 요청=SO, 판매 관리=출고).
+// 지점(BRANCH) — 자기 지점 범위(질의는 MCP가 소속으로 자동 스코프). 화면은 지점용(구매 요청=SO). 판매 관리는 본사 도메인이라 제외.
 const BRANCH_ACTIONS: QuickAction[] = [
   { kind: "query", label: "부족·품절 재고", prompt: "우리 지점의 부족·품절 재고를 알려줘" },
   { kind: "query", label: "재고 요약", prompt: "우리 지점 재고 현황을 요약해줘" },
   { kind: "nav", label: "재고 관리", path: "/stocks" },
   { kind: "nav", label: "구매 요청 접수", path: "/purchase-orders/new" },
   { kind: "nav", label: "구매 요청 현황", path: "/purchase-orders" },
-  { kind: "nav", label: "판매 관리", path: "/sales-orders" },
   { kind: "nav", label: "재고 이력", path: "/stock-movements" },
 ];
 

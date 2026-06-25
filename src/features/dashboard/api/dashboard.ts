@@ -267,7 +267,8 @@ export function useActivitySummary(days = 7, warehouseCode?: string, scope?: "HQ
 
 // ActivityBars 입력 타입. useActivitySummary 응답(days[])을 이 형태로 매핑해 넘긴다.
 export interface DailyActivity {
-  day: string;
+  date: string; // YYYY-MM-DD (툴팁 헤더용)
+  day: string; // DD (x축 라벨)
   inbound: number;
   outbound: number;
   adjust: number;
@@ -275,6 +276,7 @@ export interface DailyActivity {
 
 // 로딩 중 blur용 스켈레톤 막대 (실데이터 아님, 시각 placeholder).
 const ACTIVITY_SKELETON: DailyActivity[] = Array.from({ length: 7 }, (_, i) => ({
+  date: "",
   day: String(i + 1),
   inbound: 60,
   outbound: 45,
@@ -291,6 +293,7 @@ export function activityBarsProps(summary: DailyActivitySummary | undefined, loa
   }
   return {
     data: summary.days.map((d) => ({
+      date: d.date,
       day: d.date.slice(8, 10), // YYYY-MM-DD → DD
       inbound: d.inbound,
       outbound: d.outbound,

@@ -85,37 +85,44 @@ export function BranchDashboardPage({
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <TodoList
-          totalCount={isBranchStaff ? (todos?.delayedArrivalCount ?? 0) : (todos?.totalCount ?? 0)}
-          tabs={
-            isBranchStaff
-              ? [
-                  {
-                    key: "DELAYED_ARRIVAL",
-                    label: "입고 처리",
-                    count: todos?.delayedArrivalCount ?? 0,
-                  },
-                ]
-              : [
-                  {
-                    key: "PENDING_APPROVAL",
-                    label: "지점 구매 승인",
-                    count: todos?.pendingApprovalCount ?? 0,
-                  },
-                  {
-                    key: "DELAYED_ARRIVAL",
-                    label: "입고 처리",
-                    count: todos?.delayedArrivalCount ?? 0,
-                  },
-                ]
-          }
-          activeKey={activeTab}
-          onTab={(k) => setTab(k as BranchTodoTab)}
-          items={todos?.items ?? []}
-          loading={todosLoading}
-          showBranch={false}
-          onItemClick={(no) => navigate(`/purchase-orders/requests/${no}`)}
-        />
+        <div className="flex flex-col gap-2">
+          <TodoList
+            totalCount={
+              isBranchStaff ? (todos?.delayedArrivalCount ?? 0) : (todos?.totalCount ?? 0)
+            }
+            tabs={
+              isBranchStaff
+                ? [
+                    {
+                      key: "DELAYED_ARRIVAL",
+                      label: "입고 처리",
+                      count: todos?.delayedArrivalCount ?? 0,
+                    },
+                  ]
+                : [
+                    {
+                      key: "PENDING_APPROVAL",
+                      label: "지점 구매 승인",
+                      count: todos?.pendingApprovalCount ?? 0,
+                    },
+                    {
+                      key: "DELAYED_ARRIVAL",
+                      label: "입고 처리",
+                      count: todos?.delayedArrivalCount ?? 0,
+                    },
+                  ]
+            }
+            activeKey={activeTab}
+            onTab={(k) => setTab(k as BranchTodoTab)}
+            items={todos?.items ?? []}
+            loading={todosLoading}
+            showBranch={false}
+            onItemClick={(no) => navigate(`/purchase-orders/requests/${no}`)}
+          />
+          <Link to="/mypage/todos" className="self-center text-sm text-primary hover:underline">
+            할 일 전체 보기 →
+          </Link>
+        </div>
         <ActivityBars {...activityBarsProps(activity, activityLoading)} blurred={activityLoading} />
       </div>
 

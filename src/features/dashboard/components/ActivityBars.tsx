@@ -6,7 +6,16 @@ interface Props {
   blurred?: boolean;
 }
 
-/** 최근 7일 입고/출고/조정 누적 막대 (CSS 기반, 차트 라이브러리 없이). */
+// YYYY-MM-DD → M/D (툴팁 헤더용). 빈 값(스켈레톤)은 그대로.
+const fmtMD = (iso: string) => {
+  const [, m, d] = iso.split("-");
+  return m && d ? `${Number(m)}/${Number(d)}` : iso;
+};
+
+/**
+ * 최근 7일 입고/출고/조정 누적 막대 (CSS 기반, 차트 라이브러리 없이).
+ * 막대(칸)에 호버하면 그날 항목별 건수·합계를 툴팁으로 띄운다.
+ */
 export function ActivityBars({ data, total, blurred }: Props) {
   const max = Math.max(...data.map((d) => d.inbound + d.outbound + d.adjust), 1);
 
@@ -30,30 +39,49 @@ export function ActivityBars({ data, total, blurred }: Props) {
           <span className="text-muted-foreground/70">조정·입출고 건수</span>
         </div>
 
-        {/* 막대: 빈 트랙 박스 없이, 막대 자체를 데이터 합계 높이만큼만 그린다. */}
+        {/* 각 칸은 전체 높이의 호버 영역을 갖고(빈 날도 호버 가능), 막대는 합계 높이만큼만 그린다.
+            호버 시 막대 상단 바로 위에 항목별 건수 툴팁을 띄운다. */}
         <div className="mt-3 flex h-40 items-end justify-between gap-2">
           {data.map((d) => {
             const sum = d.inbound + d.outbound + d.adjust;
-            // 박스 높이 = 그날 합계 / 전체 최댓값. 세그먼트는 박스 안에서 제 비율만큼.
+            // 세그먼트는 박스 안에서 제 비율만큼. 박스 높이 = 그날 합계 / 전체 최댓값.
             const seg = (n: number) => (sum > 0 ? `${(n / sum) * 100}%` : "0%");
+            const barPct = `${(sum / max) * 100}%`;
             return (
-              <div
-                key={d.day}
-                className="flex w-full flex-1 flex-col-reverse overflow-hidden rounded-t-lg shadow-sm ring-1 ring-black/5"
-                style={{ height: `${(sum / max) * 100}%` }}
-              >
+              <div key={d.day} className="group relative flex h-full flex-1 items-end">
+                {/* 툴팁 — 막대 상단 위, 가운데 정렬 */}
                 <div
-                  className="w-full bg-gradient-to-t from-primary to-primary/70"
-                  style={{ height: seg(d.inbound) }}
-                />
+                  className="pointer-events-none absolute left-1/2 z-20 mb-1.5 hidden w-max -translate-x-1/2 rounded-md border border-border bg-card px-3 py-2 text-left shadow-lg group-hover:block"
+                  style={{ bottom: barPct }}
+                >
+                  <p className="mb-1 text-xs font-semibold">{fmtMD(d.date)}</p>
+                  <TipRow color="bg-primary" label="입고" value={d.inbound} />
+                  <TipRow color="bg-primary/50" label="출고" value={d.outbound} />
+                  <TipRow color="bg-primary/20" label="조정" value={d.adjust} />
+                  <div className="mt-1 flex items-center justify-between gap-6 border-t pt-1 text-xs">
+                    <span className="text-muted-foreground">합계</span>
+                    <span className="font-bold tabular-nums">{sum.toLocaleString()}건</span>
+                  </div>
+                </div>
+
+                {/* 막대 */}
                 <div
-                  className="w-full bg-gradient-to-t from-primary/55 to-primary/35"
-                  style={{ height: seg(d.outbound) }}
-                />
-                <div
-                  className="w-full bg-gradient-to-t from-primary/25 to-primary/10"
-                  style={{ height: seg(d.adjust) }}
-                />
+                  className="flex w-full flex-col-reverse overflow-hidden rounded-t-lg shadow-sm ring-1 ring-black/5 transition group-hover:ring-primary/40"
+                  style={{ height: barPct }}
+                >
+                  <div
+                    className="w-full bg-gradient-to-t from-primary to-primary/70"
+                    style={{ height: seg(d.inbound) }}
+                  />
+                  <div
+                    className="w-full bg-gradient-to-t from-primary/55 to-primary/35"
+                    style={{ height: seg(d.outbound) }}
+                  />
+                  <div
+                    className="w-full bg-gradient-to-t from-primary/25 to-primary/10"
+                    style={{ height: seg(d.adjust) }}
+                  />
+                </div>
               </div>
             );
           })}
@@ -82,6 +110,19 @@ function Legend({ color, label }: { color: string; label: string }) {
       <span className={`size-2.5 rounded-sm ${color}`} />
       {label}
     </span>
+  );
+}
+
+// 툴팁 한 줄 — 색 점 + 항목명 + 건수.
+function TipRow({ color, label, value }: { color: string; label: string; value: number }) {
+  return (
+    <div className="flex items-center justify-between gap-6 text-xs">
+      <span className="flex items-center gap-1.5">
+        <span className={`size-2 rounded-sm ${color}`} />
+        <span className="text-muted-foreground">{label}</span>
+      </span>
+      <span className="font-medium tabular-nums">{value.toLocaleString()}건</span>
+    </div>
   );
 }
 
