@@ -352,9 +352,20 @@ export function OrderCreatePage() {
             <div className="flex flex-col gap-3 px-5 py-6">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-semibold text-muted-foreground">담긴 품목</p>
-                <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-                  {fields.length}건
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                    {fields.length}건
+                  </span>
+                  {fields.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => replace([])}
+                      className="text-xs text-muted-foreground hover:text-destructive"
+                    >
+                      전체 삭제
+                    </button>
+                  )}
+                </div>
               </div>
 
               {fields.length === 0 ? (
