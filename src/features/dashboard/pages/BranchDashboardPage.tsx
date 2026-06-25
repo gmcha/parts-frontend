@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { StatCard } from "@/components/common/StatCard";
+import { useSession } from "@/features/auth/api/session";
 import { type StockScope, useStockCounts } from "@/features/inventory/api/stocks";
 
 import {
@@ -28,11 +29,20 @@ export function BranchDashboardPage({
   stockScope?: StockScope;
 }) {
   const navigate = useNavigate();
+  // 지점 스태프(BRANCH+STAFF)는 할 일 탭을 '입고 처리'만 본다. 매니저·관리자는 전부.
+  // 역할 명명이 BRANCH_STAFF 또는 (tenancyType=BRANCH + STAFF) 둘 다 가능해 모두 수용한다.
+  const { data: sessionUser } = useSession();
+  const sessionRole = sessionUser?.role ?? "";
+  const isBranchStaff =
+    sessionRole === "BRANCH_STAFF" ||
+    (sessionUser?.tenancyType === "BRANCH" && sessionRole === "STAFF");
   const [tab, setTab] = useState<BranchTodoTab>("PENDING_APPROVAL");
+  // 스태프는 입고 처리 탭만 있으므로 항상 입고 처리로 강제.
+  const activeTab: BranchTodoTab = isBranchStaff ? "DELAYED_ARRIVAL" : tab;
   // 관리자 전체 지점은 warehouseCode="ALL"(so/todos는 ADMIN 미지정 시 400이라 ALL로 전달).
   const isAll = warehouseCode === "ALL";
   const { data: so } = useSoKpis(warehouseCode);
-  const { data: todos, isLoading: todosLoading } = useBranchTodos(tab, 7, warehouseCode);
+  const { data: todos, isLoading: todosLoading } = useBranchTodos(activeTab, 7, warehouseCode);
   // 전체(ALL)면 scope=BRANCH로 지점 전체 활동 합산, 특정 창고면 그 창고, 지점 유저 단독은 본인 소속.
   const { data: activity, isLoading: activityLoading } = useActivitySummary(
     7,
@@ -77,20 +87,32 @@ export function BranchDashboardPage({
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="flex flex-col gap-2">
           <TodoList
-            totalCount={todos?.totalCount ?? 0}
-            tabs={[
-              {
-                key: "PENDING_APPROVAL",
-                label: "지점 구매 승인",
-                count: todos?.pendingApprovalCount ?? 0,
-              },
-              {
-                key: "DELAYED_ARRIVAL",
-                label: "입고 처리",
-                count: todos?.delayedArrivalCount ?? 0,
-              },
-            ]}
-            activeKey={tab}
+            totalCount={
+              isBranchStaff ? (todos?.delayedArrivalCount ?? 0) : (todos?.totalCount ?? 0)
+            }
+            tabs={
+              isBranchStaff
+                ? [
+                    {
+                      key: "DELAYED_ARRIVAL",
+                      label: "입고 처리",
+                      count: todos?.delayedArrivalCount ?? 0,
+                    },
+                  ]
+                : [
+                    {
+                      key: "PENDING_APPROVAL",
+                      label: "지점 구매 승인",
+                      count: todos?.pendingApprovalCount ?? 0,
+                    },
+                    {
+                      key: "DELAYED_ARRIVAL",
+                      label: "입고 처리",
+                      count: todos?.delayedArrivalCount ?? 0,
+                    },
+                  ]
+            }
+            activeKey={activeTab}
             onTab={(k) => setTab(k as BranchTodoTab)}
             items={todos?.items ?? []}
             loading={todosLoading}
