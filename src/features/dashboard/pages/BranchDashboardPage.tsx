@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { StatCard } from "@/components/common/StatCard";
-import { useStockCounts } from "@/features/inventory/api/stocks";
+import { type StockScope, useStockCounts } from "@/features/inventory/api/stocks";
 
 import {
   activityBarsProps,
@@ -16,19 +16,35 @@ import { TodoList } from "../components/TodoList";
 
 // embedded: 관리자 통합 대시보드 안에 섹션으로 끼워질 때 자체 제목을 숨긴다.
 // warehouseCode: 관리자가 창고(=지점) 드랍다운으로 선택한 조회 대상. 미지정이면 호출자 소속 기준.
+// stockScope: 관리자 '전체 지점'일 때 BRANCH 전달 → 재고 집계를 지점 전체로 한정(전사 아님).
+//   지점 유저 단독 화면은 미전달(자기 창고 기준).
 export function BranchDashboardPage({
   embedded = false,
   warehouseCode,
+  stockScope,
 }: {
   embedded?: boolean;
   warehouseCode?: string;
+  stockScope?: StockScope;
 }) {
   const navigate = useNavigate();
   const [tab, setTab] = useState<BranchTodoTab>("PENDING_APPROVAL");
+  // 관리자 전체 지점은 warehouseCode="ALL"(so/todos는 ADMIN 미지정 시 400이라 ALL로 전달).
+  const isAll = warehouseCode === "ALL";
   const { data: so } = useSoKpis(warehouseCode);
-  const { data: stockCounts } = useStockCounts(warehouseCode);
   const { data: todos, isLoading: todosLoading } = useBranchTodos(tab, 7, warehouseCode);
-  const { data: activity, isLoading: activityLoading } = useActivitySummary(7, warehouseCode);
+  // 전체(ALL)면 scope=BRANCH로 지점 전체 활동 합산, 특정 창고면 그 창고, 지점 유저 단독은 본인 소속.
+  const { data: activity, isLoading: activityLoading } = useActivitySummary(
+    7,
+    isAll ? undefined : warehouseCode,
+    isAll ? stockScope : undefined,
+  );
+  // 재고는 /stocks/counts가 ALL 대신 scope 사용 → 전체(ALL·미지정)면 scope, 특정이면 warehouseCode.
+  const aggregate = isAll || !warehouseCode;
+  const { data: stockCounts } = useStockCounts(
+    aggregate ? undefined : warehouseCode,
+    aggregate ? stockScope : undefined,
+  );
 
   return (
     <div className="flex flex-col gap-6">

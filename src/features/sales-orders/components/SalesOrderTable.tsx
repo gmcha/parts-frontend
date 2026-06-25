@@ -27,6 +27,10 @@ const columns = [
     header: "총 수량",
     cell: (c) => c.getValue().toLocaleString("ko-KR"),
   }),
+  ch.accessor("totalAmount", {
+    header: "총 금액",
+    cell: (c) => <span className="font-medium">₩ {c.getValue().toLocaleString("ko-KR")}</span>,
+  }),
   ch.accessor("status", {
     header: "상태",
     cell: (c) => <SalesOrderStatusBadge status={c.getValue()} />,

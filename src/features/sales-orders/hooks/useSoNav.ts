@@ -1,19 +1,21 @@
-import { useSalesUser } from "./useSalesUser";
+import { useLocation } from "react-router";
 
 /**
- * 판매주문(SO) 상세/목록 네비게이션 경로를 역할별로 분기한다.
- *  - 본사(HQ): 판매 관리 흐름 → /sales-orders
- *  - 지점(BRANCH): 구매 요청 현황 흐름 → /purchase-orders (사이드바 "구매 관리" 유지)
- * SO 상세 뷰들이 HQ·지점 양쪽에서 공유돼, 하드코딩 대신 이 훅으로 base를 정한다.
+ * 판매주문(SO) 상세/목록 네비게이션 경로를 현재 경로(흐름) 기준으로 분기한다.
+ *  - 판매 관리 흐름  → /sales-orders
+ *  - 구매 요청 현황 흐름 → /purchase-orders
+ * 역할이 아니라 진입 경로로 판단해야 admin처럼 양쪽을 다 보는 경우에도
+ * 올바른 목록(뒤로 가기)으로 돌아간다. (SO 상세 뷰가 두 흐름에서 공유됨)
  */
 export function useSoNav() {
-  const { isHq } = useSalesUser();
-  const listPath = isHq ? "/sales-orders" : "/purchase-orders";
+  const { pathname } = useLocation();
+  const isPurchase = pathname.startsWith("/purchase-orders");
+  const listPath = isPurchase ? "/purchase-orders" : "/sales-orders";
   const detailPath = (soNumber: string) =>
-    isHq ? `/sales-orders/${soNumber}` : `/purchase-orders/requests/${soNumber}`;
+    isPurchase ? `/purchase-orders/requests/${soNumber}` : `/sales-orders/${soNumber}`;
   const editPath = (soNumber: string) => `${detailPath(soNumber)}/edit`;
   // breadcrumb: 업무 › {listLabel} › …  (사이드바 그룹·라벨과 일치)
   const group = "업무";
-  const listLabel = isHq ? "판매 관리" : "구매 요청 현황";
+  const listLabel = isPurchase ? "구매 요청 현황" : "판매 관리";
   return { listPath, detailPath, editPath, group, listLabel };
 }

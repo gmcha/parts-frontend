@@ -1,11 +1,15 @@
 import { Lock } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { markPasswordChangePending } from "@/features/auth/api/logout";
 import { useSession } from "@/features/auth/api/session";
+import { LOGIN_URL } from "@/lib/axios";
 
 import { ACTION_LABEL, CATEGORY_BADGE, useMyActivities } from "../api/activities";
 
-const KC_ACCOUNT_URL = import.meta.env.VITE_KC_ACCOUNT_URL as string | undefined;
+// 게이트웨이 인증 진입점에 kc_action=UPDATE_PASSWORD를 실어 보낸다.
+// 게이트웨이가 Keycloak 인증요청에 이 액션을 주입(PKCE는 Spring이 처리) → 비번 변경 화면 직행.
+const CHANGE_PASSWORD_URL = `${LOGIN_URL}?kc_action=UPDATE_PASSWORD`;
 
 const DASH = "—";
 
@@ -30,7 +34,9 @@ export function MyPage() {
   const { data: activities, isLoading: actLoading } = useMyActivities(5);
 
   const goChangePassword = () => {
-    if (KC_ACCOUNT_URL) window.location.href = KC_ACCOUNT_URL;
+    // 변경 후 복귀하면 앱이 강제 로그아웃하도록 예약(main.tsx에서 감지).
+    markPasswordChangePending();
+    window.location.href = CHANGE_PASSWORD_URL;
   };
 
   if (isLoading || !user) {
@@ -79,12 +85,9 @@ export function MyPage() {
       <section className="flex items-center justify-between rounded-lg border border-border/40 p-6">
         <div className="flex items-center gap-4">
           <span className="text-sm text-muted-foreground">보안</span>
-          <div>
-            <p className="text-sm font-medium">비밀번호</p>
-            <p className="text-xs text-muted-foreground">마지막 변경일 {DASH}</p>
-          </div>
+          <p className="text-sm font-medium">비밀번호</p>
         </div>
-        <Button onClick={goChangePassword} disabled={!KC_ACCOUNT_URL} className="gap-1.5">
+        <Button onClick={goChangePassword} className="gap-1.5">
           <Lock className="size-4" />
           비밀번호 변경
         </Button>

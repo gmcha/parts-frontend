@@ -12,11 +12,12 @@ const poStatsSchema = z.object({
 });
 export type PoStats = z.infer<typeof poStatsSchema>;
 
-export function usePoStats() {
+// warehouseCode 주면 그 창고 한정 집계, 없으면 전체 창고 합산.
+export function usePoStats(warehouseCode?: string) {
   return useQuery({
-    queryKey: ["dashboard", "po-stats"],
+    queryKey: ["dashboard", "po-stats", warehouseCode ?? null],
     queryFn: async (): Promise<PoStats> => {
-      const { data } = await api.get("/purchase-orders/stats");
+      const { data } = await api.get("/purchase-orders/stats", { params: { warehouseCode } });
       return poStatsSchema.parse(data);
     },
     staleTime: 60 * 1000,
@@ -31,11 +32,12 @@ const soStatsSchema = z.object({
 });
 export type SoStats = z.infer<typeof soStatsSchema>;
 
-export function useSoStats() {
+// warehouseCode 주면 그 창고 한정, 미지정·ALL이면 전 지점 전역 집계.
+export function useSoStats(warehouseCode?: string) {
   return useQuery({
-    queryKey: ["dashboard", "so-stats"],
+    queryKey: ["dashboard", "so-stats", warehouseCode ?? null],
     queryFn: async (): Promise<SoStats> => {
-      const { data } = await api.get("/sales-orders/kpis/hq");
+      const { data } = await api.get("/sales-orders/kpis/hq", { params: { warehouseCode } });
       return soStatsSchema.parse(data);
     },
     staleTime: 60 * 1000,
@@ -112,11 +114,14 @@ export interface HqTodos {
   receivingPendingCount: number;
 }
 
-export function useHqTodos(tab: HqTodoTab, size = 8) {
+// warehouseCode 주면 그 창고 한정, 없으면 전체 창고.
+export function useHqTodos(tab: HqTodoTab, size = 8, warehouseCode?: string) {
   return useQuery({
-    queryKey: ["dashboard", "hq-todos", tab, size],
+    queryKey: ["dashboard", "hq-todos", tab, size, warehouseCode ?? null],
     queryFn: async (): Promise<HqTodos> => {
-      const { data } = await api.get("/dashboard/hq/todos", { params: { tab, size } });
+      const { data } = await api.get("/dashboard/hq/todos", {
+        params: { tab, size, warehouseCode },
+      });
       const p = hqTodosApiSchema.parse(data);
       return {
         items: p.todos.content.map(mapTodoItem),
@@ -141,11 +146,14 @@ export interface HqSalesTodos {
   branchApprovalCount: number;
 }
 
-export function useHqSalesTodos(size = 8) {
+// warehouseCode 주면 그 창고 한정, 미지정·ALL이면 전 지점 전역 집계.
+export function useHqSalesTodos(size = 8, warehouseCode?: string) {
   return useQuery({
-    queryKey: ["dashboard", "hq-sales-todos", size],
+    queryKey: ["dashboard", "hq-sales-todos", size, warehouseCode ?? null],
     queryFn: async (): Promise<HqSalesTodos> => {
-      const { data } = await api.get("/dashboard/hq/todos/sales", { params: { size } });
+      const { data } = await api.get("/dashboard/hq/todos/sales", {
+        params: { size, warehouseCode },
+      });
       const p = hqSalesTodosApiSchema.parse(data);
       return {
         items: p.content.map(mapTodoItem),
@@ -243,12 +251,13 @@ const dailyActivitySchema = z.object({
 });
 export type DailyActivitySummary = z.infer<typeof dailyActivitySchema>;
 
-export function useActivitySummary(days = 7, warehouseCode?: string) {
+// warehouseCode 주면 그 창고, scope(HQ/BRANCH) 주면 그 소속 전체 합산, 둘 다 없으면 actor 소속.
+export function useActivitySummary(days = 7, warehouseCode?: string, scope?: "HQ" | "BRANCH") {
   return useQuery({
-    queryKey: ["dashboard", "activity-summary", days, warehouseCode ?? null],
+    queryKey: ["dashboard", "activity-summary", days, warehouseCode ?? null, scope ?? null],
     queryFn: async (): Promise<DailyActivitySummary> => {
       const { data } = await api.get("/activities/summary/daily", {
-        params: { days, warehouseCode },
+        params: { days, warehouseCode, scope },
       });
       return dailyActivitySchema.parse(data);
     },

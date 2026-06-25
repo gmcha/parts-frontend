@@ -21,6 +21,7 @@ interface SoListApiItem {
   requestedAt: string; // OffsetDateTime
   itemCount: number;
   totalQuantity: number;
+  totalAmount?: number | null;
   status: SalesOrderStatus;
 }
 interface SoListApiResponse {
@@ -43,9 +44,11 @@ interface SoDetailApiLine {
   lineNo: number;
   sku: string;
   nameSnapshot: string;
+  unitPriceSnapshot?: number | null; // 주문 시점 단가 스냅샷
   unitSnapshot: string;
   quantity: number;
   fulfilledQuantity: number | null;
+  lineAmount?: number | null; // 단가 × 수량 스냅샷
   stock?: {
     currentStock?: number | null;
     safetyStock?: number | null;
@@ -60,6 +63,7 @@ interface SoDetailApiResponse {
   toWarehouseName?: string | null;
   status: SalesOrderStatus;
   note: string | null;
+  totalAmount?: number | null;
   totalLineCount?: number | null;
   totalItemQuantity?: number | null;
   lines: SoDetailApiLine[];
@@ -165,6 +169,7 @@ function toRow(it: SoListApiItem): SalesOrder {
     requestedAt: toDateTime(it.requestedAt),
     lineCount: it.itemCount,
     totalQty: it.totalQuantity,
+    totalAmount: it.totalAmount ?? 0,
     status: it.status,
   });
 }
@@ -352,6 +357,7 @@ export interface SalesOrderDetail {
   lastModifiedAt: string | null; // 최종 수정 (가장 최근 이력 시각)
   totalLineCount: number;
   totalItemQuantity: number;
+  totalAmount: number; // 총 금액 (단가 스냅샷 합계)
   lines: SalesOrderLineInput[];
   history: SalesOrderHistoryEvent[];
 }
@@ -443,7 +449,7 @@ function toDetail(d: SoDetailApiResponse): SalesOrderDetail {
       name: l.nameSnapshot,
       unit: l.unitSnapshot,
       qty: l.quantity,
-      unitPrice: 0, // SO 상세엔 단가가 없음(표시용 필드, 제출 미반영)
+      unitPrice: l.unitPriceSnapshot ?? 0, // 주문 시점 단가 스냅샷
       currentStock,
       safetyStock,
       // 백엔드 status 우선, 없으면 현재고/안전재고로 산출
@@ -470,6 +476,7 @@ function toDetail(d: SoDetailApiResponse): SalesOrderDetail {
     lastModifiedAt: history[0]?.at ?? null,
     totalLineCount: d.totalLineCount ?? lines.length,
     totalItemQuantity: d.totalItemQuantity ?? lines.reduce((s, l) => s + l.qty, 0),
+    totalAmount: d.totalAmount ?? lines.reduce((s, l) => s + l.qty * l.unitPrice, 0),
     lines,
     history,
   };
