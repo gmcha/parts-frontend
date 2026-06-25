@@ -22,8 +22,9 @@ export interface AdminScope {
 }
 
 /**
- * 관리자 전용 본사/지점 스코프 탭 + 창고 드롭다운.
- * 본사·지점 두 탭 모두 해당 유형 창고(HQ/DEALER) 드롭다운을 띄운다.
+ * 관리자 전용 본사/지점 스코프 탭.
+ * 본사 탭은 창고 선택 없이 전체를 본다(warehouse undefined).
+ * 지점 탭만 DEALER 창고 드롭다운을 띄워 branchCode로 필터한다.
  * 선택 상태({tab, warehouse})를 onChange로 올린다. 창고코드 == tenancyCode.
  */
 export function AdminWarehouseTabs({ onChange }: { onChange: (scope: AdminScope) => void }) {
@@ -32,7 +33,8 @@ export function AdminWarehouseTabs({ onChange }: { onChange: (scope: AdminScope)
   const { data, isLoading, isError } = useWarehouses();
 
   const list = (data ?? []).filter((w) => w.active && w.type === tab) as ScopeWarehouse[];
-  const selected = list.find((w) => w.code === code) ?? list[0];
+  // 본사 탭은 창고 미선택(전체). 지점 탭만 드롭다운으로 창고를 고른다.
+  const selected = tab === "DEALER" ? (list.find((w) => w.code === code) ?? list[0]) : undefined;
 
   useEffect(() => {
     onChange({ tab, warehouse: selected });
@@ -60,27 +62,29 @@ export function AdminWarehouseTabs({ onChange }: { onChange: (scope: AdminScope)
         ))}
       </div>
 
-      <Select
-        value={selected?.code ?? ""}
-        onValueChange={(v) => v && setCode(v)}
-        disabled={list.length === 0}
-      >
-        <SelectTrigger className="w-48">
-          <SelectValue>
-            {(v: string) =>
-              list.find((w) => w.code === v)?.name ??
-              (isLoading ? "불러오는 중…" : isError ? "로드 실패" : "창고 없음")
-            }
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent>
-          {list.map((w) => (
-            <SelectItem key={w.code} value={w.code}>
-              {w.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      {tab === "DEALER" && (
+        <Select
+          value={selected?.code ?? ""}
+          onValueChange={(v) => v && setCode(v)}
+          disabled={list.length === 0}
+        >
+          <SelectTrigger className="w-48">
+            <SelectValue>
+              {(v: string) =>
+                list.find((w) => w.code === v)?.name ??
+                (isLoading ? "불러오는 중…" : isError ? "로드 실패" : "창고 없음")
+              }
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {list.map((w) => (
+              <SelectItem key={w.code} value={w.code}>
+                {w.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
     </div>
   );
 }
