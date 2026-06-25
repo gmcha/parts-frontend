@@ -23,31 +23,50 @@ export function usePoStats() {
   });
 }
 
-// ── 할 일 (GET /api/dashboard/{hq|branch}/todos) ─────────────────────────────
-// 응답은 페이지네이션: { content:[{requestNo, branchName, itemSummary, waitDay}], totalElements, … }
-// 탭별 카운트는 응답에 없어, 현재 탭의 totalElements를 그 탭 카운트로 쓴다(다른 탭은 별도 조회 전 0).
+// ── 구매 발주 통계 (GET /api/sales-orders/kpis/hq) ──────────────────────────
+const soStatsSchema = z.object({
+  totalActiveCount: z.number(), // 진행 중인 구매 PO
+  pendingApprovalCount: z.number(), // 승인 대기 발주
+  recentRejectedCount: z.number(), // 도착 예정 PO
+});
+export type SoStats = z.infer<typeof soStatsSchema>;
+
+export function useSoStats() {
+  return useQuery({
+    queryKey: ["dashboard", "so-stats"],
+    queryFn: async (): Promise<SoStats> => {
+      const { data } = await api.get("/sales-orders/kpis/hq");
+      return soStatsSchema.parse(data);
+    },
+    staleTime: 60 * 1000,
+  });
+}
+
+// 관리자 통합 대시보드 지점 섹션: 창고(=tenancyCode) 선택 조회.
+// warehouseCode를 주면 그 지점 기준, 없으면 호출자 소속(전 지점 합산은 백엔드 계약).
+// 창고코드 == tenancyCode (userbackend data.sql: WH-BR-001 …) 이므로 그대로 전달한다.
+
+// ── 할 일 (GET /api/dashboard/hq/todos · /todos/sales · /branch/todos) ────────
+// 소스별로 응답 봉투(envelope)가 다르다:
+//  - 본사 PO  : { purchaseApprovalCount, receivingPendingCount, todos:{ content:[…] } } — 두 탭 카운트 동봉
+//  - 본사 SO  : { branchApprovalCount, content:[…] }                                    — 카운트 top-level
+//  - 지점     : { content:[…], totalElements }                                          — 카운트 없음
 // 탭 enum이 역할별로 다르다 (백엔드 계약).
 export type HqTodoTab = "PURCHASE_APPROVAL" | "RECEIVING_PENDING";
 export type BranchTodoTab = "PENDING_APPROVAL" | "DELAYED_ARRIVAL";
 
-// 본사·지점 응답 item shape가 다르다:
-//  - 본사: { …, waitDay }                         (waitLabel/quantity/isDelayed 없음)
-//  - 지점: { …, quantity, waitLabel, isDelayed }   (waitDay 없음)
-// 둘 다 수용하고 아래 mapTodos에서 공통 TodoItem으로 파생한다.
-const todosApiSchema = z.object({
-  content: z.array(
-    z.object({
-      requestNo: z.string(),
-      branchName: z.string().nullable(),
-      itemSummary: z.string(),
-      waitDay: z.number().optional(),
-      waitLabel: z.string().nullable().optional(),
-      quantity: z.number().nullable().optional(),
-      isDelayed: z.boolean().optional(),
-    }),
-  ),
-  totalElements: z.number().optional(),
-  totalCount: z.number().optional(),
+// 응답 item shape도 소스별로 다르다:
+//  - 본사 PO    : { …, waitDay }                          (waitLabel/quantity/isDelayed 없음)
+//  - 본사 SO·지점: { …, quantity, waitLabel, isDelayed }   (waitDay 없음)
+// 모두 수용하고 mapTodoItem에서 공통 TodoItem으로 파생한다.
+const todoItemApiSchema = z.object({
+  requestNo: z.string(),
+  branchName: z.string().nullable(),
+  itemSummary: z.string(),
+  waitDay: z.number().optional(),
+  waitLabel: z.string().nullable().optional(),
+  quantity: z.number().nullable().optional(),
+  isDelayed: z.boolean().optional(),
 });
 
 export interface TodoItem {
@@ -63,10 +82,9 @@ export interface Todos {
   items: TodoItem[];
 }
 
-// 응답 → 공통 TodoItem. waitLabel 없으면 waitDay로 만든다(0=오늘, 그 외 D+n).
-function mapTodos(raw: unknown): Todos {
-  const p = todosApiSchema.parse(raw);
-  const items: TodoItem[] = p.content.map((c) => ({
+// 응답 item → 공통 TodoItem. waitLabel 없으면 waitDay로 만든다(0=오늘, 그 외 D+n).
+function mapTodoItem(c: z.infer<typeof todoItemApiSchema>): TodoItem {
+  return {
     requestNo: c.requestNo,
     branchName: c.branchName,
     itemSummary: c.itemSummary,
@@ -74,29 +92,110 @@ function mapTodos(raw: unknown): Todos {
     waitLabel:
       c.waitLabel ?? (c.waitDay != null ? (c.waitDay > 0 ? `D+${c.waitDay}` : "오늘") : null),
     isDelayed: c.isDelayed ?? (c.waitDay != null ? c.waitDay > 0 : false),
-  }));
-  return { totalCount: p.totalElements ?? p.totalCount ?? p.content.length, items };
+  };
+}
+
+// ── 본사 PO 할 일 (GET /api/dashboard/hq/todos) — 구매 승인·입고 처리 탭 ────────
+// 한 번의 호출로 요청 탭의 목록 + 두 탭 전체 카운트를 함께 받는다.
+const hqTodosApiSchema = z.object({
+  purchaseApprovalCount: z.number(),
+  receivingPendingCount: z.number(),
+  todos: z.object({
+    content: z.array(todoItemApiSchema),
+    totalElements: z.number().optional(),
+  }),
+});
+
+export interface HqTodos {
+  items: TodoItem[];
+  purchaseApprovalCount: number;
+  receivingPendingCount: number;
 }
 
 export function useHqTodos(tab: HqTodoTab, size = 8) {
   return useQuery({
     queryKey: ["dashboard", "hq-todos", tab, size],
-    queryFn: async (): Promise<Todos> => {
+    queryFn: async (): Promise<HqTodos> => {
       const { data } = await api.get("/dashboard/hq/todos", { params: { tab, size } });
-      return mapTodos(data);
+      const p = hqTodosApiSchema.parse(data);
+      return {
+        items: p.todos.content.map(mapTodoItem),
+        purchaseApprovalCount: p.purchaseApprovalCount,
+        receivingPendingCount: p.receivingPendingCount,
+      };
     },
     staleTime: 30 * 1000,
   });
 }
 
-// ── 지점 할 일 (GET /api/dashboard/branch/todos) — 요청자 소속 지점 한정 ────────
-export function useBranchTodos(tab: BranchTodoTab, size = 7) {
+// ── 본사 SO 할 일 (GET /api/dashboard/hq/todos/sales) — 판매 승인 탭 ───────────
+// 전 지점 판매(SO) 승인 대기(REQUESTED) 목록 + 카운트(branchApprovalCount).
+const hqSalesTodosApiSchema = z.object({
+  branchApprovalCount: z.number(),
+  content: z.array(todoItemApiSchema),
+  totalElements: z.number().optional(),
+});
+
+export interface HqSalesTodos {
+  items: TodoItem[];
+  branchApprovalCount: number;
+}
+
+export function useHqSalesTodos(size = 8) {
   return useQuery({
-    queryKey: ["dashboard", "branch-todos", tab, size],
-    queryFn: async (): Promise<Todos> => {
-      const { data } = await api.get("/dashboard/branch/todos", { params: { tab, size } });
-      return mapTodos(data);
+    queryKey: ["dashboard", "hq-sales-todos", size],
+    queryFn: async (): Promise<HqSalesTodos> => {
+      const { data } = await api.get("/dashboard/hq/todos/sales", { params: { size } });
+      const p = hqSalesTodosApiSchema.parse(data);
+      return {
+        items: p.content.map(mapTodoItem),
+        branchApprovalCount: p.branchApprovalCount,
+      };
     },
+    staleTime: 30 * 1000,
+  });
+}
+
+// ── 지점 할 일 (GET /api/dashboard/branch/todos) ──────────────────────────────
+// BRANCH_*는 본인 소속, ADMIN은 warehouseCode로 지정 지점(없으면 400) 조회.
+// 응답: 두 탭 카운트(pendingApprovalCount·delayedArrivalCount) + 요청 탭의 오프셋 페이지(content).
+const branchTodosApiSchema = z.object({
+  pendingApprovalCount: z.number(),
+  delayedArrivalCount: z.number(),
+  totalCount: z.number().optional(),
+  content: z.array(todoItemApiSchema),
+  totalElements: z.number().optional(),
+});
+
+export interface BranchTodos {
+  items: TodoItem[];
+  pendingApprovalCount: number;
+  delayedArrivalCount: number;
+  totalCount: number;
+}
+
+// enabled=false면 미발사 — ADMIN은 warehouseCode 확정 전 호출 금지(없으면 400).
+export function useBranchTodos(
+  tab: BranchTodoTab,
+  size = 7,
+  warehouseCode?: string,
+  enabled = true,
+) {
+  return useQuery({
+    queryKey: ["dashboard", "branch-todos", tab, size, warehouseCode ?? null],
+    queryFn: async (): Promise<BranchTodos> => {
+      const { data } = await api.get("/dashboard/branch/todos", {
+        params: { tab, size, warehouseCode },
+      });
+      const p = branchTodosApiSchema.parse(data);
+      return {
+        items: p.content.map(mapTodoItem),
+        pendingApprovalCount: p.pendingApprovalCount,
+        delayedArrivalCount: p.delayedArrivalCount,
+        totalCount: p.totalCount ?? p.pendingApprovalCount + p.delayedArrivalCount,
+      };
+    },
+    enabled,
     staleTime: 30 * 1000,
   });
 }
@@ -111,11 +210,13 @@ const soKpiSchema = z.object({
 });
 export type SoKpi = z.infer<typeof soKpiSchema>;
 
-export function useSoKpis() {
+export function useSoKpis(warehouseCode?: string) {
   return useQuery({
-    queryKey: ["dashboard", "so-kpis"],
+    queryKey: ["dashboard", "so-kpis", warehouseCode ?? null],
     queryFn: async (): Promise<SoKpi> => {
-      const { data } = await api.get("/sales-orders/kpis/branches");
+      const { data } = await api.get("/sales-orders/kpis/branches", {
+        params: { warehouseCode },
+      });
       return soKpiSchema.parse(data);
     },
     staleTime: 60 * 1000,
@@ -124,7 +225,8 @@ export function useSoKpis() {
 
 // ── 최근 N일 활동 집계 (GET /api/activities/summary/daily) — userbackend(8081) ──
 // actor 소속(tenancyCode) 단위 일별 입고/출고/조정 건수. 본사·지점 공용.
-// 조정(adjust)은 현재 백엔드 ActivityCategory에 없어 항상 0 (인벤토리 서비스 소관).
+// 본사 입고/출고는 HQ_RECEIVE(INBOUND)·HQ_ISSUE(OUTBOUND) 액션으로 잡힌다.
+// 조정(adjust)은 STOCK_ADJUST(STOCK) 건수 — 인벤토리가 조정 시 활동 기록을 남긴 만큼만 집계(미기록이면 0).
 const dailyActivitySchema = z.object({
   days: z.array(
     z.object({
@@ -141,11 +243,13 @@ const dailyActivitySchema = z.object({
 });
 export type DailyActivitySummary = z.infer<typeof dailyActivitySchema>;
 
-export function useActivitySummary(days = 7) {
+export function useActivitySummary(days = 7, warehouseCode?: string) {
   return useQuery({
-    queryKey: ["dashboard", "activity-summary", days],
+    queryKey: ["dashboard", "activity-summary", days, warehouseCode ?? null],
     queryFn: async (): Promise<DailyActivitySummary> => {
-      const { data } = await api.get("/activities/summary/daily", { params: { days } });
+      const { data } = await api.get("/activities/summary/daily", {
+        params: { days, warehouseCode },
+      });
       return dailyActivitySchema.parse(data);
     },
     staleTime: 60 * 1000,

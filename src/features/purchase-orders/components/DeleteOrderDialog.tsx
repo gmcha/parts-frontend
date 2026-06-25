@@ -48,7 +48,8 @@ export function DeleteOrderDialog({
         <DialogHeader>
           <DialogTitle>발주 삭제</DialogTitle>
           <DialogDescription>
-            {poNo} 발주를 삭제하시겠어요? 이 작업은 되돌릴 수 없습니다.
+            {poNo} 발주를 삭제하시겠어요?
+            <br />이 작업은 되돌릴 수 없습니다.
           </DialogDescription>
         </DialogHeader>
         {error && <p className="text-sm text-destructive">{getApiErrorMessage(error)}</p>}

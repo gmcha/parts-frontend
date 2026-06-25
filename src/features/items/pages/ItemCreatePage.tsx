@@ -4,8 +4,9 @@ import { useEffect, useRef } from "react";
 import { type DefaultValues, useForm, useWatch } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router";
 
+import { FormSection } from "@/components/common/FormSection";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -117,8 +118,8 @@ export function ItemCreatePage() {
       </div>
 
       <section className="rounded-xl border border-border bg-card p-6 shadow-sm sm:p-8">
-        <form onSubmit={onSubmit} className="mx-auto flex max-w-3xl flex-col gap-6">
-          <FieldGroup className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
+        <form onSubmit={onSubmit} className="flex flex-col">
+          <FormSection title="기본 정보" description="부품을 식별하는 코드·이름과 분류·단위입니다.">
             <Field>
               <FieldLabel htmlFor="item-sku">부품코드 (SKU) *</FieldLabel>
               <div className="relative">
@@ -164,18 +165,6 @@ export function ItemCreatePage() {
             </Field>
 
             <Field>
-              <FieldLabel htmlFor="item-safety-stock">안전재고 기준 *</FieldLabel>
-              <Input
-                id="item-safety-stock"
-                type="number"
-                min={0}
-                placeholder="0"
-                {...register("safetyStock", { valueAsNumber: true })}
-              />
-              <FieldError errors={[errors.safetyStock]} />
-            </Field>
-
-            <Field>
               <FieldLabel>단위 *</FieldLabel>
               <Select
                 value={unit}
@@ -194,6 +183,23 @@ export function ItemCreatePage() {
               </Select>
               <FieldError errors={[errors.unit]} />
             </Field>
+          </FormSection>
+
+          <FormSection
+            title="재고·가격"
+            description="안전재고 기준 미만이면 부족 재고로 표시됩니다."
+          >
+            <Field>
+              <FieldLabel htmlFor="item-safety-stock">안전재고 기준 *</FieldLabel>
+              <Input
+                id="item-safety-stock"
+                type="number"
+                min={0}
+                placeholder="0"
+                {...register("safetyStock", { valueAsNumber: true })}
+              />
+              <FieldError errors={[errors.safetyStock]} />
+            </Field>
 
             <Field>
               <FieldLabel htmlFor="item-unit-price">단위 가격 (원) *</FieldLabel>
@@ -206,21 +212,21 @@ export function ItemCreatePage() {
               />
               <FieldError errors={[errors.unitPrice]} />
             </Field>
-          </FieldGroup>
+          </FormSection>
 
           {create.error && (
-            <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            <div className="mt-2 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
               {getApiErrorMessage(create.error)}
             </div>
           )}
 
-          <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+          <p className="mt-4 rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
             ⓘ 등록 후 창고별 재고를 추가하실 수 있습니다.
           </p>
 
-          <div className="flex justify-end gap-2 border-t pt-6">
+          <div className="mt-6 flex justify-end gap-2 border-t pt-6">
             <Button type="button" variant="outline" onClick={() => navigate("/items")}>
-              취소
+              목록으로
             </Button>
             <Button type="submit" disabled={create.isPending}>
               {create.isPending ? "등록 중…" : "등록"}
