@@ -49,7 +49,14 @@ export function MyTodoPage() {
     if (!focus) return;
     // 섹션 엘리먼트는 데이터 로딩과 무관하게 즉시 렌더되므로 마운트 직후 존재한다.
     const el = document.getElementById(`todo-${focus}`);
-    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (!el) return;
+    // 경로 이동 시 ChatDockLayout이 main 스크롤을 top으로 리셋(useEffect)한다. 그 리셋이
+    // 이 effect 뒤에 실행돼 smooth 스크롤을 덮으므로(특히 맨 아래 섹션), rAF로 한 프레임
+    // 미뤄 리셋 다음에 실행되게 한다.
+    const raf = requestAnimationFrame(() =>
+      el.scrollIntoView({ behavior: "smooth", block: "center" }),
+    );
+    return () => cancelAnimationFrame(raf);
   }, [focus]);
 
   return (
