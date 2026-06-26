@@ -54,8 +54,6 @@ export function StockListPage() {
   // 관리자 '전체(통합)' = 창고 미선택 → tab으로 소속 집계(scope=HQ/BRANCH) 조회.
   const adminScopeType: StockScope | undefined =
     scope && !adminWarehouse ? (scope.tab === "HQ" ? "HQ" : "BRANCH") : undefined;
-  // 통합은 목록 API가 scope를 안 받아 목록을 못 좁힌다 → 집계 카드만 보여주고 목록은 안내.
-  const adminAll = isAdmin && scope != null && adminWarehouse == null;
   const warehouseId = isAdmin ? adminWarehouse?.id : effectiveFilter.warehouseId;
 
   // branch/hq = 소속 전체 부족/품절. admin = 선택 창고 or 소속 통합(scope) 부족/품절.
@@ -64,8 +62,8 @@ export function StockListPage() {
     isAdmin ? adminScopeType : undefined,
   );
   const { data, isLoading } = useStockList(
-    { ...filter, warehouseId, page, pageSize: PAGE_SIZE },
-    !isAdmin || adminWarehouse != null, // 관리자는 창고 1곳 확정 후에만 목록 조회
+    { ...filter, warehouseId, scope: adminScopeType, page, pageSize: PAGE_SIZE },
+    !isAdmin || adminWarehouse != null || adminScopeType != null, // 관리자는 창고 1곳 또는 통합(scope) 선택 후 조회
   );
 
   const total = data?.total ?? 0;
@@ -131,10 +129,10 @@ export function StockListPage() {
         }
       >
         <div className="rounded-lg border border-border">
-          {adminAll ? (
-            // 통합(전체) 보기 — 목록 API가 소속 scope를 못 받아 위 집계 카드만 통합 노출.
+          {isAdmin && scope == null ? (
+            // 관리자가 아직 본사/지점·창고를 고르기 전 — 고르면(통합 또는 특정 창고) 목록 표시.
             <div className="p-10 text-center text-sm text-muted-foreground">
-              목록은 창고를 선택하면 표시됩니다.
+              본사/지점 또는 창고를 선택하면 목록이 표시됩니다.
             </div>
           ) : (
             <>
