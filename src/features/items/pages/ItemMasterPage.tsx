@@ -95,7 +95,7 @@ export function ItemMasterPage() {
           isSplit ? "grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_400px]" : "grid grid-cols-1"
         }
       >
-        <div className="rounded-lg border border-border/40">
+        <div className="rounded-lg border border-border">
           <div className="flex items-center justify-between px-4 py-3">
             <span className="text-sm text-muted-foreground">
               총 {total.toLocaleString("ko-KR")}건

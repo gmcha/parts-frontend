@@ -61,7 +61,14 @@ const sections: MenuSection[] = [
     key: "work",
     title: "업무",
     items: [
-      { to: "/stocks", label: "재고 관리", icon: Boxes },
+      {
+        label: "재고 관리",
+        icon: Boxes,
+        children: [
+          { to: "/stocks", label: "재고 목록" },
+          { to: "/stock-movements", label: "재고 이력" },
+        ],
+      },
       {
         label: "구매 관리",
         icon: ShoppingCart,
@@ -140,7 +147,7 @@ export function RootLayout() {
   return (
     <div className="flex h-svh gap-4 p-4">
       <aside
-        className={`relative z-30 flex shrink-0 flex-col gap-4 rounded-xl border border-border/40 bg-card/55 px-2 py-3 backdrop-blur-xl transition-[width] duration-200 ${
+        className={`relative z-30 flex shrink-0 flex-col gap-4 rounded-xl border border-border bg-card/55 px-2 py-3 backdrop-blur-xl transition-[width] duration-200 ${
           navOpen ? "w-60" : "w-14"
         }`}
       >

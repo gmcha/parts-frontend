@@ -20,8 +20,20 @@ import { useUpdateVendor } from "../api/vendorMutations";
 import type { CreateVendorInput, Vendor } from "../schemas/vendor";
 import { createVendorSchema } from "../schemas/vendor";
 
-export function EditVendorDialog({ vendor }: { vendor: Vendor }) {
-  const [open, setOpen] = useState(false);
+// open/onOpenChange를 주면 제어형(트리거 숨김, 목록 케밥에서 사용), 안 주면 자체 트리거 버튼(상세 페이지).
+export function EditVendorDialog({
+  vendor,
+  open: openProp,
+  onOpenChange,
+}: {
+  vendor: Vendor;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
+  const controlled = openProp !== undefined;
+  const [openState, setOpenState] = useState(false);
+  const open = controlled ? openProp : openState;
+  const setOpen = (next: boolean) => (controlled ? onOpenChange?.(next) : setOpenState(next));
   const { mutateAsync, isPending, error, reset: resetMutation } = useUpdateVendor();
 
   const defaultValues: CreateVendorInput = {
@@ -59,15 +71,17 @@ export function EditVendorDialog({ vendor }: { vendor: Vendor }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={
-          <Button variant="outline" className="gap-1.5">
-            <Pencil className="size-4" />
-            수정
-          </Button>
-        }
-      />
-      <DialogContent className="sm:max-w-2xl">
+      {!controlled && (
+        <DialogTrigger
+          render={
+            <Button variant="outline" className="gap-1.5">
+              <Pencil className="size-4" />
+              수정
+            </Button>
+          }
+        />
+      )}
+      <DialogContent className="sm:max-w-2xl" onClick={(e) => e.stopPropagation()}>
         <DialogHeader>
           <DialogTitle>공급사 수정</DialogTitle>
         </DialogHeader>
@@ -113,7 +127,7 @@ export function EditVendorDialog({ vendor }: { vendor: Vendor }) {
               </Field>
               <Field>
                 <FieldLabel htmlFor="edit-vendor-address">주소 *</FieldLabel>
-                <Input id="edit-vendor-address" placeholder="주소 검색" {...register("address")} />
+                <Input id="edit-vendor-address" placeholder="주소 입력" {...register("address")} />
                 <FieldError errors={[errors.address]} />
               </Field>
             </FieldGroup>

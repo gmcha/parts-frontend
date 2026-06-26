@@ -49,3 +49,24 @@ export function useUpdateItem() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["items"], refetchType: "all" }),
   });
 }
+
+// PATCH /api/items/{sku}/state — 부품 활성/비활성 토글. 되돌릴 수 있어 사유 없음.
+async function setItemActive(sku: string, active: boolean): Promise<void> {
+  await api.patch(`/items/${encodeURIComponent(sku)}/state`, { active });
+}
+
+export function useDeactivateItem() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (sku: string) => setItemActive(sku, false),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["items"], refetchType: "all" }),
+  });
+}
+
+export function useActivateItem() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (sku: string) => setItemActive(sku, true),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["items"], refetchType: "all" }),
+  });
+}

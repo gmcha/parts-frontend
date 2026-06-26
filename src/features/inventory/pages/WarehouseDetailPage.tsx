@@ -130,7 +130,7 @@ export function WarehouseDetailPage() {
       </div>
 
       {/* 기본 정보 */}
-      <div className="rounded-lg border border-border/40 p-5">
+      <div className="rounded-lg border border-border p-5">
         <p className="mb-4 text-sm font-medium">기본 정보</p>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
           <div>
@@ -155,7 +155,7 @@ export function WarehouseDetailPage() {
       </div>
 
       {/* 보유 재고 */}
-      <div className="rounded-lg border border-border/40">
+      <div className="rounded-lg border border-border">
         <div className="flex items-center gap-2 px-5 py-4">
           <p className="text-sm font-medium">보유 재고</p>
           <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
@@ -173,7 +173,7 @@ export function WarehouseDetailPage() {
       </div>
 
       {/* 최근 입출고 */}
-      <div className="rounded-lg border border-border/40">
+      <div className="rounded-lg border border-border">
         <p className="px-5 py-4 text-sm font-medium">최근 입출고</p>
         {recentMovements.length === 0 ? (
           <div className="p-10 text-center text-sm text-muted-foreground">

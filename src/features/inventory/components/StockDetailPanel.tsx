@@ -88,7 +88,7 @@ export function StockDetailPanel({ stock, onClose }: Props) {
   const totalSafety = rows?.reduce((s, r) => s + r.safetyStock, 0);
 
   return (
-    <div className="flex flex-col gap-5 rounded-lg border border-border/40 p-5">
+    <div className="flex flex-col gap-5 rounded-lg border border-border p-5">
       <div className="flex items-start justify-between">
         <div>
           <p className="text-xs font-medium tracking-wide text-muted-foreground">SELECTED ITEM</p>

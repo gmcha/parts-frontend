@@ -19,7 +19,7 @@ export function RecentPoList({
         : null;
 
   return (
-    <div className="rounded-lg border border-border/40 p-5">
+    <div className="rounded-lg border border-border p-5">
       <div className="mb-4 flex items-center justify-between">
         <p className="text-sm font-medium">최근 PO</p>
       </div>

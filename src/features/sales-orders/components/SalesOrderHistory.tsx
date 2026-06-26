@@ -6,7 +6,7 @@ export function SalesOrderHistory({ history }: { history: SalesOrderHistoryEvent
   return (
     <aside className="w-full lg:w-72 lg:shrink-0">
       <p className="mb-3 text-sm font-medium text-muted-foreground">변경 이력</p>
-      <div className="rounded-lg border border-border/40 p-4">
+      <div className="rounded-lg border border-border p-4">
         {history.length === 0 ? (
           <p className="text-sm text-muted-foreground">이력 없음</p>
         ) : (

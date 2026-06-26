@@ -167,7 +167,7 @@ export function AdjustStockDialog({ stock, open, onOpenChange }: Props) {
           </Field>
 
           {/* 조정 후 예상 재고 */}
-          <div className="flex items-center justify-between rounded-lg border border-border/40 px-4 py-2.5 text-sm">
+          <div className="flex items-center justify-between rounded-lg border border-border px-4 py-2.5 text-sm">
             <span className="text-muted-foreground">조정 후 예상 재고</span>
             <span className={cn("text-lg font-bold", predictedInvalid && "text-red-600")}>
               {predicted ?? "—"}

@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertTriangle, Maximize2, Minimize2, Save, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
-import { Link, useLocation, useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -178,13 +178,7 @@ export function OrderCreatePage() {
       {/* 헤더 */}
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">
-            업무 › 구매 관리 ›{" "}
-            <Link to="/purchase-orders" className="hover:underline">
-              구매 요청 현황
-            </Link>{" "}
-            › 구매 요청 접수
-          </p>
+          <p className="text-sm text-muted-foreground">업무 › 구매 관리 › 구매 요청 접수</p>
           <h1 className="mt-1 text-2xl font-bold">구매 요청 접수</h1>
         </div>
         <div className="flex gap-2">

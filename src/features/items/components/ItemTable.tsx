@@ -42,10 +42,16 @@ const detailColumns = [
   ch.accessor("createdAt", { header: "등록일" }),
 ];
 
-// 행 동작(수정) 메뉴 — 코드(sku)를 넘겨 수정 모달을 띄운다
+// 행 동작 메뉴(수정·비활성화/활성화) — 코드(sku)·상태·부품명 전달
 const actionsColumn = ch.display({
   id: "actions",
-  cell: (c) => <ItemRowActions sku={c.row.original.code} />,
+  cell: (c) => (
+    <ItemRowActions
+      sku={c.row.original.code}
+      status={c.row.original.status}
+      name={c.row.original.name}
+    />
+  ),
 });
 
 interface Props {

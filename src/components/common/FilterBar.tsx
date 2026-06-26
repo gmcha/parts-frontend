@@ -7,7 +7,7 @@ export function FilterBar({ children, className }: { children: ReactNode; classN
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-3 rounded-lg border border-border/40 bg-card/50 p-4",
+        "flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card/50 p-4",
         className,
       )}
     >

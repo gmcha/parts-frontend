@@ -46,8 +46,9 @@ export function DeactivateWarehouseDialog({
         <DialogHeader>
           <DialogTitle>창고 비활성화</DialogTitle>
           <DialogDescription>
-            {code} 창고를 비활성화하시겠어요? 목록에서 INACTIVE로 표시되며, 언제든 다시 활성화할 수
-            있어요.
+            {code} 창고를 비활성화하시겠어요?
+            <br />
+            목록에서 INACTIVE로 표시되며, 언제든 다시 활성화할 수 있어요.
           </DialogDescription>
         </DialogHeader>
         {error && <p className="text-sm text-destructive">{getApiErrorMessage(error)}</p>}
