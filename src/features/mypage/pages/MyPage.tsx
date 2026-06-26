@@ -76,7 +76,10 @@ export function MyPage() {
               label="비밀번호 변경일"
               value={user.passwordChangedAt ? fmtDate(user.passwordChangedAt) : DASH}
             />
-            <InfoRow label="마지막 로그인" value={DASH} />
+            <InfoRow
+              label="마지막 로그인"
+              value={user.lastLoginAt ? fmtDate(user.lastLoginAt) : DASH}
+            />
           </div>
         </div>
       </section>
