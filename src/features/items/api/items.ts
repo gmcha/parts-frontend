@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { subDays } from "date-fns";
 
 import { api } from "@/lib/axios";
+import { formatKstDate } from "@/lib/datetime";
 import { mapSafe } from "@/lib/zodList";
 
 import type {
@@ -59,8 +60,8 @@ function toActiveParam(status?: ItemStatus | "ALL"): boolean | undefined {
   return undefined;
 }
 
-// OffsetDateTime("2026-05-20T14:32:00+09:00") → "2026-05-20"
-const toDate = (v: string): string => v.slice(0, 10);
+// OffsetDateTime → KST "2026-05-20" (offset 무시 slice는 9시간 어긋나므로 formatKst 사용)
+const toDate = (v: string): string => formatKstDate(v);
 
 // 백엔드 목록 행 → 화면이 쓰는 ItemListItem (sku→code, active→status)
 function toListItem(row: ItemListApiRow): ItemListItem {

@@ -7,6 +7,7 @@ import { StatCard } from "@/components/common/StatCard";
 import { Button } from "@/components/ui/button";
 import { useRole } from "@/features/auth/hooks/useRole";
 import { getApiErrorMessage } from "@/lib/apiError";
+import { formatKstDate } from "@/lib/datetime";
 
 import { useMovementReport } from "../api/movements";
 import { useStockCounts, useStockList } from "../api/stocks";
@@ -148,7 +149,7 @@ export function WarehouseDetailPage() {
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Calendar className="size-3.5" /> 생성일
             </p>
-            <p className="mt-1 text-sm">{warehouse.createdAt.slice(0, 10)}</p>
+            <p className="mt-1 text-sm">{formatKstDate(warehouse.createdAt)}</p>
           </div>
         </div>
       </div>
