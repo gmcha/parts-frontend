@@ -7,6 +7,7 @@ import { useRole } from "@/features/auth/hooks/useRole";
 import {
   ACTION_LABEL,
   type Activity,
+  activityDetailPath,
   type ActivityHistoryFilter,
   BRANCH_CATEGORIES,
   CATEGORY_BADGE,
@@ -95,8 +96,17 @@ export function MyActivityHistoryPage() {
     setApplied({ from: daysAgoStr(29), to: todayStr() });
   };
 
-  const openDetail = (a: Activity) =>
-    navigate(`/mypage/activities/detail`, { state: { activity: a } });
+  // 작업번호에 맞는 도메인 상세로(구매/판매 등). 전용 상세 없는 종류만 일반 활동 상세로 폴백.
+  const openDetail = (a: Activity) => {
+    const path = activityDetailPath(a, isBranch);
+    if (path) {
+      navigate(path, {
+        state: { soNavFrom: { path: "/mypage/activities", label: "나의 작업 이력", group: "MY" } },
+      });
+    } else {
+      navigate("/mypage/activities/detail", { state: { activity: a } });
+    }
+  };
 
   return (
     <div className="flex flex-col gap-6">

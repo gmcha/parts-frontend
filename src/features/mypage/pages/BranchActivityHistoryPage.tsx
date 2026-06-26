@@ -9,6 +9,7 @@ import { useWarehouses } from "@/features/inventory/api/warehouses";
 import {
   ACTION_LABEL,
   type Activity,
+  activityDetailPath,
   BRANCH_CATEGORIES,
   type BranchActivityFilter,
   CATEGORY_BADGE,
@@ -114,6 +115,20 @@ export function BranchActivityHistoryPage() {
     setApplied({ from: daysAgoStr(29), to: todayStr() });
   };
 
+  // 작업번호에 맞는 도메인 상세로(구매/판매 등). 전용 상세 없는 종류만 일반 활동 상세로 폴백.
+  const openDetail = (a: Activity) => {
+    const path = activityDetailPath(a, isBranch);
+    if (path) {
+      navigate(path, {
+        state: {
+          soNavFrom: { path: "/branch-activities", label: "지점 작업 이력", group: "업무" },
+        },
+      });
+    } else {
+      navigate("/mypage/activities/detail", { state: { activity: a, nav: BRANCH_NAV } });
+    }
+  };
+
   return (
     <div className="flex flex-col gap-6">
       {/* 헤더 */}
@@ -211,9 +226,7 @@ export function BranchActivityHistoryPage() {
                 colTemplate={colTemplate}
                 showWarehouse={showWarehouse}
                 warehouseName={nameByCode.get(a.tenancyCode)}
-                onClick={() =>
-                  navigate("/mypage/activities/detail", { state: { activity: a, nav: BRANCH_NAV } })
-                }
+                onClick={() => openDetail(a)}
               />
             ))
           )}

@@ -109,6 +109,36 @@ export const HQ_CATEGORIES = [
 ];
 export const BRANCH_CATEGORIES = ["SO", "INBOUND", "OUTBOUND"];
 
+/**
+ * 활동 → 도메인 상세 라우트. 작업/문서 번호에 맞는 실제 상세 페이지로 딥링크한다.
+ * 전용 상세가 없는 종류(재고 조정 멱등키·지점 소비 WO·소속 변경 등)는 null → 호출자가 일반 활동 상세로 폴백.
+ * SO(구매 주문)는 보는 사람 흐름에 맞춰: 지점=구매 요청(/purchase-orders/requests), 본사·관리자=판매 주문(/sales-orders).
+ */
+export function activityDetailPath(a: Activity, isBranch: boolean): string | null {
+  const code = a.targetCode;
+  if (!code) return null;
+  const soPath = isBranch ? `/purchase-orders/requests/${code}` : `/sales-orders/${code}`;
+  switch (a.category) {
+    case "PO":
+      return `/purchase-orders/${code}`;
+    case "SO":
+      return soPath;
+    case "VENDOR":
+      return `/vendors/${code}`;
+    case "WAREHOUSE":
+      return `/warehouses/${code}`;
+    case "INBOUND":
+      // HQ_RECEIVE=PO 본사입고(PO번호), 그 외(GR_RECEIVE·STOCK_BRANCH_INBOUND)=SO번호
+      return a.action === "HQ_RECEIVE" ? `/purchase-orders/${code}` : soPath;
+    case "OUTBOUND":
+      // STOCK_CONSUME=지점 소비(WO, 전용 상세 없음)→폴백, 그 외(HQ_ISSUE·GI_ISSUE)=SO번호
+      return a.action === "STOCK_CONSUME" ? null : soPath;
+    default:
+      // STOCK(보정 멱등키)·USER(소속 변경) 등 전용 상세 없음
+      return null;
+  }
+}
+
 /** 나의 작업 이력 (최신순 커서 페이지). 마이페이지는 최근 size건만 본다. */
 export function useMyActivities(size = 5) {
   return useQuery({
