@@ -123,6 +123,7 @@ export function BranchDashboardPage({
             items={todos?.items ?? []}
             loading={todosLoading}
             showBranch={false}
+            maxItems={7}
             onItemClick={(no) => navigate(`/purchase-orders/requests/${no}`)}
           />
           <Link

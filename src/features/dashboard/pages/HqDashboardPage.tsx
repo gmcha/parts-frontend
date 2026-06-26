@@ -123,6 +123,7 @@ export function HqDashboardPage({
             onTab={(k) => setTab(k as HqTodoUiTab)}
             items={todoItems ?? []}
             loading={todoLoading}
+            maxItems={7}
             onItemClick={(no) =>
               navigate(isSales ? `/sales-orders/${no}` : `/purchase-orders/${no}`)
             }
