@@ -113,7 +113,7 @@ export function EditVendorDialog({ vendor }: { vendor: Vendor }) {
               </Field>
               <Field>
                 <FieldLabel htmlFor="edit-vendor-address">주소 *</FieldLabel>
-                <Input id="edit-vendor-address" placeholder="주소 검색" {...register("address")} />
+                <Input id="edit-vendor-address" placeholder="주소 입력" {...register("address")} />
                 <FieldError errors={[errors.address]} />
               </Field>
             </FieldGroup>

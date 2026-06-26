@@ -116,7 +116,7 @@ export function VendorCreatePage() {
             </Field>
             <Field>
               <FieldLabel htmlFor="vendor-address">주소 *</FieldLabel>
-              <Input id="vendor-address" placeholder="주소 검색" {...register("address")} />
+              <Input id="vendor-address" placeholder="주소 입력" {...register("address")} />
               <FieldError errors={[errors.address]} />
             </Field>
           </FormSection>
