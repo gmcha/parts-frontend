@@ -61,7 +61,14 @@ const sections: MenuSection[] = [
     key: "work",
     title: "업무",
     items: [
-      { to: "/stocks", label: "재고 관리", icon: Boxes },
+      {
+        label: "재고 관리",
+        icon: Boxes,
+        children: [
+          { to: "/stocks", label: "재고 목록" },
+          { to: "/stock-movements", label: "재고 이력" },
+        ],
+      },
       {
         label: "구매 관리",
         icon: ShoppingCart,

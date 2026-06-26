@@ -1,4 +1,4 @@
-import { History, PackagePlus } from "lucide-react";
+import { PackagePlus } from "lucide-react";
 import { useCallback, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
@@ -104,13 +104,6 @@ export function StockListPage() {
           >
             <PackagePlus className="size-4" />
             부족 재고 주문
-          </Link>
-          <Link
-            to="/stock-movements"
-            className="flex items-center gap-1.5 rounded-md border border-border px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
-          >
-            <History className="size-4" />
-            재고 이력
           </Link>
         </div>
       </div>
