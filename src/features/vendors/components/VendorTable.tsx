@@ -1,10 +1,10 @@
 import { createColumnHelper } from "@tanstack/react-table";
-import { MoreVertical } from "lucide-react";
 import { useNavigate } from "react-router";
 
 import { DataTable } from "@/components/common/DataTable";
 
 import type { VendorListItem } from "../schemas/vendor";
+import { VendorRowActions } from "./VendorRowActions";
 import { VendorStatusBadge } from "./VendorStatusBadge";
 
 const ch = createColumnHelper<VendorListItem>();
@@ -39,16 +39,7 @@ const columns = [
   }),
   ch.display({
     id: "actions",
-    cell: () => (
-      <button
-        type="button"
-        aria-label="공급사 작업 메뉴 열기"
-        onClick={(e) => e.stopPropagation()}
-        className="rounded-md p-1 text-muted-foreground hover:bg-muted"
-      >
-        <MoreVertical className="size-4" />
-      </button>
-    ),
+    cell: (c) => <VendorRowActions vendor={c.row.original} />,
   }),
 ];
 
