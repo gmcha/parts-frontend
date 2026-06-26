@@ -5,6 +5,7 @@ import { type AdminScope, AdminWarehouseTabs } from "@/components/common/AdminWa
 import { Button } from "@/components/ui/button";
 import { useRole } from "@/features/auth/hooks/useRole";
 import { useWarehouses } from "@/features/inventory/api/warehouses";
+import { formatKstTime, groupByKstDate } from "@/lib/datetime";
 
 import {
   ACTION_LABEL,
@@ -14,10 +15,10 @@ import {
   type BranchActivityFilter,
   CATEGORY_BADGE,
   CATEGORY_LABEL,
-  fmtKst,
   HQ_CATEGORIES,
   useBranchActivityHistory,
 } from "../api/activities";
+import { ActivityDateHeader } from "../components/ActivityDateHeader";
 
 const DASH = "—";
 const todayStr = () => new Date().toLocaleDateString("sv-SE");
@@ -27,11 +28,11 @@ const fieldClass =
   "h-9 rounded-md border border-border/60 bg-transparent px-3 text-sm outline-none focus:border-primary";
 
 // 헤더와 행이 동일 템플릿을 써야 정렬된다.
-// 매니저: 일시 | 구분 | 작업자 | 작업번호 | 품목 | 종류 | 총합
-const COL_TEMPLATE = "grid-cols-[9rem_7rem_7rem_minmax(7rem,10rem)_minmax(7rem,1fr)_4rem_5rem]";
+// 매니저: 시각 | 구분 | 작업자 | 작업번호 | 품목 | 종류 | 총합
+const COL_TEMPLATE = "grid-cols-[5rem_7rem_7rem_minmax(7rem,10rem)_minmax(7rem,1fr)_4rem_5rem]";
 // 관리자: 여러 창고를 한 목록에서 보므로 지점명·창고코드 컬럼을 더한다.
 const COL_TEMPLATE_ADMIN =
-  "grid-cols-[9rem_7rem_5rem_minmax(6rem,9rem)_7rem_minmax(6rem,8rem)_minmax(6rem,1fr)_4rem_5rem]";
+  "grid-cols-[5rem_7rem_5rem_minmax(6rem,9rem)_7rem_minmax(6rem,8rem)_minmax(6rem,1fr)_4rem_5rem]";
 
 // 행 클릭 → 상세(MyActivityDetailPage 재사용) 시 브레드크럼·뒤로가기를 지점 관리로.
 const BRANCH_NAV = {
@@ -193,7 +194,7 @@ export function BranchActivityHistoryPage() {
         <div
           className={`grid ${colTemplate} gap-4 border-b bg-muted/40 px-6 py-2.5 text-xs font-medium text-muted-foreground`}
         >
-          <span>일시</span>
+          <span>시각</span>
           <span>구분</span>
           <span>작업자</span>
           {showWarehouse && <span>지점명</span>}
@@ -216,18 +217,25 @@ export function BranchActivityHistoryPage() {
               조건에 맞는 작업 이력이 없습니다.
             </div>
           ) : (
-            groups.map((a) => (
-              <ActivityRow
-                key={
-                  a.items[0]?.activityId ??
-                  `${a.targetCode}-${a.action}-${a.actorEmployeeNumber}-${a.createdAt}`
-                }
-                a={a}
-                colTemplate={colTemplate}
-                showWarehouse={showWarehouse}
-                warehouseName={nameByCode.get(a.tenancyCode)}
-                onClick={() => openDetail(a)}
-              />
+            groupByKstDate(groups, (a) => a.createdAt).map((dg) => (
+              <div key={dg.date}>
+                <ActivityDateHeader date={dg.date} count={dg.items.length} />
+                <div className="divide-y divide-border/40">
+                  {dg.items.map((a) => (
+                    <ActivityRow
+                      key={
+                        a.items[0]?.activityId ??
+                        `${a.targetCode}-${a.action}-${a.actorEmployeeNumber}-${a.createdAt}`
+                      }
+                      a={a}
+                      colTemplate={colTemplate}
+                      showWarehouse={showWarehouse}
+                      warehouseName={nameByCode.get(a.tenancyCode)}
+                      onClick={() => openDetail(a)}
+                    />
+                  ))}
+                </div>
+              </div>
             ))
           )}
         </div>
@@ -265,7 +273,7 @@ function ActivityRow({
       onClick={onClick}
       className={`grid ${colTemplate} w-full items-center gap-4 px-6 py-3 text-left transition-colors hover:bg-muted/40`}
     >
-      <span className="text-sm text-muted-foreground">{fmtKst(a.createdAt)}</span>
+      <span className="text-sm text-muted-foreground">{formatKstTime(a.createdAt)}</span>
       <span>
         <span
           className={`rounded-md px-2 py-0.5 text-xs font-medium ${CATEGORY_BADGE[a.category] ?? "bg-muted text-muted-foreground"}`}
