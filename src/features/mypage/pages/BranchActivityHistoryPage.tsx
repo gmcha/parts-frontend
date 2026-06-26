@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { useSearchParams } from "react-router";
 
 import { type AdminScope, AdminWarehouseTabs } from "@/components/common/AdminWarehouseTabs";
 import { Button } from "@/components/ui/button";
@@ -58,12 +59,17 @@ export function BranchActivityHistoryPage() {
     );
   }, []);
 
+  // 대시보드 활동 그래프 막대 클릭 → ?from=&to= 로 넘어오면 그 날짜로 시작.
+  const [searchParams] = useSearchParams();
+  const paramFrom = searchParams.get("from") || daysAgoStr(29);
+  const paramTo = searchParams.get("to") || todayStr();
+
   const [category, setCategory] = useState("ALL");
-  const [from, setFrom] = useState(() => daysAgoStr(29));
-  const [to, setTo] = useState(() => todayStr());
+  const [from, setFrom] = useState(paramFrom);
+  const [to, setTo] = useState(paramTo);
   const [applied, setApplied] = useState<BranchActivityFilter>(() => ({
-    from: daysAgoStr(29),
-    to: todayStr(),
+    from: paramFrom,
+    to: paramTo,
   }));
 
   // 창고/통합 선택은 즉시 반영(applied 밖), 구분·기간은 조회 버튼. 관리자는 선택 확정 후에만 조회.

@@ -1,9 +1,16 @@
+import { ChevronRight } from "lucide-react";
+import { Link } from "react-router";
+
 import type { DailyActivity } from "../api/dashboard";
 
 interface Props {
   data: DailyActivity[];
   total: { inbound: number; outbound: number; adjust: number; total: number };
   blurred?: boolean;
+  /** 막대 클릭 시 그 날짜(YYYY-MM-DD)로 콜백 — 지점 관리 일자 필터로 이동(매니저/관리자만). */
+  onSelectDate?: (date: string) => void;
+  /** 주어지면 카드 하단에 그 경로로 가는 '지점 관리' 링크를 렌더(매니저/관리자만). */
+  seeAllTo?: string;
 }
 
 // YYYY-MM-DD → M/D (툴팁 헤더용). 빈 값(스켈레톤)은 그대로.
@@ -16,7 +23,7 @@ const fmtMD = (iso: string) => {
  * 최근 7일 입고/출고/조정 누적 막대 (CSS 기반, 차트 라이브러리 없이).
  * 막대(칸)에 호버하면 그날 항목별 건수·합계를 툴팁으로 띄운다.
  */
-export function ActivityBars({ data, total, blurred }: Props) {
+export function ActivityBars({ data, total, blurred, onSelectDate, seeAllTo }: Props) {
   const max = Math.max(...data.map((d) => d.inbound + d.outbound + d.adjust), 1);
 
   return (
@@ -47,8 +54,8 @@ export function ActivityBars({ data, total, blurred }: Props) {
             // 세그먼트는 박스 안에서 제 비율만큼. 박스 높이 = 그날 합계 / 전체 최댓값.
             const seg = (n: number) => (sum > 0 ? `${(n / sum) * 100}%` : "0%");
             const barPct = `${(sum / max) * 100}%`;
-            return (
-              <div key={d.day} className="group relative flex h-full flex-1 items-end">
+            const inner = (
+              <>
                 {/* 툴팁 — 막대 상단 위, 가운데 정렬 */}
                 <div
                   className="pointer-events-none absolute left-1/2 z-20 mb-1.5 hidden w-max -translate-x-1/2 rounded-md border border-border bg-card px-3 py-2 text-left shadow-lg group-hover:block"
@@ -82,6 +89,22 @@ export function ActivityBars({ data, total, blurred }: Props) {
                     style={{ height: seg(d.adjust) }}
                   />
                 </div>
+              </>
+            );
+            const colClass = "group relative flex h-full flex-1 items-end";
+            return onSelectDate ? (
+              <button
+                key={d.day}
+                type="button"
+                onClick={() => onSelectDate(d.date)}
+                title={`${fmtMD(d.date)} 작업 보기`}
+                className={`${colClass} cursor-pointer`}
+              >
+                {inner}
+              </button>
+            ) : (
+              <div key={d.day} className={colClass}>
+                {inner}
               </div>
             );
           })}
@@ -100,6 +123,16 @@ export function ActivityBars({ data, total, blurred }: Props) {
           <Tot label="조정" value={total.adjust} />
         </div>
       </div>
+
+      {seeAllTo && (
+        <Link
+          to={seeAllTo}
+          className="mt-4 flex items-center justify-center gap-1 border-t border-border pt-3 text-sm font-medium text-primary transition-colors hover:underline"
+        >
+          지점 관리에서 보기
+          <ChevronRight className="size-4" />
+        </Link>
+      )}
     </div>
   );
 }

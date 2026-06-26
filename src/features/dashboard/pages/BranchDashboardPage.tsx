@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 
 import { StatCard } from "@/components/common/StatCard";
 import { useSession } from "@/features/auth/api/session";
+import { useRole } from "@/features/auth/hooks/useRole";
 import { type StockScope, useStockCounts } from "@/features/inventory/api/stocks";
 
 import {
@@ -32,6 +33,9 @@ export function BranchDashboardPage({
   // 지점 스태프(BRANCH+STAFF)는 할 일 탭을 '입고 처리'만 본다. 매니저·관리자는 전부.
   // 역할 명명이 BRANCH_STAFF 또는 (tenancyType=BRANCH + STAFF) 둘 다 가능해 모두 수용한다.
   const { data: sessionUser } = useSession();
+  // 지점 관리(소속 작업 이력)는 매니저·관리자만 → 그래프의 지점 관리 버튼·막대 클릭도 그들에게만.
+  const { isManager, isAdmin } = useRole();
+  const canViewBranch = isManager || isAdmin;
   const sessionRole = sessionUser?.role ?? "";
   const isBranchStaff =
     sessionRole === "BRANCH_STAFF" ||
@@ -128,7 +132,16 @@ export function BranchDashboardPage({
             onItemClick={(no) => navigate(`/purchase-orders/requests/${no}`)}
           />
         </div>
-        <ActivityBars {...activityBarsProps(activity, activityLoading)} blurred={activityLoading} />
+        <ActivityBars
+          {...activityBarsProps(activity, activityLoading)}
+          blurred={activityLoading}
+          seeAllTo={canViewBranch ? "/branch-activities" : undefined}
+          onSelectDate={
+            canViewBranch
+              ? (date) => navigate(`/branch-activities?from=${date}&to=${date}`)
+              : undefined
+          }
+        />
       </div>
     </div>
   );
