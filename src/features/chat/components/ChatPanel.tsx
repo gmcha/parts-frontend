@@ -14,7 +14,9 @@ export interface ChatMessage {
 }
 
 // 대화 시작 전 미리 띄우는 웰컴 메시지(어시스턴트 말풍선). 저장·전송되지 않는 안내용 정적 텍스트.
-const WELCOME_MESSAGE = ["안녕하세요! 현대파츠 ERP 어시스턴트입니다."].join("\n");
+const WELCOME_MESSAGE = ["안녕하세요! 현대파츠 ERP 어시스턴트입니다.", "무엇을 도와드릴까요?"].join(
+  "\n",
+);
 
 // 어시스턴트(상대방) 말풍선 좌상단에 붙는 AI 아바타 — 둥근 프레임에 로고.
 function AssistantAvatar() {
