@@ -107,7 +107,7 @@ export function StockListPage() {
           </Link>
           <Link
             to="/stock-movements"
-            className="flex items-center gap-1.5 rounded-md border border-border/40 px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="flex items-center gap-1.5 rounded-md border border-border px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <History className="size-4" />
             재고 이력
@@ -137,7 +137,7 @@ export function StockListPage() {
           isSplit ? "grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]" : "grid grid-cols-1"
         }
       >
-        <div className="rounded-lg border border-border/40">
+        <div className="rounded-lg border border-border">
           {adminAll ? (
             // 통합(전체) 보기 — 목록 API가 소속 scope를 못 받아 위 집계 카드만 통합 노출.
             <div className="p-10 text-center text-sm text-muted-foreground">

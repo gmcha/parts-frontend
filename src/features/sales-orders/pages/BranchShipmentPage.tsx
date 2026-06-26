@@ -194,7 +194,7 @@ export function BranchShipmentPage({
       <FieldError errors={[errors.lines]} />
 
       {/* 합계 */}
-      <div className="flex items-center justify-between rounded-lg border border-border/40 px-5 py-4">
+      <div className="flex items-center justify-between rounded-lg border border-border px-5 py-4">
         <p className="text-sm text-muted-foreground">
           총 라인 {filled.length}건 · 총 수량 {totalQty.toLocaleString("ko-KR")}
         </p>

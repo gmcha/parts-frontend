@@ -53,7 +53,7 @@ export function TodoList({
     );
   };
   return (
-    <div ref={rootRef} className="scroll-mt-4 rounded-lg border border-border/40">
+    <div ref={rootRef} className="scroll-mt-4 rounded-lg border border-border">
       <div className="flex items-center justify-between px-5 py-4">
         <p className="text-sm font-medium">
           할 일 <span className="ml-1 text-muted-foreground">총 {totalCount}건</span>

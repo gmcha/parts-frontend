@@ -59,12 +59,12 @@ export function MovementHistoryList({ items }: { items: Movement[] }) {
   const groups = groupByDate(items);
 
   return (
-    <div className="divide-y divide-border/40">
+    <div className="divide-y divide-border">
       {groups.map((g) => {
         const rel = relativeLabel(g.date);
         return (
           <div key={g.date}>
-            <div className="flex items-center gap-2 border-y border-border/40 bg-muted/60 px-4 py-2.5">
+            <div className="flex items-center gap-2 border-y border-border bg-muted/60 px-4 py-2.5">
               <span className="text-sm font-semibold text-foreground">{g.date}</span>
               {rel && <span className="text-xs text-muted-foreground">{rel}</span>}
               <span className="ml-1 rounded-full bg-background px-2 py-0.5 text-xs text-muted-foreground">

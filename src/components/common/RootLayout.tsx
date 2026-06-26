@@ -140,7 +140,7 @@ export function RootLayout() {
   return (
     <div className="flex h-svh gap-4 p-4">
       <aside
-        className={`relative z-30 flex shrink-0 flex-col gap-4 rounded-xl border border-border/40 bg-card/55 px-2 py-3 backdrop-blur-xl transition-[width] duration-200 ${
+        className={`relative z-30 flex shrink-0 flex-col gap-4 rounded-xl border border-border bg-card/55 px-2 py-3 backdrop-blur-xl transition-[width] duration-200 ${
           navOpen ? "w-60" : "w-14"
         }`}
       >

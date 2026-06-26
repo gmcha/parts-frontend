@@ -395,7 +395,7 @@ export function ChatDockLayout({ children }: { children: ReactNode }) {
     <div
       ref={chatBoxRef}
       className={cn(
-        "absolute bottom-2 right-2 z-40 flex flex-col overflow-hidden rounded-xl border border-border/40 bg-card shadow-xl",
+        "absolute bottom-2 right-2 z-40 flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xl",
         "origin-bottom-right transition-[transform,opacity] duration-200",
         open ? "scale-100 opacity-100" : "pointer-events-none scale-95 opacity-0",
       )}
@@ -436,7 +436,7 @@ export function ChatDockLayout({ children }: { children: ReactNode }) {
     <div
       ref={chatBoxRef}
       className={cn(
-        "absolute z-40 flex flex-col overflow-hidden rounded-xl border border-border/40 bg-card shadow-xl",
+        "absolute z-40 flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xl",
         "transition-opacity duration-200",
         open ? "opacity-100" : "pointer-events-none opacity-0",
       )}
@@ -480,7 +480,7 @@ export function ChatDockLayout({ children }: { children: ReactNode }) {
   // 드래그 중 — 커서를 따라가는 반투명 창(어느 모드에서 시작했든 동일).
   const dragChat = (
     <div
-      className="pointer-events-none absolute z-40 flex flex-col overflow-hidden rounded-xl border border-border/40 bg-card opacity-90 shadow-2xl"
+      className="pointer-events-none absolute z-40 flex flex-col overflow-hidden rounded-xl border border-border bg-card opacity-90 shadow-2xl"
       style={{
         left: floatPos?.x ?? 16,
         top: floatPos?.y ?? 16,
@@ -518,7 +518,7 @@ export function ChatDockLayout({ children }: { children: ReactNode }) {
         ref={showDocked ? chatBoxRef : undefined}
         className={cn(
           "shrink-0 overflow-hidden transition-[width,height] duration-200 ease-out",
-          showDocked && "rounded-xl border border-border/40 bg-card/55 backdrop-blur-xl",
+          showDocked && "rounded-xl border border-border bg-card/55 backdrop-blur-xl",
         )}
         style={{
           ...(regionRow ? { width: regionSize } : { height: regionSize }),
@@ -541,7 +541,7 @@ export function ChatDockLayout({ children }: { children: ReactNode }) {
 
       <main
         ref={mainRef}
-        className="min-w-0 flex-1 overflow-y-auto rounded-xl border border-border/40 bg-card/55 p-8 backdrop-blur-xl"
+        className="min-w-0 flex-1 overflow-y-auto rounded-xl border border-border bg-card/55 p-8 backdrop-blur-xl"
         style={{ order: regionFirst ? 2 : 0 }}
       >
         {children}

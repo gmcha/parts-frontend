@@ -99,15 +99,15 @@ export function VendorDetailPage() {
         <div className="flex flex-col gap-6">
           {/* 요약 카드 */}
           <div className="grid grid-cols-3 gap-4">
-            <div className="rounded-lg border border-border/40 p-5">
+            <div className="rounded-lg border border-border p-5">
               <p className="text-sm text-muted-foreground">진행중 PO</p>
               <p className="mt-2 text-3xl font-bold">{stats.activePo}</p>
             </div>
-            <div className="rounded-lg border border-border/40 p-5">
+            <div className="rounded-lg border border-border p-5">
               <p className="text-sm text-muted-foreground">최근 30일 거래액</p>
               <p className="mt-2 text-3xl font-bold">{formatRevenueK(stats.tradeAmount30d)}</p>
             </div>
-            <div className="rounded-lg border border-border/40 p-5">
+            <div className="rounded-lg border border-border p-5">
               <p className="text-sm text-muted-foreground">평균 리드 타임</p>
               <p className="mt-2 text-3xl font-bold">
                 {stats.avgLeadTimeDays === null ? (
@@ -123,7 +123,7 @@ export function VendorDetailPage() {
           </div>
 
           {/* 기본 정보 */}
-          <div className="rounded-lg border border-border/40 p-5">
+          <div className="rounded-lg border border-border p-5">
             <div className="mb-4 flex items-center justify-between">
               <p className="text-sm font-medium">기본 정보</p>
               <p className="text-xs text-muted-foreground">
@@ -161,7 +161,7 @@ export function VendorDetailPage() {
           </div>
 
           {/* 공급 품목 */}
-          <div className="rounded-lg border border-border/40">
+          <div className="rounded-lg border border-border">
             <div className="flex items-center gap-2 px-5 py-4">
               <p className="text-sm font-medium">공급 품목</p>
               <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">

@@ -114,7 +114,7 @@ export function MovementHistoryPage() {
         onReset={() => changeFilter(FILTER_INITIAL)}
       />
 
-      <div className="rounded-lg border border-border/40">
+      <div className="rounded-lg border border-border">
         <div className="flex items-center justify-between px-4 py-3">
           <span className="text-sm text-muted-foreground">
             총 {total.toLocaleString("ko-KR")}건
