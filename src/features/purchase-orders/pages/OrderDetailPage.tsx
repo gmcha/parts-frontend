@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { useSalesUser } from "@/features/sales-orders/hooks/useSalesUser";
+import { useBackFrom } from "@/hooks/useBackFrom";
 import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useConfirmOrder } from "../api/orderMutations";
@@ -49,6 +50,8 @@ function ProgressStages({ status }: { status: OrderStatus }) {
 export function OrderDetailPage() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
+  // 작업 이력 등에서 진입했으면 뒤로 가기를 그곳으로(브레드크럼은 구매 요청 현황 그대로).
+  const backPath = useBackFrom("/purchase-orders");
   const { data, isLoading } = useOrder(id);
   const { mutate: confirmOrder, isPending: isConfirming, error: confirmError } = useConfirmOrder();
   // 구매 승인·거절은 승인 권한자(ADMIN·HQ_MANAGER)만. 본사 스태프(HQ_STAFF)에겐 노출하지 않는다.
@@ -92,7 +95,7 @@ export function OrderDetailPage() {
           </p>
           <div className="mt-1 flex items-center gap-3">
             <Link
-              to="/purchase-orders"
+              to={backPath}
               aria-label="목록으로"
               className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >

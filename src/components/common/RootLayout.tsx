@@ -32,6 +32,8 @@ import { USER_ROLE_LABEL } from "@/features/users/schemas/user";
 interface MenuItem {
   to?: string;
   label: string;
+  // 지점(BRANCH_*) 사용자에게는 label 대신 이 값을 보여준다(같은 경로가 역할별로 다른 화면일 때).
+  branchLabel?: string;
   icon?: LucideIcon;
   branchOnly?: boolean;
   hqOnly?: boolean;
@@ -82,7 +84,7 @@ const sections: MenuSection[] = [
       {
         label: "판매 관리",
         icon: Store,
-        children: [{ to: "/sales-orders", label: "판매 요청 현황" }],
+        children: [{ to: "/sales-orders", label: "판매 요청 현황", branchLabel: "지점 출고" }],
       },
       {
         label: "지점 관리",
@@ -402,7 +404,14 @@ function MenuGroup({
         <ChevronDown className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open &&
-        children.map((c) => <NavLeaf key={c.to} item={c} nested active={c.to === activeTo} />)}
+        children.map((c) => (
+          <NavLeaf
+            key={c.to}
+            item={isBranch && c.branchLabel ? { ...c, label: c.branchLabel } : c}
+            nested
+            active={c.to === activeTo}
+          />
+        ))}
     </div>
   );
 }
@@ -463,7 +472,7 @@ function CollapsedItem({
                     }`
                   }
                 >
-                  {c.label}
+                  {isBranch && c.branchLabel ? c.branchLabel : c.label}
                 </NavLink>
               ))}
             </>
