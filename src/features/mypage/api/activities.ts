@@ -109,6 +109,39 @@ export const HQ_CATEGORIES = [
 ];
 export const BRANCH_CATEGORIES = ["SO", "INBOUND", "OUTBOUND"];
 
+/**
+ * 활동 → 도메인 상세 라우트. 작업/문서 번호에 맞는 실제 상세 페이지로 딥링크한다.
+ * 전용 상세가 없는 종류(재고 조정 멱등키·지점 소비 WO·소속 변경 등)는 null → 호출자가 일반 활동 상세로 폴백.
+ * SO(구매 주문)는 보는 사람 흐름에 맞춰: 지점=구매 요청(/purchase-orders/requests), 본사·관리자=판매 주문(/sales-orders).
+ */
+export function activityDetailPath(a: Activity, isBranch: boolean): string | null {
+  const code = a.targetCode;
+  if (!code) return null;
+  const soPath = isBranch ? `/purchase-orders/requests/${code}` : `/sales-orders/${code}`;
+  switch (a.category) {
+    case "PO":
+      return `/purchase-orders/${code}`;
+    case "SO":
+      return soPath;
+    case "VENDOR":
+      return `/vendors/${code}`;
+    case "WAREHOUSE":
+      return `/warehouses/${code}`;
+    case "INBOUND":
+      // HQ_RECEIVE=PO 본사입고(PO번호)→발주 상세. GR_RECEIVE=SO 지점배송수령(SO번호)→SO 상세.
+      // STOCK_BRANCH_INBOUND은 targetCode가 작업번호(WO)/멱등키라 전용 상세 없음 → 폴백.
+      if (a.action === "HQ_RECEIVE") return `/purchase-orders/${code}`;
+      if (a.action === "STOCK_BRANCH_INBOUND") return null;
+      return soPath;
+    case "OUTBOUND":
+      // STOCK_CONSUME=지점 소비(WO, 전용 상세 없음)→폴백, 그 외(HQ_ISSUE·GI_ISSUE)=SO번호
+      return a.action === "STOCK_CONSUME" ? null : soPath;
+    default:
+      // STOCK(보정 멱등키)·USER(소속 변경) 등 전용 상세 없음
+      return null;
+  }
+}
+
 /** 나의 작업 이력 (최신순 커서 페이지). 마이페이지는 최근 size건만 본다. */
 export function useMyActivities(size = 5) {
   return useQuery({
@@ -124,7 +157,7 @@ export function useMyActivities(size = 5) {
 export type ActivityHistoryFilter = {
   /** ActivityCategory(INBOUND/OUTBOUND/STOCK/PO/SO/...) — 미지정이면 전체 */
   category?: string;
-  /** 부품명/코드 부분일치 */
+  /** 작업번호·부품명/코드 부분일치 */
   q?: string;
   /** YYYY-MM-DD */
   from?: string;
@@ -150,6 +183,46 @@ export function useMyActivityHistory(filter: ActivityHistoryFilter, size = 20) {
       return cursorPageSchema.parse(data);
     },
     getNextPageParam: (last) => (last.hasNext ? (last.nextCursor ?? undefined) : undefined),
+    staleTime: 30 * 1000,
+  });
+}
+
+export type BranchActivityFilter = {
+  /** ActivityCategory — 미지정이면 전체 */
+  category?: string;
+  /** 창고(소속) 코드 — ADMIN·HQ_MANAGER만 다른 창고 지정 가능(그 외는 백엔드가 자기 소속으로 강제) */
+  warehouseCode?: string;
+  /** HQ/BRANCH 통합(소속 유형 전체) — ADMIN·HQ_MANAGER만 */
+  scope?: string;
+  /** YYYY-MM-DD */
+  from?: string;
+  to?: string;
+};
+
+/**
+ * 소속 전체 작업 이력 (지점/본사 매니저 + 관리자용) — 소속 구성원 전체의 작업을 커서 무한 페이지로.
+ * 백엔드 /activities/branch는 호출자 소속으로 스코프되며, ADMIN만 warehouseCode로 다른 지점 조회 가능. 검색(q)은 미지원.
+ */
+export function useBranchActivityHistory(filter: BranchActivityFilter, size = 20, enabled = true) {
+  return useInfiniteQuery({
+    queryKey: ["activities", "branch", "history", filter, size],
+    initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam }) => {
+      const { data } = await api.get("/activities/branch", {
+        params: {
+          warehouseCode: filter.warehouseCode || undefined,
+          scope: filter.scope || undefined,
+          category: filter.category || undefined,
+          from: filter.from || undefined,
+          to: filter.to || undefined,
+          cursor: pageParam,
+          size,
+        },
+      });
+      return cursorPageSchema.parse(data);
+    },
+    getNextPageParam: (last) => (last.hasNext ? (last.nextCursor ?? undefined) : undefined),
+    enabled,
     staleTime: 30 * 1000,
   });
 }

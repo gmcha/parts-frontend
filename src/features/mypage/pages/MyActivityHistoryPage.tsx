@@ -3,18 +3,20 @@ import { useNavigate, useSearchParams } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { useRole } from "@/features/auth/hooks/useRole";
+import { formatKstTime, groupByKstDate } from "@/lib/datetime";
 
 import {
   ACTION_LABEL,
   type Activity,
+  activityDetailPath,
   type ActivityHistoryFilter,
   BRANCH_CATEGORIES,
   CATEGORY_BADGE,
   CATEGORY_LABEL,
-  fmtKst,
   HQ_CATEGORIES,
   useMyActivityHistory,
 } from "../api/activities";
+import { ActivityDateHeader } from "../components/ActivityDateHeader";
 
 const DASH = "—";
 const todayStr = () => new Date().toLocaleDateString("sv-SE");
@@ -45,7 +47,7 @@ const fieldClass =
   "h-9 rounded-md border border-border/60 bg-transparent px-3 text-sm outline-none focus:border-primary";
 
 // 일시 | 구분 | 작업번호 | 품목 | 수량 — 헤더와 행이 동일 템플릿을 써야 정렬된다.
-const COL_TEMPLATE = "grid-cols-[10rem_6rem_minmax(7rem,11rem)_minmax(8rem,1fr)_4rem_5rem]";
+const COL_TEMPLATE = "grid-cols-[5rem_6rem_minmax(7rem,11rem)_minmax(8rem,1fr)_4rem_5rem]";
 
 export function MyActivityHistoryPage() {
   const navigate = useNavigate();
@@ -95,8 +97,17 @@ export function MyActivityHistoryPage() {
     setApplied({ from: daysAgoStr(29), to: todayStr() });
   };
 
-  const openDetail = (a: Activity) =>
-    navigate(`/mypage/activities/detail`, { state: { activity: a } });
+  // 작업번호에 맞는 도메인 상세로(구매/판매 등). 전용 상세 없는 종류만 일반 활동 상세로 폴백.
+  const openDetail = (a: Activity) => {
+    const path = activityDetailPath(a, isBranch);
+    if (path) {
+      navigate(path, {
+        state: { soNavFrom: { path: "/mypage/activities" } },
+      });
+    } else {
+      navigate("/mypage/activities/detail", { state: { activity: a } });
+    }
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -123,12 +134,12 @@ export function MyActivityHistoryPage() {
           </select>
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-muted-foreground">검색(품목)</label>
+          <label className="text-xs text-muted-foreground">검색(작업번호·품목)</label>
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && apply()}
-            placeholder="품목명/코드"
+            placeholder="작업번호·품목명/코드"
             className={`${fieldClass} w-44`}
           />
         </div>
@@ -165,7 +176,7 @@ export function MyActivityHistoryPage() {
           <div
             className={`grid ${COL_TEMPLATE} gap-4 border-b bg-muted/40 px-6 py-2.5 text-xs font-medium text-muted-foreground`}
           >
-            <span>일시</span>
+            <span>시각</span>
             <span>구분</span>
             <span>작업번호 / 주문번호</span>
             <span>품목</span>
@@ -185,12 +196,19 @@ export function MyActivityHistoryPage() {
                 조건에 맞는 작업 이력이 없습니다.
               </div>
             ) : (
-              groups.map((a) => (
-                <ActivityRow
-                  key={a.items[0]?.activityId ?? `${a.targetCode}-${a.action}-${a.createdAt}`}
-                  a={a}
-                  onClick={() => openDetail(a)}
-                />
+              groupByKstDate(groups, (a) => a.createdAt).map((dg) => (
+                <div key={dg.date}>
+                  <ActivityDateHeader date={dg.date} count={dg.items.length} />
+                  <div className="divide-y divide-border/40">
+                    {dg.items.map((a) => (
+                      <ActivityRow
+                        key={a.items[0]?.activityId ?? `${a.targetCode}-${a.action}-${a.createdAt}`}
+                        a={a}
+                        onClick={() => openDetail(a)}
+                      />
+                    ))}
+                  </div>
+                </div>
               ))
             )}
           </div>
@@ -217,7 +235,7 @@ function ActivityRow({ a, onClick }: { a: Activity; onClick: () => void }) {
       onClick={onClick}
       className={`grid ${COL_TEMPLATE} w-full items-center gap-4 px-6 py-3 text-left transition-colors hover:bg-muted/40`}
     >
-      <span className="text-sm text-muted-foreground">{fmtKst(a.createdAt)}</span>
+      <span className="text-sm text-muted-foreground">{formatKstTime(a.createdAt)}</span>
       <span>
         <span
           className={`rounded-md px-2 py-0.5 text-xs font-medium ${CATEGORY_BADGE[a.category] ?? "bg-muted text-muted-foreground"}`}

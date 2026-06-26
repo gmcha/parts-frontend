@@ -1,10 +1,11 @@
 import { useLocation } from "react-router";
 
 /**
- * 진입 경로 오버라이드 — 나의 할 일 등 다른 메뉴에서 SO 상세로 들어온 경우,
- * 뒤로 가기·브레드크럼이 진입한 곳으로 돌아가도록 라우터 state(soNavFrom)로 전달한다.
+ * 진입 경로 — 나의 할 일·작업 이력 등 다른 메뉴에서 SO 상세로 들어온 경우,
+ * 뒤로 가기·취소·작업 후 복귀가 진입한 곳으로 돌아가도록 라우터 state(soNavFrom)로 전달한다.
+ * (브레드크럼은 진입 경로와 무관하게 항상 페이지의 실제 위치를 표시한다.)
  */
-export type SoNavFrom = { path: string; label: string; group?: string };
+export type SoNavFrom = { path: string };
 
 /**
  * 판매주문(SO) 상세/목록 네비게이션 경로를 현재 경로(흐름) 기준으로 분기한다.
@@ -18,12 +19,14 @@ export function useSoNav() {
   const location = useLocation();
   const from = (location.state as { soNavFrom?: SoNavFrom } | null)?.soNavFrom;
   const isPurchase = location.pathname.startsWith("/purchase-orders");
-  const listPath = from?.path ?? (isPurchase ? "/purchase-orders" : "/sales-orders");
+  // 브레드크럼은 진입 경로와 무관하게 항상 페이지의 실제 위치(흐름) 기준 — 어디서 들어와도 통일.
+  const crumbPath = isPurchase ? "/purchase-orders" : "/sales-orders";
+  const group = "업무";
+  const listLabel = isPurchase ? "구매 요청 현황" : "판매 요청 현황";
+  // 뒤로 가기·취소·작업 후 복귀는 진입 경로(soNavFrom)가 있으면 그곳으로, 없으면 흐름 목록으로.
+  const listPath = from?.path ?? crumbPath;
   const detailPath = (soNumber: string) =>
     isPurchase ? `/purchase-orders/requests/${soNumber}` : `/sales-orders/${soNumber}`;
   const editPath = (soNumber: string) => `${detailPath(soNumber)}/edit`;
-  // breadcrumb: {group} › {listLabel} › …  (사이드바 그룹·라벨 또는 진입 메뉴와 일치)
-  const group = from?.group ?? "업무";
-  const listLabel = from?.label ?? (isPurchase ? "구매 요청 현황" : "판매 관리");
-  return { listPath, detailPath, editPath, group, listLabel };
+  return { listPath, crumbPath, detailPath, editPath, group, listLabel };
 }

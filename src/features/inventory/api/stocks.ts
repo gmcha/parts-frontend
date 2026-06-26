@@ -20,6 +20,7 @@ const SORT_PARAM: Record<StockSort, string> = {
 
 export interface StockListParams {
   warehouseId?: number;
+  scope?: StockScope; // 본사/지점 통합(창고 type) — warehouseId 미지정 시 그 소속 전 창고
   status?: StockStatus | "ALL";
   keyword?: string;
   sort: StockSort;
@@ -54,6 +55,7 @@ async function fetchStockList(params: StockListParams): Promise<StockListResult>
   const { data } = await api.get<StockPageApiResponse>("/stocks", {
     params: {
       warehouseId: params.warehouseId,
+      scope: params.scope,
       status: params.status && params.status !== "ALL" ? params.status : undefined,
       keyword: params.keyword?.trim() || undefined,
       sort: SORT_PARAM[params.sort],

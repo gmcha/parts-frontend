@@ -6,6 +6,7 @@ import { Pagination } from "@/components/common/Pagination";
 import { StatCard } from "@/components/common/StatCard";
 import { Button } from "@/components/ui/button";
 import { useRole } from "@/features/auth/hooks/useRole";
+import { useBackFrom } from "@/hooks/useBackFrom";
 import { getApiErrorMessage } from "@/lib/apiError";
 import { formatKstDate } from "@/lib/datetime";
 
@@ -26,6 +27,8 @@ const fmt = (n?: number) => (n === undefined ? "—" : n.toLocaleString("ko-KR")
 export function WarehouseDetailPage() {
   const { isHq } = useRole();
   const { code = "" } = useParams();
+  // 작업 이력 등에서 진입했으면 뒤로 가기를 그곳으로(브레드크럼은 창고 목록 그대로).
+  const backPath = useBackFrom("/warehouses");
   const [editOpen, setEditOpen] = useState(false);
   const [deactivateOpen, setDeactivateOpen] = useState(false);
   const [page, setPage] = useState(1);
@@ -74,7 +77,7 @@ export function WarehouseDetailPage() {
           </p>
           <div className="mt-1 flex items-center gap-3">
             <Link
-              to="/warehouses"
+              to={backPath}
               aria-label="목록으로"
               className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >

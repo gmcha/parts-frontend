@@ -21,6 +21,7 @@ export function usePoStats(warehouseCode?: string) {
       return poStatsSchema.parse(data);
     },
     staleTime: 60 * 1000,
+    refetchOnMount: "always", // 다른 화면에서 처리(승인·입고 등) 후 대시보드로 돌아오면 항상 갱신
   });
 }
 
@@ -41,6 +42,7 @@ export function useSoStats(warehouseCode?: string) {
       return soStatsSchema.parse(data);
     },
     staleTime: 60 * 1000,
+    refetchOnMount: "always", // 다른 화면에서 처리(승인·입고 등) 후 대시보드로 돌아오면 항상 갱신
   });
 }
 
@@ -144,6 +146,7 @@ export function useHqTodos(tab: HqTodoTab, size = 8, warehouseCode?: string) {
       };
     },
     staleTime: 30 * 1000,
+    refetchOnMount: "always", // 다른 화면에서 처리(승인·입고 등) 후 대시보드로 돌아오면 항상 갱신
   });
 }
 
@@ -175,6 +178,7 @@ export function useHqSalesTodos(size = 8, warehouseCode?: string) {
       };
     },
     staleTime: 30 * 1000,
+    refetchOnMount: "always", // 다른 화면에서 처리(승인·입고 등) 후 대시보드로 돌아오면 항상 갱신
   });
 }
 
@@ -219,6 +223,7 @@ export function useBranchTodos(
     },
     enabled,
     staleTime: 30 * 1000,
+    refetchOnMount: "always", // 다른 화면에서 처리(승인·입고 등) 후 대시보드로 돌아오면 항상 갱신
   });
 }
 
@@ -242,6 +247,7 @@ export function useSoKpis(warehouseCode?: string) {
       return soKpiSchema.parse(data);
     },
     staleTime: 60 * 1000,
+    refetchOnMount: "always", // 다른 화면에서 처리(승인·입고 등) 후 대시보드로 돌아오면 항상 갱신
   });
 }
 
@@ -276,6 +282,7 @@ export function useActivitySummary(days = 7, warehouseCode?: string, scope?: "HQ
       return dailyActivitySchema.parse(data);
     },
     staleTime: 60 * 1000,
+    refetchOnMount: "always", // 다른 화면에서 처리(승인·입고 등) 후 대시보드로 돌아오면 항상 갱신
   });
 }
 

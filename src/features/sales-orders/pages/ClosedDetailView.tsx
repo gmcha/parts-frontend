@@ -13,7 +13,7 @@ import { useSoNav } from "../hooks/useSoNav";
 // 취소/반려 사유·담당자·일시는 우측 변경 이력 타임라인에서 확인한다.
 export function ClosedDetailView({ order }: { order: SalesOrderDetail }) {
   const navigate = useNavigate();
-  const { listPath, group, listLabel } = useSoNav();
+  const { listPath, crumbPath, group, listLabel } = useSoNav();
 
   return (
     <div className="flex flex-col gap-6">
@@ -24,7 +24,7 @@ export function ClosedDetailView({ order }: { order: SalesOrderDetail }) {
             {group} ›{" "}
             <button
               type="button"
-              onClick={() => navigate(listPath)}
+              onClick={() => navigate(crumbPath)}
               className="hover:text-foreground hover:underline"
             >
               {listLabel}

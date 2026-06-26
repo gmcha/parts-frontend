@@ -31,3 +31,30 @@ export function formatKstTime(iso: string): string {
   if (Number.isNaN(d.getTime())) return "";
   return d.toLocaleTimeString("en-GB", { timeZone: KST });
 }
+
+/**
+ * ISO 문자열 목록을 KST 날짜(YYYY-MM-DD)로 연속 그룹화한다(날짜 정렬 입력 가정 — 피드는 최신순).
+ * 창고 상세 입출고 목록과 동일한 "날짜별 구분" 표시에 쓴다.
+ */
+export function groupByKstDate<T>(
+  items: T[],
+  getIso: (it: T) => string,
+): { date: string; items: T[] }[] {
+  const groups: { date: string; items: T[] }[] = [];
+  for (const it of items) {
+    const key = formatKstDate(getIso(it));
+    const last = groups[groups.length - 1];
+    if (last && last.date === key) last.items.push(it);
+    else groups.push({ date: key, items: [it] });
+  }
+  return groups;
+}
+
+/** KST 날짜키(YYYY-MM-DD)의 상대 라벨(오늘/어제), 그 외 null. */
+export function relativeKstDateLabel(dateKey: string): string | null {
+  const today = formatKstDate(new Date().toISOString());
+  const yesterday = formatKstDate(new Date(Date.now() - 86_400_000).toISOString());
+  if (dateKey === today) return "오늘";
+  if (dateKey === yesterday) return "어제";
+  return null;
+}

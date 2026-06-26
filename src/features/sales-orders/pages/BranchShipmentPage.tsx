@@ -156,9 +156,11 @@ export function BranchShipmentPage({
       {/* 헤더 */}
       <div className="flex items-start justify-between">
         <div>
-          {!embedded && <p className="text-sm text-muted-foreground">업무 › 판매 관리</p>}
+          {!embedded && (
+            <p className="text-sm text-muted-foreground">업무 › 판매 관리 › 지점 출고</p>
+          )}
           <div className={`flex items-center gap-3 ${embedded ? "" : "mt-1"}`}>
-            {!embedded && <h1 className="text-2xl font-bold">판매 관리</h1>}
+            {!embedded && <h1 className="text-2xl font-bold">지점 출고</h1>}
             {warehouse && (
               <span className="rounded-md bg-foreground px-2 py-0.5 text-sm font-medium text-background">
                 {warehouse.name} · {warehouse.code}

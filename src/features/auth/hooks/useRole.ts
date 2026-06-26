@@ -13,6 +13,8 @@ export function useRole() {
   const isBranch =
     role === "BRANCH_MANAGER" || role === "BRANCH_STAFF" || user?.tenancyType === "BRANCH";
   const isHq = !isBranch && !!user;
+  // 지점/본사 매니저(또는 tenancyType+MANAGER). 소속 작업 이력 등 매니저 전용 화면 노출·가드용.
+  const isManager = role === "HQ_MANAGER" || role === "BRANCH_MANAGER" || role === "MANAGER";
 
-  return { user, isLoading, isAdmin, isHq, isBranch };
+  return { user, isLoading, isAdmin, isHq, isBranch, isManager };
 }

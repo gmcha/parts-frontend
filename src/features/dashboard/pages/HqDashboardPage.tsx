@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 import { StatCard } from "@/components/common/StatCard";
 import { useSession } from "@/features/auth/api/session";
+import { useRole } from "@/features/auth/hooks/useRole";
 import { useStockCounts } from "@/features/inventory/api/stocks";
 
 import {
@@ -33,6 +34,9 @@ export function HqDashboardPage({
   // 본사 스태프(HQ+STAFF)는 할 일 탭을 '입고 처리'만 본다. 매니저·관리자는 전부.
   // 역할 명명이 HQ_STAFF 또는 (tenancyType=HQ + STAFF) 둘 다 가능해 모두 수용한다.
   const { data: sessionUser } = useSession();
+  // 지점 관리(소속 작업 이력)는 매니저·관리자만 → 그래프의 지점 관리 버튼·막대 클릭도 그들에게만.
+  const { isManager, isAdmin } = useRole();
+  const canViewBranch = isManager || isAdmin;
   const sessionRole = sessionUser?.role ?? "";
   const isHqStaff =
     sessionRole === "HQ_STAFF" || (sessionUser?.tenancyType === "HQ" && sessionRole === "STAFF");
@@ -119,8 +123,16 @@ export function HqDashboardPage({
               isHqStaff
                 ? [{ key: "RECEIVING_PENDING", label: "입고 처리", count: receivingPendingCount }]
                 : [
-                    { key: "PURCHASE_APPROVAL", label: "구매 승인", count: purchaseApprovalCount },
-                    { key: "RECEIVING_PENDING", label: "입고 처리", count: receivingPendingCount },
+                    {
+                      key: "PURCHASE_APPROVAL",
+                      label: "구매 승인",
+                      count: purchaseApprovalCount,
+                    },
+                    {
+                      key: "RECEIVING_PENDING",
+                      label: "입고 처리",
+                      count: receivingPendingCount,
+                    },
                     { key: "SALES_APPROVAL", label: "판매 승인", count: salesApprovalCount },
                   ]
             }
@@ -128,31 +140,23 @@ export function HqDashboardPage({
             onTab={(k) => setTab(k as HqTodoUiTab)}
             items={todoItems ?? []}
             loading={todoLoading}
-            maxItems={7}
+            maxItems={5}
+            seeAllTo={`/mypage/todos?focus=${activeTab}`}
             onItemClick={(no) =>
               navigate(isSales ? `/sales-orders/${no}` : `/purchase-orders/${no}`)
             }
           />
-          <Link
-            to={`/mypage/todos?focus=${activeTab}`}
-            className="self-center text-sm text-primary hover:underline"
-          >
-            할 일 전체 보기 →
-          </Link>
         </div>
-        <ActivityBars {...activityBarsProps(activity, activityLoading)} blurred={activityLoading} />
-      </div>
-
-      <div className="flex justify-end gap-4 text-sm text-primary">
-        <Link to="/stocks" className="hover:underline">
-          재고 전체 보기
-        </Link>
-        <Link to="/purchase-orders" className="hover:underline">
-          구매 발주 전체 보기
-        </Link>
-        <Link to="/sales-orders" className="hover:underline">
-          지점 주문 전체 보기
-        </Link>
+        <ActivityBars
+          {...activityBarsProps(activity, activityLoading)}
+          blurred={activityLoading}
+          seeAllTo={canViewBranch ? "/branch-activities" : undefined}
+          onSelectDate={
+            canViewBranch
+              ? (date) => navigate(`/branch-activities?from=${date}&to=${date}`)
+              : undefined
+          }
+        />
       </div>
     </div>
   );

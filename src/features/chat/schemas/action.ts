@@ -34,6 +34,8 @@ const ALLOWED_EXACT = new Set<string>([
   // MY(개인) — 나의 할 일(쿼리 없음)·작업 이력(필터는 ?category=&q=&from=&to=)
   "/mypage/todos",
   "/mypage/activities",
+  // 지점 관리 — 소속 작업 이력(지점/본사 매니저·관리자, ?from=&to=). 접근 통제는 RequireManager 가드가 담당.
+  "/branch-activities",
 ]);
 
 // 상세(detail-nav) 패턴 — id/code 단일 세그먼트만. 수정(/edit 등 2세그먼트 이상)은 일부러 제외.
