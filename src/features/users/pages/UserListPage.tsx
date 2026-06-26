@@ -57,7 +57,7 @@ export function UserListPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">관리 › 사용자 › 사용자 조회</p>
+          <p className="text-sm text-muted-foreground">관리 › 사용자 › 사용자 목록</p>
           <h1 className="mt-1 text-2xl font-bold">사용자 목록</h1>
         </div>
         <div className="flex gap-2">
