@@ -84,16 +84,30 @@ export interface Todos {
   items: TodoItem[];
 }
 
-// 응답 item → 공통 TodoItem. waitLabel 없으면 waitDay로 만든다(0=오늘, 그 외 D+n).
+// 대기일수(dday)를 소스 무관하게 숫자로 산출. PO는 waitDay(숫자), SO·지점은
+// waitLabel("D+3"/"오늘") 문자열을 준다. 알 수 없는 형식이면 null.
+function ddayOf(waitDay?: number, waitLabel?: string | null): number | null {
+  if (waitDay != null) return waitDay;
+  if (waitLabel == null) return null;
+  const s = waitLabel.trim();
+  if (s === "오늘") return 0;
+  const m = s.match(/^D\s*\+\s*(\d+)$/i);
+  return m ? Number(m[1]) : null;
+}
+
+// 응답 item → 공통 TodoItem. 대기 라벨/색을 통일한다:
+//  D+0 → "오늘"(회색), D+양수 → "D+n"(빨강), "오늘" → 회색.
+//  백엔드가 "D+0"이나 색(isDelayed)을 제각각 보내므로 dday로 재구성한다.
+//  dday를 못 구한 라벨은 원본 유지(정보 손실 방지).
 function mapTodoItem(c: z.infer<typeof todoItemApiSchema>): TodoItem {
+  const dday = ddayOf(c.waitDay, c.waitLabel);
   return {
     requestNo: c.requestNo,
     branchName: c.branchName,
     itemSummary: c.itemSummary,
     quantity: c.quantity ?? null,
-    waitLabel:
-      c.waitLabel ?? (c.waitDay != null ? (c.waitDay > 0 ? `D+${c.waitDay}` : "오늘") : null),
-    isDelayed: c.isDelayed ?? (c.waitDay != null ? c.waitDay > 0 : false),
+    waitLabel: dday != null ? (dday > 0 ? `D+${dday}` : "오늘") : (c.waitLabel ?? null),
+    isDelayed: dday != null ? dday > 0 : (c.isDelayed ?? false),
   };
 }
 
