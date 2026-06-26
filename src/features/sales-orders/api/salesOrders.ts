@@ -1,6 +1,7 @@
 import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
 
 import { api } from "@/lib/axios";
+import { formatKstDateTime } from "@/lib/datetime";
 import { mapSafe } from "@/lib/zodList";
 
 import type {
@@ -105,8 +106,8 @@ interface FormItemApiResponse {
   stock?: { currentStock?: number | null; safetyStock?: number | null } | null;
 }
 
-// OffsetDateTime → "2026-05-20 14:32"
-const toDateTime = (v: string | null): string => (v ? v.slice(0, 16).replace("T", " ") : "");
+// OffsetDateTime → KST "2026-05-20 14:32" (offset 무시 slice는 9시간 어긋나므로 formatKst 사용)
+const toDateTime = (v: string | null): string => (v ? formatKstDateTime(v) : "");
 
 // 현재고/안전재고로 재고 수준 산출 (인벤토리 status가 없을 때의 표시용 기준).
 // 현재고 0 이하는 품절(NONE)로 본다 — 프론트엔 예약 수량이 없어 현재고를 가용 근사로 사용.

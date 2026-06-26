@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { api } from "@/lib/axios";
+import { formatKstDate, formatKstDateTime } from "@/lib/datetime";
 import { mapSafe } from "@/lib/zodList";
 
 import type { Order, OrderDetail, OrderStatus } from "../schemas/order";
@@ -57,8 +58,8 @@ interface PoStatsApiResponse {
   expectedArrivalCount: number;
 }
 
-// OffsetDateTime("2026-05-20T14:32:00+09:00") → "2026-05-20"
-const toDate = (v: string | null): string | null => (v ? v.slice(0, 10) : null);
+// OffsetDateTime → KST "2026-05-20" (offset 무시 slice는 9시간 어긋나므로 formatKst 사용)
+const toDate = (v: string | null): string | null => (v ? formatKstDate(v) : null);
 
 function toOrder(it: PoListApiItem): Order {
   const orderedAt = toDate(it.orderedAt) ?? "";
@@ -141,8 +142,8 @@ interface PoHistoryApiResponse {
   history: { status: OrderStatus; at: string; name: string | null }[];
 }
 
-// OffsetDateTime → "2026-05-20 14:32"
-const toDateTime = (v: string | null): string => (v ? v.slice(0, 16).replace("T", " ") : "");
+// OffsetDateTime → KST "2026-05-20 14:32"
+const toDateTime = (v: string | null): string => (v ? formatKstDateTime(v) : "");
 
 async function fetchOrderDetail(id: string): Promise<OrderDetail> {
   const [detailRes, historyRes] = await Promise.all([
