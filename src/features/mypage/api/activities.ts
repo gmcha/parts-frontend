@@ -128,8 +128,11 @@ export function activityDetailPath(a: Activity, isBranch: boolean): string | nul
     case "WAREHOUSE":
       return `/warehouses/${code}`;
     case "INBOUND":
-      // HQ_RECEIVE=PO 본사입고(PO번호), 그 외(GR_RECEIVE·STOCK_BRANCH_INBOUND)=SO번호
-      return a.action === "HQ_RECEIVE" ? `/purchase-orders/${code}` : soPath;
+      // HQ_RECEIVE=PO 본사입고(PO번호)→발주 상세. GR_RECEIVE=SO 지점배송수령(SO번호)→SO 상세.
+      // STOCK_BRANCH_INBOUND은 targetCode가 작업번호(WO)/멱등키라 전용 상세 없음 → 폴백.
+      if (a.action === "HQ_RECEIVE") return `/purchase-orders/${code}`;
+      if (a.action === "STOCK_BRANCH_INBOUND") return null;
+      return soPath;
     case "OUTBOUND":
       // STOCK_CONSUME=지점 소비(WO, 전용 상세 없음)→폴백, 그 외(HQ_ISSUE·GI_ISSUE)=SO번호
       return a.action === "STOCK_CONSUME" ? null : soPath;
@@ -187,9 +190,9 @@ export function useMyActivityHistory(filter: ActivityHistoryFilter, size = 20) {
 export type BranchActivityFilter = {
   /** ActivityCategory — 미지정이면 전체 */
   category?: string;
-  /** 창고(소속) 코드 — ADMIN만 다른 지점 지정 가능(그 외는 백엔드가 자기 소속으로 강제) */
+  /** 창고(소속) 코드 — ADMIN·HQ_MANAGER만 다른 창고 지정 가능(그 외는 백엔드가 자기 소속으로 강제) */
   warehouseCode?: string;
-  /** HQ/BRANCH 통합(소속 유형 전체) — ADMIN만 */
+  /** HQ/BRANCH 통합(소속 유형 전체) — ADMIN·HQ_MANAGER만 */
   scope?: string;
   /** YYYY-MM-DD */
   from?: string;
