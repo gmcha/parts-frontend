@@ -97,7 +97,11 @@ export function UserListPage() {
         {isLoading ? (
           <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>
         ) : (
-          <UserTable data={pageItems} onRowClick={isAdmin ? setEditing : undefined} />
+          <UserTable
+            data={pageItems}
+            onRowClick={isAdmin ? setEditing : undefined}
+            onEdit={setEditing}
+          />
         )}
 
         <Pagination page={page} totalPages={totalPages} onChange={setPage} />
