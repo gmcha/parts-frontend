@@ -48,8 +48,9 @@ export function DeactivateItemDialog({
         <DialogHeader>
           <DialogTitle>부품 비활성화</DialogTitle>
           <DialogDescription>
-            {name ?? sku} 부품을 비활성화하시겠어요? 목록에서 INACTIVE로 표시되며, 언제든 다시
-            활성화할 수 있어요.
+            {name ?? sku} 부품을 비활성화하시겠어요?
+            <br />
+            목록에서 INACTIVE로 표시되며, 언제든 다시 활성화할 수 있어요.
           </DialogDescription>
         </DialogHeader>
         {error && <p className="text-sm text-destructive">{getApiErrorMessage(error)}</p>}

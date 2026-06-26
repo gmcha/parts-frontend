@@ -56,8 +56,9 @@ export function DeactivateUserDialog({
         <DialogHeader>
           <DialogTitle>사용자 비활성화</DialogTitle>
           <DialogDescription>
-            {user.name}({user.employeeNumber}) 계정을 비활성화하시겠어요? 비활성 상태에서는 로그인이
-            차단되며, 언제든 다시 활성화할 수 있어요.
+            {user.name}({user.employeeNumber}) 계정을 비활성화하시겠어요?
+            <br />
+            비활성 상태에서는 로그인이 차단되며, 언제든 다시 활성화할 수 있어요.
           </DialogDescription>
         </DialogHeader>
         {error && <p className="text-sm text-destructive">{getApiErrorMessage(error)}</p>}
