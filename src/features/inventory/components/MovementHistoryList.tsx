@@ -1,13 +1,15 @@
+import { formatKstDate, formatKstTime } from "@/lib/datetime";
+
 import type { Movement } from "../schemas/movement";
 import { MovementTypeBadge } from "./MovementTypeBadge";
 
-// 로컬 기준 날짜키(YYYY-MM-DD)와 시각(HH:MM:SS)
-const dateKey = (iso: string) => new Date(iso).toLocaleDateString("sv-SE");
-const timeOf = (iso: string) => new Date(iso).toLocaleTimeString("en-GB");
+// KST 기준 날짜키(YYYY-MM-DD)와 시각(HH:MM:SS) — 브라우저 로컬 tz에 의존하지 않게 Asia/Seoul로 고정
+const dateKey = (iso: string) => formatKstDate(iso);
+const timeOf = (iso: string) => formatKstTime(iso);
 
 function relativeLabel(key: string): string | null {
-  const today = new Date().toLocaleDateString("sv-SE");
-  const yesterday = new Date(Date.now() - 86_400_000).toLocaleDateString("sv-SE");
+  const today = formatKstDate(new Date().toISOString());
+  const yesterday = formatKstDate(new Date(Date.now() - 86_400_000).toISOString());
   if (key === today) return "오늘";
   if (key === yesterday) return "어제";
   return null;

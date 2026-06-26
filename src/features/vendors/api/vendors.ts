@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { api } from "@/lib/axios";
+import { formatKstDate, formatKstDateTime } from "@/lib/datetime";
 import { parseRows } from "@/lib/zodList";
 
 import type {
@@ -117,8 +118,8 @@ interface VendorDetailApiResponse {
   updatedAt: string; // OffsetDateTime
 }
 
-// OffsetDateTime("2026-05-20T14:32:00+09:00") → "2026-05-20 14:32"
-const toDateTime = (v: string | null): string => (v ? v.slice(0, 16).replace("T", " ") : "");
+// OffsetDateTime → KST "2026-05-20 14:32" (offset 무시 slice는 9시간 어긋나므로 formatKst 사용)
+const toDateTime = (v: string | null): string => (v ? formatKstDateTime(v) : "");
 
 // 백엔드 상세 응답 → 화면이 쓰는 Vendor 모양으로 변환 (기본 정보만 실데이터)
 function toVendor(d: VendorDetailApiResponse): Vendor {
@@ -188,7 +189,7 @@ async function fetchVendorRecentPo(code: string): Promise<RecentPo[]> {
       poNo: it.poNumber,
       status: it.status,
       amount: it.totalAmount,
-      date: it.orderedAt.slice(0, 10), // OffsetDateTime → YYYY-MM-DD
+      date: formatKstDate(it.orderedAt), // OffsetDateTime → KST YYYY-MM-DD
     }),
   );
 }

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { markPasswordChangePending } from "@/features/auth/api/logout";
 import { useSession } from "@/features/auth/api/session";
 import { LOGIN_URL } from "@/lib/axios";
+import { formatKstDate } from "@/lib/datetime";
 
 // 게이트웨이 인증 진입점에 kc_action=UPDATE_PASSWORD를 실어 보낸다.
 // 게이트웨이가 Keycloak 인증요청에 이 액션을 주입(PKCE는 Spring이 처리) → 비번 변경 화면 직행.
@@ -12,7 +13,8 @@ const CHANGE_PASSWORD_URL = `${LOGIN_URL}?kc_action=UPDATE_PASSWORD`;
 const DASH = "—";
 
 function fmtDate(iso: string) {
-  return iso.slice(0, 10);
+  // offset 무시 slice는 9시간 어긋나므로 KST로 변환.
+  return formatKstDate(iso);
 }
 
 function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {

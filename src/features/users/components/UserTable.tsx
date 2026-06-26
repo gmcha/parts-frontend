@@ -2,6 +2,7 @@ import { createColumnHelper } from "@tanstack/react-table";
 import { MoreVertical } from "lucide-react";
 
 import { DataTable } from "@/components/common/DataTable";
+import { formatKstDate } from "@/lib/datetime";
 
 import type { User } from "../schemas/user";
 import { UserStatusBadge } from "./UserStatusBadge";
@@ -50,7 +51,7 @@ const columns = [
   }),
   ch.accessor("createdAt", {
     header: "생성일",
-    cell: (c) => <span className="text-muted-foreground">{c.getValue().slice(0, 10)}</span>,
+    cell: (c) => <span className="text-muted-foreground">{formatKstDate(c.getValue())}</span>,
   }),
   ch.display({
     id: "actions",
