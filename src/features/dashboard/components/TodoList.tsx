@@ -26,11 +26,14 @@ interface Props {
   loading?: boolean;
   showBranch?: boolean;
   onItemClick?: (requestNo: string) => void;
-  /** 한 번에 보여줄 최대 건수 — 초과분은 잘라낸다. */
+  /** 한 번에 보여줄 최대 건수 — 초과분은 잘라내고, 리스트 영역 높이도 이 건수로 고정해 탭 전환 시 높이 점프를 막는다. */
   maxItems?: number;
   /** 주어지면 카드 하단(테두리 안)에 이 경로로 가는 '전체 보기' 링크를 렌더한다. */
   seeAllTo?: string;
 }
+
+// 한 행 높이(px·py-3 + text-sm) — 미리보기 영역 최소 높이 계산용(탭 전환 높이 점프 방지).
+const ROW_PX = 44;
 
 export function TodoList({
   totalCount,
@@ -70,7 +73,10 @@ export function TodoList({
         </div>
       </div>
 
-      <div className="divide-y">
+      <div
+        className="divide-y"
+        style={maxItems ? { minHeight: `${maxItems * ROW_PX}px` } : undefined}
+      >
         {loading ? (
           <div className="px-5 py-10 text-center text-sm text-muted-foreground">불러오는 중…</div>
         ) : items.length === 0 ? (
