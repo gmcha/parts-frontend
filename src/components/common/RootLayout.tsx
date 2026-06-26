@@ -79,8 +79,17 @@ const sections: MenuSection[] = [
           { to: "/purchase-orders/new", label: "구매 요청 접수" },
         ],
       },
-      { to: "/sales-orders", label: "판매 관리", icon: Store },
-      { to: "/branch-activities", label: "지점 관리", icon: ClipboardList, managerOnly: true },
+      {
+        label: "판매 관리",
+        icon: Store,
+        children: [{ to: "/sales-orders", label: "판매 요청 현황" }],
+      },
+      {
+        label: "지점 관리",
+        icon: ClipboardList,
+        managerOnly: true,
+        children: [{ to: "/branch-activities", label: "지점 작업 이력" }],
+      },
     ],
   },
   {

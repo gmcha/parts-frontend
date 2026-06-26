@@ -104,8 +104,8 @@ export function BranchActivityHistoryPage() {
     <div className="flex flex-col gap-6">
       {/* 헤더 */}
       <div>
-        <p className="text-sm text-muted-foreground">업무 › 지점 관리</p>
-        <h1 className="mt-1 text-2xl font-bold">지점 관리</h1>
+        <p className="text-sm text-muted-foreground">업무 › 지점 관리 › 지점 작업 이력</p>
+        <h1 className="mt-1 text-2xl font-bold">지점 작업 이력</h1>
       </div>
 
       {canSeeAll && <AdminWarehouseTabs allowAllOption onChange={handleScopeChange} />}
