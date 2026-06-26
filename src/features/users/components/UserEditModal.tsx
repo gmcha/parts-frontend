@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useSession } from "@/features/auth/api/session";
 
 import { useResetUserPassword, useUpdateUser } from "../api/users";
 import {
@@ -43,7 +44,11 @@ interface Props {
 export function UserEditModal({ user, tenancyOptions, onClose }: Props) {
   const { mutateAsync, isPending } = useUpdateUser();
   const resetPw = useResetUserPassword();
+  const { data: sessionUser } = useSession();
   const [tempPw, setTempPw] = useState<string | null>(null);
+
+  // 본인 계정은 비밀번호 초기화 차단 — 스스로 PENDING 전환해 잠그는 사고 방지(본인은 AU-02로 변경).
+  const isSelf = !!sessionUser && sessionUser.id === user.id;
 
   const {
     register,
@@ -191,6 +196,10 @@ export function UserEditModal({ user, tenancyOptions, onClose }: Props) {
                 <span>
                   임시 비밀번호: <code className="font-medium">{tempPw}</code> (계정 대기 전환)
                 </span>
+              ) : isSelf ? (
+                <span className="text-muted-foreground">
+                  본인 계정은 여기서 초기화할 수 없습니다. 마이페이지에서 직접 변경하세요.
+                </span>
               ) : (
                 <span className="text-muted-foreground">
                   비밀번호 초기화 시 임시비번 발급 + 첫 로그인 변경 강제
@@ -203,7 +212,7 @@ export function UserEditModal({ user, tenancyOptions, onClose }: Props) {
               size="sm"
               className="gap-1.5"
               onClick={onResetPw}
-              disabled={resetPw.isPending}
+              disabled={resetPw.isPending || isSelf}
             >
               <KeyRound className="size-4" />
               {resetPw.isPending ? "초기화 중…" : "비밀번호 초기화"}
