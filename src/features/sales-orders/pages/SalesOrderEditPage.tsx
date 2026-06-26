@@ -38,7 +38,7 @@ const MAX_LINES = 50;
 export function SalesOrderEditPage() {
   const { soNumber = "" } = useParams();
   const navigate = useNavigate();
-  const { listPath, detailPath, group, listLabel } = useSoNav();
+  const { listPath, crumbPath, detailPath, group, listLabel } = useSoNav();
   const { isBranch, isBranchManager, isLoading: sessionLoading } = useSalesUser();
   // 지점 사용자에게만 상세 조회 (수정은 지점 전용)
   const { data: order, isLoading } = useSalesOrder(soNumber, !sessionLoading && isBranch);
@@ -242,7 +242,7 @@ export function SalesOrderEditPage() {
             {group} ›{" "}
             <button
               type="button"
-              onClick={() => navigate(listPath)}
+              onClick={() => navigate(crumbPath)}
               className="hover:text-foreground hover:underline"
             >
               {listLabel}

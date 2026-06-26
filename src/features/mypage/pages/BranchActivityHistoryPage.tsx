@@ -121,7 +121,7 @@ export function BranchActivityHistoryPage() {
     if (path) {
       navigate(path, {
         state: {
-          soNavFrom: { path: "/branch-activities", label: "지점 작업 이력", group: "업무" },
+          soNavFrom: { path: "/branch-activities" },
         },
       });
     } else {

@@ -101,7 +101,7 @@ export function MyActivityHistoryPage() {
     const path = activityDetailPath(a, isBranch);
     if (path) {
       navigate(path, {
-        state: { soNavFrom: { path: "/mypage/activities", label: "나의 작업 이력", group: "MY" } },
+        state: { soNavFrom: { path: "/mypage/activities" } },
       });
     } else {
       navigate("/mypage/activities/detail", { state: { activity: a } });

@@ -25,7 +25,7 @@ import { useSoNav } from "../hooks/useSoNav";
 // DRAFT 상세 (BRANCH_*) — 수정 / 제출(매니저) / 삭제.
 export function DraftDetailView({ order }: { order: SalesOrderDetail }) {
   const navigate = useNavigate();
-  const { listPath, editPath, group, listLabel } = useSoNav();
+  const { listPath, crumbPath, editPath, group, listLabel } = useSoNav();
   const { isBranchManager } = useSalesUser();
   const submitReq = useSubmitSalesOrder();
   const del = useDeleteSalesOrder();
@@ -63,7 +63,7 @@ export function DraftDetailView({ order }: { order: SalesOrderDetail }) {
             {group} ›{" "}
             <button
               type="button"
-              onClick={() => navigate(listPath)}
+              onClick={() => navigate(crumbPath)}
               className="hover:text-foreground hover:underline"
             >
               {listLabel}
