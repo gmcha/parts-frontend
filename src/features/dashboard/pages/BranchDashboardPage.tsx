@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 import { StatCard } from "@/components/common/StatCard";
 import { useSession } from "@/features/auth/api/session";
@@ -129,15 +129,6 @@ export function BranchDashboardPage({
           />
         </div>
         <ActivityBars {...activityBarsProps(activity, activityLoading)} blurred={activityLoading} />
-      </div>
-
-      <div className="flex justify-end pr-40 gap-4 text-sm text-primary">
-        <Link to="/stocks" className="hover:underline">
-          재고 전체 보기
-        </Link>
-        <Link to="/purchase-orders" className="hover:underline">
-          주문 전체 보기
-        </Link>
       </div>
     </div>
   );

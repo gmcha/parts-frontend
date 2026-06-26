@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 import { StatCard } from "@/components/common/StatCard";
 import { useSession } from "@/features/auth/api/session";
@@ -119,8 +119,16 @@ export function HqDashboardPage({
               isHqStaff
                 ? [{ key: "RECEIVING_PENDING", label: "입고 처리", count: receivingPendingCount }]
                 : [
-                    { key: "PURCHASE_APPROVAL", label: "구매 승인", count: purchaseApprovalCount },
-                    { key: "RECEIVING_PENDING", label: "입고 처리", count: receivingPendingCount },
+                    {
+                      key: "PURCHASE_APPROVAL",
+                      label: "구매 승인",
+                      count: purchaseApprovalCount,
+                    },
+                    {
+                      key: "RECEIVING_PENDING",
+                      label: "입고 처리",
+                      count: receivingPendingCount,
+                    },
                     { key: "SALES_APPROVAL", label: "판매 승인", count: salesApprovalCount },
                   ]
             }
@@ -136,18 +144,6 @@ export function HqDashboardPage({
           />
         </div>
         <ActivityBars {...activityBarsProps(activity, activityLoading)} blurred={activityLoading} />
-      </div>
-
-      <div className="flex justify-end gap-4 text-sm text-primary">
-        <Link to="/stocks" className="hover:underline">
-          재고 전체 보기
-        </Link>
-        <Link to="/purchase-orders" className="hover:underline">
-          구매 발주 전체 보기
-        </Link>
-        <Link to="/sales-orders" className="hover:underline">
-          지점 주문 전체 보기
-        </Link>
       </div>
     </div>
   );
