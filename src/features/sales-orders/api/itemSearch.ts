@@ -27,6 +27,18 @@ interface ItemApiItem {
 }
 interface ItemListApiResponse {
   content: ItemApiItem[];
+  totalPages: number;
+}
+
+function toItemOption(it: ItemApiItem): ItemOption {
+  return {
+    id: String(it.id),
+    sku: it.sku,
+    name: it.name,
+    unit: it.unit,
+    category: it.category,
+    unitPrice: it.unitPrice,
+  };
 }
 
 // 카테고리 목록 (GET /items/categories)
@@ -42,27 +54,36 @@ export function useItemCategories() {
 }
 
 // 부품 검색 (GET /items) — 카테고리·검색어 둘 다 비면 호출하지 않는다.
+// 서버 페이지 크기가 고정(10)이라 카테고리에 11건 이상이면 1페이지만으론 누락되므로,
+// 첫 페이지로 totalPages를 파악한 뒤 나머지 페이지를 병렬로 받아 전부 합친다.
 export function useItemSearch(category: string, search: string) {
   return useQuery({
-    queryKey: ["items", category, search],
+    queryKey: ["item-search", category, search],
     enabled: !!(category || search),
     queryFn: async (): Promise<ItemOption[]> => {
-      const { data } = await api.get<ItemListApiResponse>("/items", {
-        params: {
-          active: true,
-          page: 0,
-          ...(category ? { category } : {}),
-          ...(search ? { search } : {}),
-        },
-      });
-      return data.content.map((it) => ({
-        id: String(it.id),
-        sku: it.sku,
-        name: it.name,
-        unit: it.unit,
-        category: it.category,
-        unitPrice: it.unitPrice,
-      }));
+      const fetchPage = async (page: number) => {
+        const { data } = await api.get<ItemListApiResponse>("/items", {
+          params: {
+            active: true,
+            page,
+            ...(category ? { category } : {}),
+            ...(search ? { search } : {}),
+          },
+        });
+        return data;
+      };
+
+      const first = await fetchPage(0);
+      const rest =
+        first.totalPages > 1
+          ? (
+              await Promise.all(
+                Array.from({ length: first.totalPages - 1 }, (_, i) => fetchPage(i + 1)),
+              )
+            ).flatMap((d) => d.content)
+          : [];
+
+      return [...first.content, ...rest].map(toItemOption);
     },
   });
 }
