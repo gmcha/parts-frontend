@@ -32,9 +32,11 @@ const COL_TEMPLATE_ADMIN =
   "grid-cols-[9rem_7rem_5rem_7rem_minmax(6rem,9rem)_minmax(6rem,8rem)_minmax(6rem,1fr)_4rem_5rem]";
 
 export function BranchActivityHistoryPage() {
-  const { isBranch, isAdmin } = useRole();
-  // AdminWarehouseTabs와 같은 ["warehouses"] 쿼리 공유(중복 호출 없음) + 관리자일 때만 조회.
-  const { data: warehouses } = useWarehouses(isAdmin);
+  const { isAdmin, isBranch, isHq, isManager } = useRole();
+  // 관리자 + 본사 매니저는 전사 조회(본사/지점 통합·창고 선택·창고열). 지점 매니저는 자기 지점만.
+  const canSeeAll = isAdmin || (isHq && isManager);
+  // AdminWarehouseTabs와 같은 ["warehouses"] 쿼리 공유(중복 호출 없음) + 전사 조회자만 조회.
+  const { data: warehouses } = useWarehouses(canSeeAll);
   // 관리자는 임의 창고를 보므로 전체 구분, 지점 매니저는 지점이 만드는 구분만.
   const categoryOptions = [
     { value: "ALL", label: "전체" },
@@ -67,14 +69,14 @@ export function BranchActivityHistoryPage() {
   // 창고/통합 선택은 즉시 반영(applied 밖), 구분·기간은 조회 버튼. 관리자는 선택 확정 후에만 조회.
   const filter: BranchActivityFilter = {
     ...applied,
-    warehouseCode: isAdmin ? adminSel?.warehouseCode : undefined,
-    scope: isAdmin ? adminSel?.scope : undefined,
+    warehouseCode: canSeeAll ? adminSel?.warehouseCode : undefined,
+    scope: canSeeAll ? adminSel?.scope : undefined,
   };
   const { data, isLoading, isError, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useBranchActivityHistory(filter, 20, !isAdmin || adminSel != null);
+    useBranchActivityHistory(filter, 20, !canSeeAll || adminSel != null);
 
   const groups = data?.pages.flatMap((p) => p.content) ?? [];
-  const colTemplate = isAdmin ? COL_TEMPLATE_ADMIN : COL_TEMPLATE;
+  const colTemplate = canSeeAll ? COL_TEMPLATE_ADMIN : COL_TEMPLATE;
   // 창고코드 → 지점명 매핑(관리자 통합/지점 조회 시 행마다 어느 창고인지 표시).
   const nameByCode = new Map((warehouses ?? []).map((w) => [w.code, w.name] as const));
 
@@ -100,7 +102,7 @@ export function BranchActivityHistoryPage() {
         <h1 className="mt-1 text-2xl font-bold">지점 관리</h1>
       </div>
 
-      {isAdmin && <AdminWarehouseTabs allowAllOption onChange={handleScopeChange} />}
+      {canSeeAll && <AdminWarehouseTabs allowAllOption onChange={handleScopeChange} />}
 
       {/* 필터 */}
       <div className="flex flex-wrap items-end gap-3 rounded-lg border border-border/40 p-4">
@@ -153,8 +155,8 @@ export function BranchActivityHistoryPage() {
           <span>일시</span>
           <span>구분</span>
           <span>작업자</span>
-          {isAdmin && <span>창고코드</span>}
-          {isAdmin && <span>지점명</span>}
+          {canSeeAll && <span>창고코드</span>}
+          {canSeeAll && <span>지점명</span>}
           <span>작업번호 / 주문번호</span>
           <span>품목</span>
           <span className="text-right">종류</span>
@@ -162,7 +164,7 @@ export function BranchActivityHistoryPage() {
         </div>
 
         <div className="divide-y">
-          {isLoading || (isAdmin && adminSel == null) ? (
+          {isLoading || (canSeeAll && adminSel == null) ? (
             <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>
           ) : isError ? (
             <div className="p-10 text-center text-sm text-muted-foreground">
@@ -181,7 +183,7 @@ export function BranchActivityHistoryPage() {
                 }
                 a={a}
                 colTemplate={colTemplate}
-                showWarehouse={isAdmin}
+                showWarehouse={canSeeAll}
                 warehouseName={nameByCode.get(a.tenancyCode)}
               />
             ))
