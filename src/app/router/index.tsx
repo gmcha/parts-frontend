@@ -3,6 +3,7 @@ import { createBrowserRouter } from "react-router";
 import { RootLayout } from "@/components/common/RootLayout";
 import { RequireAdmin } from "@/features/auth/components/RequireAdmin";
 import { RequireAuth } from "@/features/auth/components/RequireAuth";
+import { RequireManager } from "@/features/auth/components/RequireManager";
 import { DashboardHome } from "@/features/dashboard/pages/DashboardHome";
 // [inventory] inventory 추가분 (병합 시 충돌 주의)
 import { MovementHistoryPage } from "@/features/inventory/pages/MovementHistoryPage";
@@ -13,6 +14,7 @@ import { WarehouseListPage } from "@/features/inventory/pages/WarehouseListPage"
 // [item] items 추가분 (병합 시 충돌 주의)
 import { ItemCreatePage } from "@/features/items/pages/ItemCreatePage";
 import { ItemMasterPage } from "@/features/items/pages/ItemMasterPage";
+import { BranchActivityHistoryPage } from "@/features/mypage/pages/BranchActivityHistoryPage";
 import { MyActivityDetailPage } from "@/features/mypage/pages/MyActivityDetailPage";
 import { MyActivityHistoryPage } from "@/features/mypage/pages/MyActivityHistoryPage";
 import { MyPage } from "@/features/mypage/pages/MyPage";
@@ -64,6 +66,11 @@ export const router = createBrowserRouter([
               { path: "users", element: <UserListPage /> },
               { path: "users/new", element: <UserCreatePage /> },
             ],
+          },
+          // 소속 작업 이력 = 지점/본사 매니저 전용 (URL 직접 접근도 가드)
+          {
+            element: <RequireManager />,
+            children: [{ path: "branch-activities", element: <BranchActivityHistoryPage /> }],
           },
           // [procurement] vendors 추가분 (병합 시 충돌 주의)
           { path: "vendors", element: <VendorListPage /> },

@@ -154,6 +154,46 @@ export function useMyActivityHistory(filter: ActivityHistoryFilter, size = 20) {
   });
 }
 
+export type BranchActivityFilter = {
+  /** ActivityCategory — 미지정이면 전체 */
+  category?: string;
+  /** 창고(소속) 코드 — ADMIN만 다른 지점 지정 가능(그 외는 백엔드가 자기 소속으로 강제) */
+  warehouseCode?: string;
+  /** HQ/BRANCH 통합(소속 유형 전체) — ADMIN만 */
+  scope?: string;
+  /** YYYY-MM-DD */
+  from?: string;
+  to?: string;
+};
+
+/**
+ * 소속 전체 작업 이력 (지점/본사 매니저 + 관리자용) — 소속 구성원 전체의 작업을 커서 무한 페이지로.
+ * 백엔드 /activities/branch는 호출자 소속으로 스코프되며, ADMIN만 warehouseCode로 다른 지점 조회 가능. 검색(q)은 미지원.
+ */
+export function useBranchActivityHistory(filter: BranchActivityFilter, size = 20, enabled = true) {
+  return useInfiniteQuery({
+    queryKey: ["activities", "branch", "history", filter, size],
+    initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam }) => {
+      const { data } = await api.get("/activities/branch", {
+        params: {
+          warehouseCode: filter.warehouseCode || undefined,
+          scope: filter.scope || undefined,
+          category: filter.category || undefined,
+          from: filter.from || undefined,
+          to: filter.to || undefined,
+          cursor: pageParam,
+          size,
+        },
+      });
+      return cursorPageSchema.parse(data);
+    },
+    getNextPageParam: (last) => (last.hasNext ? (last.nextCursor ?? undefined) : undefined),
+    enabled,
+    staleTime: 30 * 1000,
+  });
+}
+
 /** ISO(타임존 포함) → KST 'YYYY-MM-DD HH:mm'. sv-SE 로케일이 ISO 포맷이라 변환이 깔끔하다(마이페이지 위젯의 UTC 슬라이스 버그 회피). */
 export function fmtKst(iso: string): string {
   const d = new Date(iso);

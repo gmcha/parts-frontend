@@ -55,11 +55,12 @@ async function fetchWarehouseOptions(): Promise<WarehouseOption[]> {
   return parseRows(data.content, warehouseOptionSchema, "warehouseOption");
 }
 
-export function useWarehouses() {
+export function useWarehouses(enabled = true) {
   return useQuery({
     queryKey: ["warehouses"],
     queryFn: fetchAllWarehouses,
     placeholderData: keepPreviousData,
+    enabled,
   });
 }
 

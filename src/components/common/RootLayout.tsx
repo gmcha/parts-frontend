@@ -2,6 +2,7 @@ import {
   Boxes,
   Building2,
   ChevronDown,
+  ClipboardList,
   History,
   LayoutDashboard,
   ListChecks,
@@ -25,7 +26,7 @@ import { useRole } from "@/features/auth/hooks/useRole";
 import { ChatDockLayout } from "@/features/chat/components/ChatDockLayout";
 import { USER_ROLE_LABEL } from "@/features/users/schemas/user";
 
-// branchOnly: 지점(BRANCH_*)만, hqOnly: 본사(비-지점)만, adminOnly: 관리자(ADMIN)만 노출.
+// branchOnly: 지점(BRANCH_*)만, hqOnly: 본사(비-지점)만, adminOnly: 관리자(ADMIN)만, managerOnly: 지점/본사 매니저만 노출.
 // children이 있으면 펼침(아코디언) 부모 — 부모는 to 없이 라벨만, 클릭 시 하위 토글.
 // icon: 최상위 항목 아이콘 — 펼침(아이콘+라벨)·접힘(아이콘만+hover 플라이아웃)에서 사용.
 interface MenuItem {
@@ -35,6 +36,7 @@ interface MenuItem {
   branchOnly?: boolean;
   hqOnly?: boolean;
   adminOnly?: boolean;
+  managerOnly?: boolean;
   children?: MenuItem[];
 }
 
@@ -78,6 +80,7 @@ const sections: MenuSection[] = [
         ],
       },
       { to: "/sales-orders", label: "판매 관리", icon: Store },
+      { to: "/branch-activities", label: "지점 관리", icon: ClipboardList, managerOnly: true },
     ],
   },
   {
@@ -130,7 +133,7 @@ const sections: MenuSection[] = [
 
 export function RootLayout() {
   const { data: user } = useSession();
-  const { isBranch, isHq, isAdmin } = useRole();
+  const { isBranch, isHq, isAdmin, isManager } = useRole();
   const logout = useLogout();
   const [navOpen, setNavOpen] = useState(true);
   const collapsed = !navOpen;
@@ -139,7 +142,11 @@ export function RootLayout() {
     .map((s) => ({
       ...s,
       items: s.items.filter(
-        (m) => (!m.branchOnly || isBranch) && (!m.hqOnly || isHq) && (!m.adminOnly || isAdmin),
+        (m) =>
+          (!m.branchOnly || isBranch) &&
+          (!m.hqOnly || isHq) &&
+          (!m.adminOnly || isAdmin) &&
+          (!m.managerOnly || isManager || isAdmin),
       ),
     }))
     .filter((s) => s.items.length > 0);
