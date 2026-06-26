@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 
 import { type AdminScope, AdminWarehouseTabs } from "@/components/common/AdminWarehouseTabs";
 import { Button } from "@/components/ui/button";
@@ -28,12 +28,23 @@ const fieldClass =
 // 헤더와 행이 동일 템플릿을 써야 정렬된다.
 // 매니저: 일시 | 구분 | 작업자 | 작업번호 | 품목 | 종류 | 총합
 const COL_TEMPLATE = "grid-cols-[9rem_7rem_7rem_minmax(7rem,10rem)_minmax(7rem,1fr)_4rem_5rem]";
-// 관리자: 여러 창고를 한 목록에서 보므로 창고코드·지점명 컬럼을 더한다.
+// 관리자: 여러 창고를 한 목록에서 보므로 지점명·창고코드 컬럼을 더한다.
 const COL_TEMPLATE_ADMIN =
-  "grid-cols-[9rem_7rem_5rem_7rem_minmax(6rem,9rem)_minmax(6rem,8rem)_minmax(6rem,1fr)_4rem_5rem]";
+  "grid-cols-[9rem_7rem_5rem_minmax(6rem,9rem)_7rem_minmax(6rem,8rem)_minmax(6rem,1fr)_4rem_5rem]";
+
+// 행 클릭 → 상세(MyActivityDetailPage 재사용) 시 브레드크럼·뒤로가기를 지점 관리로.
+const BRANCH_NAV = {
+  backTo: "/branch-activities",
+  crumbs: [
+    { label: "업무" },
+    { label: "지점 관리" },
+    { label: "지점 작업 이력", to: "/branch-activities" },
+  ],
+};
 
 export function BranchActivityHistoryPage() {
   const { isAdmin, isBranch, isHq, isManager } = useRole();
+  const navigate = useNavigate();
   // 관리자: 본사/지점 통합·특정 창고(탭). 본사 매니저: 본사 전체(통합)만(탭 없음, 지점 불가). 지점 매니저: 자기 지점.
   const isHqManager = isHq && isManager;
   // 여러 창고를 한 목록에서 보는 경우(관리자·본사 매니저) 창고코드/지점명 열 + 이름 매핑.
@@ -170,8 +181,8 @@ export function BranchActivityHistoryPage() {
           <span>일시</span>
           <span>구분</span>
           <span>작업자</span>
-          {showWarehouse && <span>창고코드</span>}
           {showWarehouse && <span>지점명</span>}
+          {showWarehouse && <span>창고코드</span>}
           <span>작업번호 / 주문번호</span>
           <span>품목</span>
           <span className="text-right">종류</span>
@@ -200,6 +211,9 @@ export function BranchActivityHistoryPage() {
                 colTemplate={colTemplate}
                 showWarehouse={showWarehouse}
                 warehouseName={nameByCode.get(a.tenancyCode)}
+                onClick={() =>
+                  navigate("/mypage/activities/detail", { state: { activity: a, nav: BRANCH_NAV } })
+                }
               />
             ))
           )}
@@ -222,16 +236,22 @@ function ActivityRow({
   colTemplate,
   showWarehouse,
   warehouseName,
+  onClick,
 }: {
   a: Activity;
   colTemplate: string;
   showWarehouse: boolean;
   warehouseName?: string;
+  onClick: () => void;
 }) {
   const items = a.items.filter((it) => it.itemName || it.itemSku);
   const repItem = items.length > 0 ? (items[0].itemName ?? items[0].itemSku ?? DASH) : DASH;
   return (
-    <div className={`grid ${colTemplate} w-full items-center gap-4 px-6 py-3`}>
+    <button
+      type="button"
+      onClick={onClick}
+      className={`grid ${colTemplate} w-full items-center gap-4 px-6 py-3 text-left transition-colors hover:bg-muted/40`}
+    >
       <span className="text-sm text-muted-foreground">{fmtKst(a.createdAt)}</span>
       <span>
         <span
@@ -241,10 +261,10 @@ function ActivityRow({
         </span>
       </span>
       <span className="truncate text-sm">{a.actorName}</span>
+      {showWarehouse && <span className="truncate text-sm">{warehouseName ?? DASH}</span>}
       {showWarehouse && (
         <span className="truncate font-mono text-sm text-muted-foreground">{a.tenancyCode}</span>
       )}
-      {showWarehouse && <span className="truncate text-sm">{warehouseName ?? DASH}</span>}
       <span className="truncate text-sm font-medium">{a.targetCode ?? DASH}</span>
       <span className="truncate text-sm text-muted-foreground">{repItem}</span>
       <span className="text-right text-sm tabular-nums">
@@ -253,6 +273,6 @@ function ActivityRow({
       <span className="text-right text-sm tabular-nums">
         {a.totalQuantity != null ? a.totalQuantity.toLocaleString("ko-KR") : DASH}
       </span>
-    </div>
+    </button>
   );
 }

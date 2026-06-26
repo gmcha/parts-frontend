@@ -5,19 +5,32 @@ import { ACTION_LABEL, type Activity, CATEGORY_BADGE, fmtKst } from "../api/acti
 
 const DASH = "—";
 
+/** 상세 진입 경로(브레드크럼·뒤로가기) — 나의 작업 이력 / 지점 작업 이력 등에서 재사용. */
+export type ActivityDetailNav = {
+  backTo: string;
+  crumbs: { label: string; to?: string }[];
+};
+
+const MY_NAV: ActivityDetailNav = {
+  backTo: "/mypage/activities",
+  crumbs: [{ label: "MY" }, { label: "나의 작업 이력", to: "/mypage/activities" }],
+};
+
 export function MyActivityDetailPage() {
   const location = useLocation();
-  const a = (location.state as { activity?: Activity } | null)?.activity;
+  const state = location.state as { activity?: Activity; nav?: ActivityDetailNav } | null;
+  const a = state?.activity;
+  const nav = state?.nav ?? MY_NAV;
 
   if (!a) {
     return (
       <div className="flex flex-col gap-4">
-        <Link to="/mypage/activities" className="text-sm text-muted-foreground hover:underline">
-          ‹ 나의 작업 이력
+        <Link to={nav.backTo} className="text-sm text-muted-foreground hover:underline">
+          ‹ 목록으로
         </Link>
         <div className="rounded-lg border border-border p-10 text-center text-sm text-muted-foreground">
           작업 정보가 없습니다.{" "}
-          <Link to="/mypage/activities" className="text-primary hover:underline">
+          <Link to={nav.backTo} className="text-primary hover:underline">
             목록
           </Link>
           에서 항목을 선택해 주세요.
@@ -34,15 +47,23 @@ export function MyActivityDetailPage() {
       {/* 헤더 */}
       <div>
         <p className="text-sm text-muted-foreground">
-          MY ›{" "}
-          <Link to="/mypage/activities" className="hover:underline">
-            나의 작업 이력
-          </Link>{" "}
-          › 상세
+          {nav.crumbs.map((c) => (
+            <span key={c.label}>
+              {c.to ? (
+                <Link to={c.to} className="hover:underline">
+                  {c.label}
+                </Link>
+              ) : (
+                c.label
+              )}{" "}
+              ›{" "}
+            </span>
+          ))}
+          상세
         </p>
         <div className="mt-1 flex items-center gap-3">
           <Link
-            to="/mypage/activities"
+            to={nav.backTo}
             aria-label="목록으로"
             className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
           >
