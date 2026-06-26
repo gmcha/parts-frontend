@@ -6,11 +6,12 @@ import { Button } from "@/components/ui/button";
 import { useRole } from "@/features/auth/hooks/useRole";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 
-import { useTenancyOptions, useUsers } from "../api/users";
+import { fetchAllUsers, useTenancyOptions, useUsers } from "../api/users";
 import { UserEditModal } from "../components/UserEditModal";
 import { UserFilters } from "../components/UserFilters";
 import { UserTable } from "../components/UserTable";
 import { INITIAL_USER_FILTER, type UserFilterValue } from "../filters";
+import { printUsers } from "../printUsers";
 import type { User } from "../schemas/user";
 
 const PAGE_SIZE = 10;
@@ -20,6 +21,7 @@ export function UserListPage() {
   const [filter, setFilter] = useState<UserFilterValue>(INITIAL_USER_FILTER);
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<User | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   // 키워드는 타이핑마다 요청 나가지 않게 디바운스. 나머지(role/소속/상태/정렬)는 즉시 반영.
   const debouncedKeyword = useDebouncedValue(filter.keyword, 300);
@@ -40,6 +42,17 @@ export function UserListPage() {
     setPage(1); // 필터 바뀌면 1페이지로
   };
 
+  // 내보내기 — 현재 필터의 전체 사용자를 받아 인쇄 창(→ "PDF로 저장")으로 출력.
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      const users = await fetchAllUsers(queryFilter);
+      printUsers(users);
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between">
@@ -48,9 +61,14 @@ export function UserListPage() {
           <h1 className="mt-1 text-2xl font-bold">사용자 목록</h1>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" className="gap-1.5">
-            <Download className="size-4" />
-            내보내기
+          <Button
+            variant="outline"
+            className="gap-1.5"
+            onClick={handleExport}
+            disabled={exporting || total === 0}
+          >
+            <Download className={`size-4 ${exporting ? "animate-pulse" : ""}`} />
+            {exporting ? "준비 중…" : "내보내기"}
           </Button>
         </div>
       </div>
