@@ -1,9 +1,11 @@
 import { Pencil, Power, X } from "lucide-react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useRole } from "@/features/auth/hooks/useRole";
 
 import { useItem, useSetItemStatus } from "../api/items";
+import { EditItemDialog } from "./EditItemDialog";
 import { ItemStatusBadge } from "./ItemStatusBadge";
 
 // 재고 집계가 inventory(8083) 연동 전이면 null → "—"
@@ -43,6 +45,7 @@ export function ItemDetailPanel({ code, onClose }: Props) {
   const { isHq } = useRole();
   const { data: item, isLoading } = useItem(code);
   const { mutate: setStatus, isPending: isToggling } = useSetItemStatus();
+  const [editOpen, setEditOpen] = useState(false);
 
   if (isLoading || !item) {
     return (
@@ -102,8 +105,7 @@ export function ItemDetailPanel({ code, onClose }: Props) {
       {/* 액션 — ADMIN·HQ_*만 (지점 미노출) */}
       {isHq && (
         <div className="flex justify-end gap-2 border-t pt-5">
-          {/* 부품 수정 모달은 별도 담당 — 버튼 placeholder만 유지 (disabled) */}
-          <Button variant="outline" className="gap-1.5" disabled>
+          <Button variant="outline" className="gap-1.5" onClick={() => setEditOpen(true)}>
             <Pencil className="size-4" />
             수정
           </Button>
@@ -116,6 +118,7 @@ export function ItemDetailPanel({ code, onClose }: Props) {
             <Power className="size-4" />
             {isActive ? "비활성화" : "활성화"}
           </Button>
+          <EditItemDialog sku={code} open={editOpen} onOpenChange={setEditOpen} />
         </div>
       )}
     </div>

@@ -44,7 +44,7 @@ export function StockSummaryCards({
           label="본사 품절 재고"
           value={fmt(byType.hq.none, isLoading)}
           unit="건"
-          sub="0EA"
+          sub="현재고 0"
           danger
           onClick={select("NONE")}
           active={activeStatus === "NONE"}
@@ -62,7 +62,7 @@ export function StockSummaryCards({
           label="지점 품절 재고"
           value={fmt(byType.dealer.none, isLoading)}
           unit="건"
-          sub="0EA"
+          sub="현재고 0"
           danger
           onClick={select("NONE")}
           active={activeStatus === "NONE"}
@@ -86,7 +86,7 @@ export function StockSummaryCards({
         label="품절 재고"
         value={fmt(counts?.none, isLoading)}
         unit="건"
-        sub="0EA · 긴급"
+        sub="현재고 0 · 긴급"
         danger
         onClick={select("NONE")}
         active={activeStatus === "NONE"}

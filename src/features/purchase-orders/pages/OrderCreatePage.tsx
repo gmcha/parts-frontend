@@ -21,7 +21,11 @@ import { getApiErrorMessage } from "@/lib/apiError";
 import { fetchItemOptionBySku, type ItemOption } from "../api/itemOptions";
 import { useVendorOptions, useWarehouseOptions } from "../api/orderFormData";
 import { useCreateOrder } from "../api/orderMutations";
-import { type ShortageStock, useWarehouseShortageCounts } from "../api/shortageStocks";
+import {
+  type ShortageStock,
+  useShortageStocks,
+  useWarehouseShortageCounts,
+} from "../api/shortageStocks";
 import { CatalogPanel } from "../components/CatalogPanel";
 import type { CreateOrderInput } from "../schemas/order";
 import { createOrderSchema } from "../schemas/order";
@@ -112,6 +116,17 @@ export function OrderCreatePage() {
 
   const selectedWarehouse = warehouses.find((w) => w.id === warehouseId);
   const addedCodes = (lines ?? []).map((l) => l.partCode).filter(Boolean);
+
+  // 담긴 품목 충분도 색 표시용 — 부족/품절 SKU의 현재고·안전재고 맵(카탈로그와 캐시 공유).
+  // 이 맵에 없는 SKU = 정상(이미 안전재고 이상)이라 충분으로 본다.
+  const { data: shortageStocks } = useShortageStocks(selectedWarehouse?.warehouseId);
+  const stockBySku = new Map((shortageStocks ?? []).map((s) => [s.sku, s]));
+  // 현재고 + 담은 수량이 안전재고 이상이면 충분(초록), 아니면 부족(주황).
+  const isSufficient = (partCode?: string, qty?: number) => {
+    const st = partCode ? stockBySku.get(partCode) : undefined;
+    if (!st) return true; // 부족 목록에 없음 → 정상 재고
+    return st.currentStock + (Number(qty) || 0) >= st.safetyStock;
+  };
 
   // 부족 재고 '담기' — sku로 부품 마스터 해석 후 부족분 수량으로 라인 추가 (중복 제외)
   const addShortage = async (item: ShortageStock) => {
@@ -337,9 +352,20 @@ export function OrderCreatePage() {
             <div className="flex flex-col gap-3 px-5 py-6">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-semibold text-muted-foreground">담긴 품목</p>
-                <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-                  {fields.length}건
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                    {fields.length}건
+                  </span>
+                  {fields.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => replace([])}
+                      className="text-xs text-muted-foreground hover:text-destructive"
+                    >
+                      전체 삭제
+                    </button>
+                  )}
+                </div>
               </div>
 
               {fields.length === 0 ? (
@@ -351,8 +377,15 @@ export function OrderCreatePage() {
                   {fields.map((field, index) => {
                     const line = lines?.[index];
                     const amount = (Number(line?.qty) || 0) * (Number(line?.unitPrice) || 0);
+                    // 담은 수량 반영 후 안전재고 충족 여부 → 좌측 보더 색(초록=충분, 주황=부족).
+                    const sufficient = isSufficient(line?.partCode, line?.qty);
                     return (
-                      <div key={field.id} className="flex flex-col gap-2 py-3 first:pt-0">
+                      <div
+                        key={field.id}
+                        className={`flex flex-col gap-2 border-l-2 py-3 pl-3 first:pt-0 ${
+                          sufficient ? "border-emerald-400" : "border-amber-400"
+                        }`}
+                      >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <div className="truncate text-sm font-medium">{line?.partName}</div>

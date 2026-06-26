@@ -10,6 +10,18 @@ import { movementGroupOf } from "../schemas/movement";
 import type { StockListItem } from "../schemas/stock";
 import { AdjustStockDialog } from "./AdjustStockDialog";
 
+// createdAt(OffsetDateTime, UTC)을 KST 기준 "MM-DD HH:MM"으로 변환.
+// 원본 ISO 문자열을 slice하면 오프셋이 무시돼 9시간 어긋남 → Date 파싱 후 Asia/Seoul로 포맷.
+function formatKst(iso: string): string {
+  return new Date(iso).toLocaleString("sv-SE", {
+    timeZone: "Asia/Seoul",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 // 이동 그룹별 색 (입고=초록, 출고=빨강, 조정/기초=회색)
 const GROUP_CLASS: Record<string, string> = {
   입고: "text-emerald-600",
@@ -47,7 +59,7 @@ function MovementRow({ m }: { m: Movement }) {
   const sign = m.quantityChange > 0 ? "+" : "";
   return (
     <div className="flex items-center justify-between text-sm">
-      <span className="text-muted-foreground">{m.createdAt.slice(5, 16).replace("T", " ")}</span>
+      <span className="text-muted-foreground">{formatKst(m.createdAt)}</span>
       <span className={`font-medium ${GROUP_CLASS[group] ?? ""}`}>{group}</span>
       <span
         className={`font-semibold ${m.quantityChange < 0 ? "text-red-600" : "text-emerald-600"}`}
