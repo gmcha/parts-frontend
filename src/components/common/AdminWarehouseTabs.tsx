@@ -37,12 +37,15 @@ export function AdminWarehouseTabs({
   onChange,
   hideHqDropdown = false,
   allowAllOption = false,
+  lockTab,
 }: {
   onChange: (scope: AdminScope) => void;
   hideHqDropdown?: boolean;
   allowAllOption?: boolean;
+  /** 지정 시 본사/지점 탭을 숨기고 그 유형으로 고정 — 본사 매니저(본사 창고 드롭다운만, 지점 불가)용. */
+  lockTab?: "HQ" | "DEALER";
 }) {
-  const [tab, setTab] = useState<"HQ" | "DEALER">("HQ");
+  const [tab, setTab] = useState<"HQ" | "DEALER">(lockTab ?? "HQ");
   const [code, setCode] = useState<string>();
   const { data, isLoading, isError } = useWarehouses();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -62,7 +65,9 @@ export function AdminWarehouseTabs({
 
   return (
     <div ref={rootRef} className="flex flex-col gap-4">
-      <div className="flex gap-1 border-b border-zinc-300 dark:border-zinc-700">
+      <div
+        className={`flex gap-1 border-b border-zinc-300 dark:border-zinc-700 ${lockTab ? "hidden" : ""}`}
+      >
         {(["HQ", "DEALER"] as const).map((t) => (
           <button
             key={t}
