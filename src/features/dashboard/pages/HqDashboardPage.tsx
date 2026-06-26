@@ -128,17 +128,12 @@ export function HqDashboardPage({
             onTab={(k) => setTab(k as HqTodoUiTab)}
             items={todoItems ?? []}
             loading={todoLoading}
-            maxItems={7}
+            maxItems={5}
+            seeAllTo={`/mypage/todos?focus=${activeTab}`}
             onItemClick={(no) =>
               navigate(isSales ? `/sales-orders/${no}` : `/purchase-orders/${no}`)
             }
           />
-          <Link
-            to={`/mypage/todos?focus=${activeTab}`}
-            className="self-center text-sm text-primary hover:underline"
-          >
-            할 일 전체 보기 →
-          </Link>
         </div>
         <ActivityBars {...activityBarsProps(activity, activityLoading)} blurred={activityLoading} />
       </div>

@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import { useRef } from "react";
+import { Link } from "react-router";
 
 export interface TodoItem {
   requestNo: string;
@@ -25,12 +26,11 @@ interface Props {
   loading?: boolean;
   showBranch?: boolean;
   onItemClick?: (requestNo: string) => void;
-  /** 한 페이지 최대 건수 — 리스트 영역 높이를 이 건수 기준으로 고정해 탭 전환 시 높이 점프를 막는다. */
+  /** 한 번에 보여줄 최대 건수 — 초과분은 잘라낸다. */
   maxItems?: number;
+  /** 주어지면 카드 하단(테두리 안)에 이 경로로 가는 '전체 보기' 링크를 렌더한다. */
+  seeAllTo?: string;
 }
-
-// 한 행 높이(px·py-3 + text-sm) — min-height 계산용.
-const ROW_PX = 44;
 
 export function TodoList({
   totalCount,
@@ -42,6 +42,7 @@ export function TodoList({
   showBranch = true,
   onItemClick,
   maxItems,
+  seeAllTo,
 }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   // 탭 전환 시 할 일 목록을 화면 상단으로 올려 아래 항목까지 한 번에 보이게.
@@ -52,6 +53,8 @@ export function TodoList({
       rootRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
     );
   };
+  // maxItems 지정 시 그만큼만 미리보기(대시보드 위젯=5건). 전체는 seeAllTo 링크로.
+  const shown = maxItems ? items.slice(0, maxItems) : items;
   return (
     <div ref={rootRef} className="scroll-mt-4 rounded-lg border border-border">
       <div className="flex items-center justify-between px-5 py-4">
@@ -67,10 +70,7 @@ export function TodoList({
         </div>
       </div>
 
-      <div
-        className="divide-y"
-        style={maxItems ? { minHeight: `${maxItems * ROW_PX}px` } : undefined}
-      >
+      <div className="divide-y">
         {loading ? (
           <div className="px-5 py-10 text-center text-sm text-muted-foreground">불러오는 중…</div>
         ) : items.length === 0 ? (
@@ -78,7 +78,7 @@ export function TodoList({
             처리할 항목이 없습니다.
           </div>
         ) : (
-          items.map((it) => (
+          shown.map((it) => (
             <button
               key={it.requestNo}
               type="button"
@@ -105,6 +105,15 @@ export function TodoList({
           ))
         )}
       </div>
+      {seeAllTo && (
+        <Link
+          to={seeAllTo}
+          className="flex items-center justify-center gap-1 border-t border-border py-2.5 text-sm font-medium text-primary transition-colors hover:bg-muted/40"
+        >
+          할 일 전체 보기
+          <ChevronRight className="size-4" />
+        </Link>
+      )}
     </div>
   );
 }
