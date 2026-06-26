@@ -162,7 +162,7 @@ export function RequestedDetailView({ order }: { order: SalesOrderDetail }) {
           <SalesOrderLinesReadonly lines={order.lines} showStock={false} />
 
           {order.note?.trim() && (
-            <div className="rounded-lg border border-border/40 p-5">
+            <div className="rounded-lg border border-border p-5">
               <p className="mb-1 text-sm font-medium text-muted-foreground">요청 메모</p>
               <p className="text-sm whitespace-pre-wrap">{order.note}</p>
             </div>

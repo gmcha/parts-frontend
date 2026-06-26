@@ -97,7 +97,7 @@ export function InboundConfirmView({ order }: { order: SalesOrderDetail }) {
       </div>
 
       {/* 주문 요약 */}
-      <div className="rounded-lg border border-border/40 p-5">
+      <div className="rounded-lg border border-border p-5">
         <p className="mb-4 text-sm font-medium text-muted-foreground">주문 요약</p>
         <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
@@ -119,7 +119,7 @@ export function InboundConfirmView({ order }: { order: SalesOrderDetail }) {
       </div>
 
       {/* 도착 품목 확인 */}
-      <div className="rounded-lg border border-border/40">
+      <div className="rounded-lg border border-border">
         <div className="flex items-center gap-2 px-5 py-4">
           <p className="text-sm font-medium">도착 품목 확인</p>
           <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">

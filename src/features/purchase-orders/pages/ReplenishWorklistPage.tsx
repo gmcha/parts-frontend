@@ -126,7 +126,7 @@ export function ReplenishWorklistPage() {
         </div>
       )}
 
-      <div className="rounded-lg border border-border/40">
+      <div className="rounded-lg border border-border">
         {isLoading ? (
           <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>
         ) : !rows ? (
@@ -216,7 +216,7 @@ export function ReplenishWorklistPage() {
       </div>
 
       {/* 액션 바 */}
-      <div className="flex items-center justify-between rounded-lg border border-border/40 px-5 py-4">
+      <div className="flex items-center justify-between rounded-lg border border-border px-5 py-4">
         <div className="text-sm text-muted-foreground">
           선택 {selectedLines}건 · 공급사·창고별 {groups.length}개 발주로 생성
           {checkedNoVendor > 0 && (

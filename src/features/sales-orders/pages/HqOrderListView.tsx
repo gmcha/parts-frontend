@@ -88,7 +88,7 @@ export function HqOrderListView({ embedded = false }: { embedded?: boolean }) {
   const endIdx = Math.min(page * PAGE_SIZE, total);
 
   const cards: StatCard[] = [
-    { label: "전체 판매 요청", value: stats?.total },
+    { label: "전체 판매 요청", value: stats?.total, hint: "취소·반려 제외" },
     { label: "판매 승인 대기", value: stats?.requested },
   ];
 
@@ -97,7 +97,7 @@ export function HqOrderListView({ embedded = false }: { embedded?: boolean }) {
       {!embedded && (
         <div>
           <p className="text-sm text-muted-foreground">업무 › 판매 관리</p>
-          <h1 className="mt-1 text-2xl font-bold">지점 주문</h1>
+          <h1 className="mt-1 text-2xl font-bold">판매 관리</h1>
         </div>
       )}
 
@@ -110,7 +110,7 @@ export function HqOrderListView({ embedded = false }: { embedded?: boolean }) {
         branches={branches}
       />
 
-      <div className="rounded-lg border border-border/40">
+      <div className="rounded-lg border border-border">
         <div className="flex items-center justify-between px-4 py-3">
           <span className="text-sm text-muted-foreground">
             전체 {total}건 중 {startIdx}-{endIdx}

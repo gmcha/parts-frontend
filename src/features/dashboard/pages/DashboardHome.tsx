@@ -1,4 +1,5 @@
 import { type ReactNode, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
 
 import {
   Select,
@@ -98,11 +99,21 @@ type AdminTab = "HQ" | "BRANCH";
 
 // 본사/지점 탭 — 위아래 스크롤 대신 탭 전환.
 function AdminDashboard() {
-  const [tab, setTab] = useState<AdminTab>("HQ");
+  // 탭을 URL 쿼리(?tab=BRANCH)에 저장 → 할 일 등으로 갔다가 뒤로가기 시 같은 탭으로 복귀.
+  // (로컬 useState면 remount로 본사 탭으로 리셋됨.)
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab: AdminTab = searchParams.get("tab") === "BRANCH" ? "BRANCH" : "HQ";
   const tabBarRef = useRef<HTMLDivElement>(null);
   // 탭 클릭 시 탭 바를 화면 상단으로 올려(제목 가림) 본문이 한 번에 보이게.
   const selectTab = (t: AdminTab) => {
-    setTab(t);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("tab", t);
+        return next;
+      },
+      { replace: true },
+    );
     requestAnimationFrame(() =>
       tabBarRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
     );

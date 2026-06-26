@@ -37,7 +37,7 @@ export function ShortageSuggestionPanel({ warehouseId, addedCodes, onAdd, onAddA
         </div>
       ) : (
         <>
-          <div className="divide-y divide-border/40">
+          <div className="divide-y divide-border">
             {items.map((it) => {
               const added = addedCodes.includes(it.sku);
               const isNone = it.status === "NONE";
@@ -87,7 +87,7 @@ export function ShortageSuggestionPanel({ warehouseId, addedCodes, onAdd, onAddA
             })}
           </div>
 
-          <div className="flex items-center justify-between border-t border-border/40 bg-muted/30 px-4 py-2.5">
+          <div className="flex items-center justify-between border-t border-border bg-muted/30 px-4 py-2.5">
             <span className="text-xs text-muted-foreground">
               무시하고 아래에서 직접 담아도 됩니다
             </span>

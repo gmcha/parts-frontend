@@ -1,15 +1,16 @@
 import { createColumnHelper } from "@tanstack/react-table";
-import { MoreVertical } from "lucide-react";
+import { useMemo } from "react";
 
 import { DataTable } from "@/components/common/DataTable";
 import { formatKstDate } from "@/lib/datetime";
 
 import type { User } from "../schemas/user";
+import { UserRowActions } from "./UserRowActions";
 import { UserStatusBadge } from "./UserStatusBadge";
 
 const ch = createColumnHelper<User>();
 
-const columns = [
+const baseColumns = [
   ch.accessor("employeeNumber", {
     header: "사번",
     cell: (c) => <span className="font-medium">{c.getValue()}</span>,
@@ -53,22 +54,28 @@ const columns = [
     header: "생성일",
     cell: (c) => <span className="text-muted-foreground">{formatKstDate(c.getValue())}</span>,
   }),
-  ch.display({
-    id: "actions",
-    cell: () => (
-      <button className="rounded-md p-1 text-muted-foreground hover:bg-muted">
-        <MoreVertical className="size-4" />
-      </button>
-    ),
-  }),
 ];
 
 export function UserTable({
   data,
   onRowClick,
+  onEdit,
 }: {
   data: User[];
   onRowClick?: (user: User) => void;
+  onEdit: (user: User) => void;
 }) {
+  // 행 동작 메뉴(수정·비활성화/활성화) — onEdit 콜백을 잡아 셀에서 호출하도록 컬럼을 합성
+  const columns = useMemo(
+    () => [
+      ...baseColumns,
+      ch.display({
+        id: "actions",
+        cell: (c) => <UserRowActions user={c.row.original} onEdit={onEdit} />,
+      }),
+    ],
+    [onEdit],
+  );
+
   return <DataTable data={data} columns={columns} onRowClick={onRowClick} />;
 }

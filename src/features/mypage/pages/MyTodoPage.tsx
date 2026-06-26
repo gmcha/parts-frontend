@@ -7,9 +7,16 @@ import {
   PackageCheck,
   ShoppingCart,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useSession } from "@/features/auth/api/session";
 import { useRole } from "@/features/auth/hooks/useRole";
 import {
@@ -18,6 +25,7 @@ import {
   useHqSalesTodos,
   useHqTodos,
 } from "@/features/dashboard/api/dashboard";
+import { useWarehouses } from "@/features/inventory/api/warehouses";
 
 // 대시보드 할 일은 탭으로 전환하지만, 이 페이지는 분류마다 카드 섹션으로 나눠 보여준다.
 // SIZE: 한 번에 받는 건수. procurement /dashboard/hq/todos가 size ≤ 20만 허용(@Max 20)이라 20이 상한.
@@ -40,7 +48,7 @@ const ACCENT = {
 type Accent = keyof typeof ACCENT;
 
 export function MyTodoPage() {
-  const { isBranch } = useRole();
+  const { isBranch, isAdmin } = useRole();
   // 대시보드 KPI 카드에서 ?focus=<섹션키>로 진입 → 해당 섹션으로 스크롤 + 강조 애니메이션.
   const [searchParams] = useSearchParams();
   const focus = searchParams.get("focus") ?? undefined;
@@ -49,7 +57,14 @@ export function MyTodoPage() {
     if (!focus) return;
     // 섹션 엘리먼트는 데이터 로딩과 무관하게 즉시 렌더되므로 마운트 직후 존재한다.
     const el = document.getElementById(`todo-${focus}`);
-    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (!el) return;
+    // 경로 이동 시 ChatDockLayout이 main 스크롤을 top으로 리셋(useEffect)한다. 그 리셋이
+    // 이 effect 뒤에 실행돼 smooth 스크롤을 덮으므로(특히 맨 아래 섹션), rAF로 한 프레임
+    // 미뤄 리셋 다음에 실행되게 한다.
+    const raf = requestAnimationFrame(() =>
+      el.scrollIntoView({ behavior: "smooth", block: "center" }),
+    );
+    return () => cancelAnimationFrame(raf);
   }, [focus]);
 
   return (
@@ -59,16 +74,102 @@ export function MyTodoPage() {
         <h1 className="mt-1 text-2xl font-bold">나의 할 일</h1>
         <p className="mt-1 text-sm text-muted-foreground">승인·입고 등 처리할 작업을 모았습니다.</p>
       </div>
-      {isBranch ? <BranchTodos focus={focus} /> : <HqTodos focus={focus} />}
+      {isAdmin ? (
+        <AdminTodos focus={focus} />
+      ) : isBranch ? (
+        <BranchTodos focus={focus} />
+      ) : (
+        <HqTodos focus={focus} />
+      )}
     </div>
   );
 }
 
+// ADMIN — 본사/지점 탭. 본사는 그대로(HqTodos), 지점은 지점(DEALER 창고) 드롭다운으로 선택.
+const BRANCH_FOCUS_KEYS = new Set(["PENDING_APPROVAL", "DELAYED_ARRIVAL"]);
+
+function AdminTodos({ focus }: { focus?: string }) {
+  // 대시보드 지점 KPI(?focus=PENDING_APPROVAL 등)로 들어오면 지점 탭으로 시작.
+  const [tab, setTab] = useState<"HQ" | "BRANCH">(
+    focus && BRANCH_FOCUS_KEYS.has(focus) ? "BRANCH" : "HQ",
+  );
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex gap-1 border-b border-border/60">
+        <TodoTabButton active={tab === "HQ"} onClick={() => setTab("HQ")}>
+          본사
+        </TodoTabButton>
+        <TodoTabButton active={tab === "BRANCH"} onClick={() => setTab("BRANCH")}>
+          지점
+        </TodoTabButton>
+      </div>
+      {tab === "HQ" ? <HqTodos focus={focus} /> : <AdminBranchTodos focus={focus} />}
+    </div>
+  );
+}
+
+// ADMIN 지점 탭 — DEALER 창고(=지점) 드롭다운. ADMIN은 warehouseCode 필수(미지정 400)라
+// 전체는 "ALL" 을 보낸다(DashboardHome 지점 섹션과 동일 규약).
+function AdminBranchTodos({ focus }: { focus?: string }) {
+  const [picked, setPicked] = useState("ALL");
+  const { data: warehouses } = useWarehouses();
+  const dealers = (warehouses ?? []).filter((w) => w.active && w.type === "DEALER");
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex items-center gap-2">
+        <Select value={picked} onValueChange={(v) => v && setPicked(v)}>
+          <SelectTrigger className="w-48">
+            <SelectValue>
+              {(v: string) =>
+                v === "ALL" ? "전체 지점" : (dealers.find((w) => w.code === v)?.name ?? "지점 선택")
+              }
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">전체 지점</SelectItem>
+            {dealers.map((w) => (
+              <SelectItem key={w.code} value={w.code}>
+                {w.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <BranchTodos focus={focus} warehouseCode={picked} />
+    </div>
+  );
+}
+
+function TodoTabButton({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`-mb-px border-b-2 px-4 py-2 text-sm font-semibold transition-colors ${
+        active
+          ? "border-primary text-foreground"
+          : "border-transparent text-muted-foreground hover:text-foreground"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
 // 지점 — 지점 구매 승인 / 입고 처리.
-function BranchTodos({ focus }: { focus?: string }) {
+function BranchTodos({ focus, warehouseCode }: { focus?: string; warehouseCode?: string }) {
   const navigate = useNavigate();
-  const approval = useBranchTodos("PENDING_APPROVAL", SIZE);
-  const arrival = useBranchTodos("DELAYED_ARRIVAL", SIZE);
+  // warehouseCode: ADMIN 지점 탭에서 선택한 지점("ALL"=전체). 일반 BRANCH 유저는 미지정(본인 소속).
+  const approval = useBranchTodos("PENDING_APPROVAL", SIZE, warehouseCode);
+  const arrival = useBranchTodos("DELAYED_ARRIVAL", SIZE, warehouseCode);
   const go = (no: string) => navigate(`/purchase-orders/requests/${no}`, NAV_STATE);
   return (
     <div className="flex flex-col gap-5">

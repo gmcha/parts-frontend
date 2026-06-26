@@ -4,7 +4,7 @@ import z from "zod";
 import { api } from "@/lib/axios";
 
 import type { UserFilterValue, UserSort } from "../filters";
-import type { CreateUserInput, EditUserInput } from "../schemas/user";
+import type { CreateUserInput, EditUserInput, User } from "../schemas/user";
 import { userSchema } from "../schemas/user";
 
 const userPageSchema = z.object({
@@ -25,32 +25,50 @@ const SORT_PARAM: Record<UserSort, string> = {
   employee_asc: "employeeNumber,asc",
 };
 
+/** 필터+페이지+크기 → 백엔드 쿼리 파라미터. page는 UI 1-base, 백엔드 0-base라 -1 변환. */
+function buildUserParams(filter: UserFilterValue, page: number, size: number) {
+  const params: Record<string, string | number> = {
+    page: page - 1,
+    size,
+    sort: SORT_PARAM[filter.sort],
+  };
+  const kw = filter.keyword.trim();
+  if (kw) params.keyword = kw;
+  if (filter.role !== "ALL") params.role = filter.role;
+  if (filter.tenancy !== "ALL") params.tenancyCode = filter.tenancy;
+  if (filter.status !== "ALL") params.status = filter.status;
+  return params;
+}
+
 /**
  * 사용자 목록 (server-side 필터·정렬·페이징).
  * 백엔드 GET /users?keyword=&role=&tenancyCode=&status=&sort=&page=&size= → Page 응답.
- * page는 UI 1-base, 백엔드 0-base라 -1 변환.
  */
 export function useUsers(filter: UserFilterValue, page: number, size = 10) {
   return useQuery({
     queryKey: ["users", filter, page, size],
     queryFn: async (): Promise<UserPage> => {
-      const params: Record<string, string | number> = {
-        page: page - 1,
-        size,
-        sort: SORT_PARAM[filter.sort],
-      };
-      const kw = filter.keyword.trim();
-      if (kw) params.keyword = kw;
-      if (filter.role !== "ALL") params.role = filter.role;
-      if (filter.tenancy !== "ALL") params.tenancyCode = filter.tenancy;
-      if (filter.status !== "ALL") params.status = filter.status;
-
-      const { data } = await api.get("/users", { params });
+      const { data } = await api.get("/users", { params: buildUserParams(filter, page, size) });
       return userPageSchema.parse(data);
     },
     placeholderData: keepPreviousData, // 페이지/필터 전환 시 이전 결과 유지(깜빡임 방지)
     staleTime: 60 * 1000,
   });
+}
+
+/**
+ * 내보내기용 — 현재 필터에 맞는 전체 사용자를 페이지 없이 한 번에 받는다.
+ * 1차로 총건수를 받고 그 크기로 재요청(0건이면 빈 배열). 인쇄/PDF export에서 사용.
+ */
+export async function fetchAllUsers(filter: UserFilterValue): Promise<User[]> {
+  const first = userPageSchema.parse(
+    (await api.get("/users", { params: buildUserParams(filter, 1, 1) })).data,
+  );
+  if (first.totalElements === 0) return [];
+  const full = userPageSchema.parse(
+    (await api.get("/users", { params: buildUserParams(filter, 1, first.totalElements) })).data,
+  );
+  return full.content;
 }
 
 const createUserResponseSchema = z.object({

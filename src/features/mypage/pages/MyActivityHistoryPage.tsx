@@ -107,7 +107,7 @@ export function MyActivityHistoryPage() {
       </div>
 
       {/* 필터 */}
-      <div className="flex flex-wrap items-end gap-3 rounded-lg border border-border/40 p-4">
+      <div className="flex flex-wrap items-end gap-3 rounded-lg border border-border p-4">
         <div className="flex flex-col gap-1">
           <label className="text-xs text-muted-foreground">구분</label>
           <select
@@ -159,7 +159,7 @@ export function MyActivityHistoryPage() {
       </div>
 
       {/* 표 */}
-      <div className="overflow-hidden rounded-lg border border-border/40">
+      <div className="overflow-hidden rounded-lg border border-border">
         {/* 컬럼 헤더 */}
         <div className="overflow-x-auto">
           <div

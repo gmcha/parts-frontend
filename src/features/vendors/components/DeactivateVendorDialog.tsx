@@ -25,14 +25,22 @@ import {
 
 const REASON_OPTIONS = deactivationReasonSchema.options;
 
+// open/onOpenChange를 주면 제어형(트리거 숨김, 목록 케밥에서 사용), 안 주면 자체 트리거 버튼(상세 페이지).
 export function DeactivateVendorDialog({
   vendor,
   activePoCount,
+  open: openProp,
+  onOpenChange,
 }: {
   vendor: Vendor;
   activePoCount: number;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const controlled = openProp !== undefined;
+  const [openState, setOpenState] = useState(false);
+  const open = controlled ? openProp : openState;
+  const setOpen = (next: boolean) => (controlled ? onOpenChange?.(next) : setOpenState(next));
   const [reason, setReason] = useState<DeactivationReason | null>(null);
   const [note, setNote] = useState("");
   const { mutateAsync, isPending, error, reset } = useDeactivateVendor();
@@ -62,15 +70,17 @@ export function DeactivateVendorDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        render={
-          <Button variant="destructive" className="gap-1.5">
-            <Ban className="size-4" />
-            비활성화
-          </Button>
-        }
-      />
-      <DialogContent className="sm:max-w-lg">
+      {!controlled && (
+        <DialogTrigger
+          render={
+            <Button variant="destructive" className="gap-1.5">
+              <Ban className="size-4" />
+              비활성화
+            </Button>
+          }
+        />
+      )}
+      <DialogContent className="sm:max-w-lg" onClick={(e) => e.stopPropagation()}>
         <DialogHeader>
           <DialogTitle>공급사 비활성화</DialogTitle>
         </DialogHeader>

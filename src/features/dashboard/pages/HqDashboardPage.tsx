@@ -93,13 +93,18 @@ export function HqDashboardPage({
           unit="건"
           onClick={() => navigate("/mypage/todos?focus=RECEIVING_PENDING")}
         />
-        <StatCard
-          label="판매 승인 대기"
-          value={so?.pendingApprovalCount ?? "—"}
-          unit="건"
-          onClick={() => navigate("/mypage/todos?focus=SALES_APPROVAL")}
-        />
-        <StatCard label="최근 7일 판매 거절" value={so?.recentRejectedCount ?? "—"} unit="건" />
+        {/* 판매(SO) 지표는 창고별 집계가 아니라 전사 기준 → 특정 창고 선택 시 숨김(전체 본사에서만 노출) */}
+        {!warehouseCode && (
+          <>
+            <StatCard
+              label="판매 승인 대기"
+              value={so?.pendingApprovalCount ?? "—"}
+              unit="건"
+              onClick={() => navigate("/mypage/todos?focus=SALES_APPROVAL")}
+            />
+            <StatCard label="최근 7일 판매 거절" value={so?.recentRejectedCount ?? "—"} unit="건" />
+          </>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -123,6 +128,7 @@ export function HqDashboardPage({
             onTab={(k) => setTab(k as HqTodoUiTab)}
             items={todoItems ?? []}
             loading={todoLoading}
+            maxItems={7}
             onItemClick={(no) =>
               navigate(isSales ? `/sales-orders/${no}` : `/purchase-orders/${no}`)
             }

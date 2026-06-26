@@ -1,5 +1,4 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronLeft } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router";
@@ -64,13 +63,6 @@ export function VendorCreatePage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center gap-3">
-        <Link
-          to="/vendors"
-          aria-label="목록으로"
-          className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-        >
-          <ChevronLeft className="size-5" />
-        </Link>
         <div>
           <p className="text-sm text-muted-foreground">
             공통 정보 ›{" "}
@@ -124,7 +116,7 @@ export function VendorCreatePage() {
             </Field>
             <Field>
               <FieldLabel htmlFor="vendor-address">주소 *</FieldLabel>
-              <Input id="vendor-address" placeholder="주소 검색" {...register("address")} />
+              <Input id="vendor-address" placeholder="주소 입력" {...register("address")} />
               <FieldError errors={[errors.address]} />
             </Field>
           </FormSection>
