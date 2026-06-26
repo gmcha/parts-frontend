@@ -72,6 +72,10 @@ export function MyPage() {
             <InfoRow label="ROLE" value={user.role} />
             <InfoRow label="직급" value={user.position} />
             <InfoRow label="가입일" value={fmtDate(user.createdAt)} />
+            <InfoRow
+              label="비밀번호 변경일"
+              value={user.passwordChangedAt ? fmtDate(user.passwordChangedAt) : DASH}
+            />
             <InfoRow label="마지막 로그인" value={DASH} />
           </div>
         </div>
@@ -81,7 +85,12 @@ export function MyPage() {
       <section className="flex items-center justify-between rounded-lg border border-border p-6">
         <div className="flex items-center gap-4">
           <span className="text-sm text-muted-foreground">보안</span>
-          <p className="text-sm font-medium">비밀번호</p>
+          <div>
+            <p className="text-sm font-medium">비밀번호</p>
+            <p className="text-xs text-muted-foreground">
+              마지막 변경: {user.passwordChangedAt ? fmtDate(user.passwordChangedAt) : DASH}
+            </p>
+          </div>
         </div>
         <Button onClick={goChangePassword} className="gap-1.5">
           <Lock className="size-4" />

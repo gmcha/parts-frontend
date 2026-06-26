@@ -18,6 +18,7 @@ export interface SessionUser {
   tenancyCode: string;
   status: UserStatus;
   createdAt: string;
+  passwordChangedAt: string | null; // 비밀번호 마지막 변경 시각 (미변경 시 null)
 }
 
 export const SESSION_QUERY_KEY = ["session"] as const;
