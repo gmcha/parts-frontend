@@ -33,10 +33,10 @@ import { useWarehouses } from "@/features/inventory/api/warehouses";
 const SIZE = 20;
 const PREVIEW = 5;
 
-// 여기서 SO 상세로 들어가면 상세의 뒤로 가기·브레드크럼이 목록 대신 이 페이지로 돌아오도록
-// 진입 경로를 라우터 state로 넘긴다. (useSoNav가 soNavFrom을 읽어 오버라이드)
+// 여기서 SO 상세로 들어가면 상세의 뒤로 가기가 목록 대신 이 페이지로 돌아오도록
+// 진입 경로를 라우터 state로 넘긴다. (useSoNav가 soNavFrom을 읽어 복귀 경로로 사용)
 const NAV_STATE = {
-  state: { soNavFrom: { path: "/mypage/todos", label: "나의 할 일", group: "MY" } },
+  state: { soNavFrom: { path: "/mypage/todos" } },
 };
 
 // 분류별 강조색 — 아이콘 원형 + 건수 pill.

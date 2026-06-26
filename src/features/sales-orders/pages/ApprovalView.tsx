@@ -17,7 +17,7 @@ import { useSoNav } from "../hooks/useSoNav";
 // 승인 화면 (ADMIN / HQ_MANAGER, REQUESTED) — 본사 창고별 가용성 리스트 + 선택 상세 + 승인/거절.
 export function ApprovalView({ order }: { order: SalesOrderDetail }) {
   const navigate = useNavigate();
-  const { listPath, group, listLabel } = useSoNav();
+  const { listPath, crumbPath, group, listLabel } = useSoNav();
   const [recvWarehouse, setRecvWarehouse] = useState("");
   const [rejectOpen, setRejectOpen] = useState(false);
 
@@ -43,7 +43,7 @@ export function ApprovalView({ order }: { order: SalesOrderDetail }) {
             {group} ›{" "}
             <button
               type="button"
-              onClick={() => navigate(listPath)}
+              onClick={() => navigate(crumbPath)}
               className="hover:text-foreground hover:underline"
             >
               {listLabel}

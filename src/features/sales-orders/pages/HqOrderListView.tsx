@@ -96,8 +96,8 @@ export function HqOrderListView({ embedded = false }: { embedded?: boolean }) {
     <div className="flex flex-col gap-6">
       {!embedded && (
         <div>
-          <p className="text-sm text-muted-foreground">업무 › 판매 관리</p>
-          <h1 className="mt-1 text-2xl font-bold">판매 관리</h1>
+          <p className="text-sm text-muted-foreground">업무 › 판매 관리 › 판매 요청 현황</p>
+          <h1 className="mt-1 text-2xl font-bold">판매 요청 현황</h1>
         </div>
       )}
 

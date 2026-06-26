@@ -2,6 +2,7 @@ import { Calendar, ChevronLeft, MapPin, Phone, Power, User } from "lucide-react"
 import { Link, useParams } from "react-router";
 
 import { Button } from "@/components/ui/button";
+import { useBackFrom } from "@/hooks/useBackFrom";
 import { getApiErrorMessage } from "@/lib/apiError";
 
 import { useActivateVendor } from "../api/vendorMutations";
@@ -27,6 +28,8 @@ export function VendorDetailPage() {
     isError: recentPoError,
   } = useVendorRecentPo(vendorCode);
   const { mutate: activate, isPending: isActivating, error: activateError } = useActivateVendor();
+  // 작업 이력 등에서 진입했으면 뒤로 가기를 그곳으로(브레드크럼은 공급사 목록 그대로).
+  const backPath = useBackFrom("/vendors");
 
   if (isLoading) {
     return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
@@ -57,7 +60,7 @@ export function VendorDetailPage() {
           </p>
           <div className="mt-1 flex items-center gap-3">
             <Link
-              to="/vendors"
+              to={backPath}
               aria-label="목록으로"
               className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
