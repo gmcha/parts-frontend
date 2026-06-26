@@ -97,7 +97,7 @@ export function HqOrderListView({ embedded = false }: { embedded?: boolean }) {
       {!embedded && (
         <div>
           <p className="text-sm text-muted-foreground">업무 › 판매 관리</p>
-          <h1 className="mt-1 text-2xl font-bold">지점 주문</h1>
+          <h1 className="mt-1 text-2xl font-bold">판매 관리</h1>
         </div>
       )}
 

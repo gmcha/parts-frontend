@@ -1,4 +1,3 @@
-import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
@@ -96,16 +95,7 @@ export function MovementHistoryPage() {
           </Link>{" "}
           › 재고 이력
         </p>
-        <div className="mt-1 flex items-center gap-3">
-          <Link
-            to="/stocks"
-            aria-label="재고 조회로"
-            className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-          >
-            <ChevronLeft className="size-5" />
-          </Link>
-          <h1 className="text-2xl font-bold">재고 이력</h1>
-        </div>
+        <h1 className="mt-1 text-2xl font-bold">재고 이력</h1>
       </div>
 
       <MovementFilters
