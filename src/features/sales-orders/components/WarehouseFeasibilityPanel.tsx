@@ -1,6 +1,9 @@
+import { useMemo, useState } from "react";
+
 import { useAvailabilities, type WarehouseOption } from "../api/salesOrders";
 import type { SalesOrderLineInput } from "../schemas/salesOrder";
 import { ApprovalLines } from "./ApprovalLines";
+import { type ShortageLine, ShortagePurchaseDialog } from "./ShortagePurchaseDialog";
 
 interface Props {
   soNumber: string;
@@ -24,6 +27,28 @@ export function WarehouseFeasibilityPanel({
   const byCode = Object.fromEntries(warehouses.map((w, i) => [w.code, results[i]]));
 
   const selectedResult = selected ? byCode[selected]?.data : undefined;
+  const selectedWarehouse = warehouses.find((w) => w.code === selected);
+
+  const [purchaseOpen, setPurchaseOpen] = useState(false);
+
+  // 선택 창고에서 부족(SHORTAGE)인 라인만 발주 후보로 추린다(요청 정보와 조인).
+  const shortageLines = useMemo<ShortageLine[]>(() => {
+    if (!selectedResult) return [];
+    const out: ShortageLine[] = [];
+    for (const line of lines) {
+      const av = selectedResult.bySku[line.sku];
+      if (!av || av.availability !== "SHORTAGE") continue;
+      out.push({
+        sku: line.sku,
+        name: line.name || line.sku,
+        unit: line.unit,
+        requestedQty: av.requestedQuantity,
+        shortageQty: av.shortageQuantity,
+        availableStock: av.availableStock,
+      });
+    }
+    return out;
+  }, [selectedResult, lines]);
 
   return (
     <div className="flex flex-col gap-3">
@@ -93,6 +118,7 @@ export function WarehouseFeasibilityPanel({
                 lines={lines}
                 availabilityBySku={selectedResult?.bySku ?? {}}
                 shortageLineCount={selectedResult?.summary.shortageLineCount}
+                onPurchaseShortage={() => setPurchaseOpen(true)}
               />
             </div>
           ) : (
@@ -104,6 +130,16 @@ export function WarehouseFeasibilityPanel({
           )}
         </div>
       </div>
+
+      {purchaseOpen && selectedWarehouse && (
+        <ShortagePurchaseDialog
+          onClose={() => setPurchaseOpen(false)}
+          soNumber={soNumber}
+          warehouseCode={selectedWarehouse.code}
+          warehouseName={selectedWarehouse.name}
+          shortageLines={shortageLines}
+        />
+      )}
     </div>
   );
 }

@@ -1,3 +1,7 @@
+import { ShoppingCart } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+
 import type { AvailabilityLine } from "../api/salesOrders";
 import type { SalesOrderLineInput } from "../schemas/salesOrder";
 import { AvailabilityBadge } from "./AvailabilityBadge";
@@ -8,10 +12,17 @@ interface Props {
   lines: SalesOrderLineInput[];
   availabilityBySku: Record<string, AvailabilityLine>;
   shortageLineCount?: number; // 가용성 조회됐을 때만 전달
+  onPurchaseShortage?: () => void; // 부족분 발주 다이얼로그 열기 (수신 창고 선택 시에만)
 }
 
 // 승인 화면용 요청 품목 — 가용재고/상태 컬럼(수신 창고 선택 시 채워짐).
-export function ApprovalLines({ lines, availabilityBySku, shortageLineCount }: Props) {
+export function ApprovalLines({
+  lines,
+  availabilityBySku,
+  shortageLineCount,
+  onPurchaseShortage,
+}: Props) {
+  const hasShortage = shortageLineCount != null && shortageLineCount > 0;
   return (
     <div className="rounded-lg border border-zinc-300 dark:border-zinc-700">
       <div className="flex items-center gap-2 px-5 py-4">
@@ -19,10 +30,16 @@ export function ApprovalLines({ lines, availabilityBySku, shortageLineCount }: P
         <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
           {lines.length} 라인
         </span>
-        {shortageLineCount != null && shortageLineCount > 0 && (
+        {hasShortage && (
           <span className="rounded-md bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
             {shortageLineCount}건 재고 부족
           </span>
+        )}
+        {hasShortage && onPurchaseShortage && (
+          <Button size="sm" className="ml-auto gap-1.5" onClick={onPurchaseShortage}>
+            <ShoppingCart className="size-4" />
+            부족분 발주
+          </Button>
         )}
       </div>
 
