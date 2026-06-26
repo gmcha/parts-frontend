@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/features/auth/api/session";
@@ -106,6 +106,13 @@ export function ChatDockLayout({ children }: { children: ReactNode }) {
   const areaRef = useRef<HTMLDivElement>(null);
   const chatBoxRef = useRef<HTMLDivElement>(null);
   const dragZoneRef = useRef<Side | null>(null);
+  // 라우트 콘텐츠는 <main>(overflow-y-auto) 안에서 스크롤된다. 페이지 이동 시 스크롤이
+  // 그대로 남아 새 페이지가 중간부터 보이는 걸 막기 위해 경로 변경마다 맨 위로 올린다.
+  const mainRef = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+  }, [pathname]);
 
   const { data: sessionUser } = useSession();
   const { isBranch } = useRole();
@@ -533,6 +540,7 @@ export function ChatDockLayout({ children }: { children: ReactNode }) {
       )}
 
       <main
+        ref={mainRef}
         className="min-w-0 flex-1 overflow-y-auto rounded-xl border border-border/40 bg-card/55 p-8 backdrop-blur-xl"
         style={{ order: regionFirst ? 2 : 0 }}
       >

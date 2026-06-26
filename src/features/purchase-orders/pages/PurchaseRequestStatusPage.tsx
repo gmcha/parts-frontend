@@ -30,7 +30,7 @@ export function PurchaseRequestStatusPage() {
           <p className="text-sm text-muted-foreground">업무 › 구매 관리 › 구매 요청 현황</p>
           <h1 className="mt-1 text-2xl font-bold">구매 요청 현황</h1>
         </div>
-        <AdminWarehouseTabs onChange={setScope} />
+        <AdminWarehouseTabs onChange={setScope} hideHqDropdown />
         {scope.tab === "HQ" ? (
           <OrderListPage embedded />
         ) : (

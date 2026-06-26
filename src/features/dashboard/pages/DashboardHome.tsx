@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 
 import {
   Select,
@@ -99,6 +99,14 @@ type AdminTab = "HQ" | "BRANCH";
 // 본사/지점 탭 — 위아래 스크롤 대신 탭 전환.
 function AdminDashboard() {
   const [tab, setTab] = useState<AdminTab>("HQ");
+  const tabBarRef = useRef<HTMLDivElement>(null);
+  // 탭 클릭 시 탭 바를 화면 상단으로 올려(제목 가림) 본문이 한 번에 보이게.
+  const selectTab = (t: AdminTab) => {
+    setTab(t);
+    requestAnimationFrame(() =>
+      tabBarRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -107,11 +115,11 @@ function AdminDashboard() {
         <h1 className="mt-1 text-2xl font-bold">통합 대시보드</h1>
       </div>
 
-      <div className="flex gap-1 border-b border-zinc-300 dark:border-zinc-700">
-        <TabButton active={tab === "HQ"} onClick={() => setTab("HQ")}>
+      <div ref={tabBarRef} className="flex gap-1 border-b border-zinc-300 dark:border-zinc-700">
+        <TabButton active={tab === "HQ"} onClick={() => selectTab("HQ")}>
           본사 현황
         </TabButton>
-        <TabButton active={tab === "BRANCH"} onClick={() => setTab("BRANCH")}>
+        <TabButton active={tab === "BRANCH"} onClick={() => selectTab("BRANCH")}>
           지점 현황
         </TabButton>
       </div>

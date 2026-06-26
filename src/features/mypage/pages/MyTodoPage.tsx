@@ -7,8 +7,8 @@ import {
   PackageCheck,
   ShoppingCart,
 } from "lucide-react";
-import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router";
 
 import { useSession } from "@/features/auth/api/session";
 import { useRole } from "@/features/auth/hooks/useRole";
@@ -41,6 +41,17 @@ type Accent = keyof typeof ACCENT;
 
 export function MyTodoPage() {
   const { isBranch } = useRole();
+  // 대시보드 KPI 카드에서 ?focus=<섹션키>로 진입 → 해당 섹션으로 스크롤 + 강조 애니메이션.
+  const [searchParams] = useSearchParams();
+  const focus = searchParams.get("focus") ?? undefined;
+
+  useEffect(() => {
+    if (!focus) return;
+    // 섹션 엘리먼트는 데이터 로딩과 무관하게 즉시 렌더되므로 마운트 직후 존재한다.
+    const el = document.getElementById(`todo-${focus}`);
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [focus]);
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -48,13 +59,13 @@ export function MyTodoPage() {
         <h1 className="mt-1 text-2xl font-bold">나의 할 일</h1>
         <p className="mt-1 text-sm text-muted-foreground">승인·입고 등 처리할 작업을 모았습니다.</p>
       </div>
-      {isBranch ? <BranchTodos /> : <HqTodos />}
+      {isBranch ? <BranchTodos focus={focus} /> : <HqTodos focus={focus} />}
     </div>
   );
 }
 
 // 지점 — 지점 구매 승인 / 입고 처리.
-function BranchTodos() {
+function BranchTodos({ focus }: { focus?: string }) {
   const navigate = useNavigate();
   const approval = useBranchTodos("PENDING_APPROVAL", SIZE);
   const arrival = useBranchTodos("DELAYED_ARRIVAL", SIZE);
@@ -62,6 +73,8 @@ function BranchTodos() {
   return (
     <div className="flex flex-col gap-5">
       <TodoSection
+        sectionKey="PENDING_APPROVAL"
+        focus={focus}
         title="지점 구매 승인"
         icon={ClipboardCheck}
         accent="blue"
@@ -71,6 +84,8 @@ function BranchTodos() {
         onItemClick={go}
       />
       <TodoSection
+        sectionKey="DELAYED_ARRIVAL"
+        focus={focus}
         title="입고 처리"
         icon={PackageCheck}
         accent="emerald"
@@ -84,7 +99,7 @@ function BranchTodos() {
 }
 
 // 본사 — 구매 승인 / 입고 처리 / 판매 승인 (HQ 스태프는 입고 처리만).
-function HqTodos() {
+function HqTodos({ focus }: { focus?: string }) {
   const navigate = useNavigate();
   const { data: sessionUser } = useSession();
   const isHqStaff = sessionUser?.tenancyType === "HQ" && sessionUser?.role === "STAFF";
@@ -97,6 +112,8 @@ function HqTodos() {
     <div className="flex flex-col gap-5">
       {!isHqStaff && (
         <TodoSection
+          sectionKey="PURCHASE_APPROVAL"
+          focus={focus}
           title="구매 승인"
           icon={ClipboardCheck}
           accent="blue"
@@ -107,6 +124,8 @@ function HqTodos() {
         />
       )}
       <TodoSection
+        sectionKey="RECEIVING_PENDING"
+        focus={focus}
         title="입고 처리"
         icon={PackageCheck}
         accent="emerald"
@@ -117,6 +136,8 @@ function HqTodos() {
       />
       {!isHqStaff && (
         <TodoSection
+          sectionKey="SALES_APPROVAL"
+          focus={focus}
           title="판매 승인"
           icon={ShoppingCart}
           accent="violet"
@@ -133,6 +154,8 @@ function HqTodos() {
 
 // 한 분류 카드 — 컬러 아이콘 + 제목 + 건수 pill + 아이템 리스트.
 function TodoSection({
+  sectionKey,
+  focus,
   title,
   icon: Icon,
   accent,
@@ -142,6 +165,8 @@ function TodoSection({
   onItemClick,
   showBranch = false,
 }: {
+  sectionKey: string;
+  focus?: string;
   title: string;
   icon: LucideIcon;
   accent: Accent;
@@ -155,8 +180,12 @@ function TodoSection({
   const [expanded, setExpanded] = useState(false);
   const shown = expanded ? items : items.slice(0, PREVIEW);
   const moreCount = items.length - PREVIEW;
+  const highlighted = focus === sectionKey;
   return (
-    <section className="overflow-hidden rounded-xl border border-border/50 bg-card/40">
+    <section
+      id={`todo-${sectionKey}`}
+      className={`overflow-hidden rounded-xl border border-border/50 bg-card/40 ${highlighted ? "todo-focus" : ""}`}
+    >
       <div className="flex items-center gap-3 border-b border-border/50 px-5 py-3.5">
         <span className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${c.icon}`}>
           <Icon className="size-5" />
