@@ -124,7 +124,7 @@ export function useMyActivities(size = 5) {
 export type ActivityHistoryFilter = {
   /** ActivityCategory(INBOUND/OUTBOUND/STOCK/PO/SO/...) — 미지정이면 전체 */
   category?: string;
-  /** 부품명/코드 부분일치 */
+  /** 작업번호·부품명/코드 부분일치 */
   q?: string;
   /** YYYY-MM-DD */
   from?: string;

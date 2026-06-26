@@ -123,12 +123,12 @@ export function MyActivityHistoryPage() {
           </select>
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-muted-foreground">검색(품목)</label>
+          <label className="text-xs text-muted-foreground">검색(작업번호·품목)</label>
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && apply()}
-            placeholder="품목명/코드"
+            placeholder="작업번호·품목명/코드"
             className={`${fieldClass} w-44`}
           />
         </div>
