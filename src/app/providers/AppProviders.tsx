@@ -9,7 +9,7 @@ import { toastManager } from "@/lib/toast";
 export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
-      <Toast.Provider toastManager={toastManager}>
+      <Toast.Provider toastManager={toastManager} timeout={2000}>
         {children}
         <Toaster />
         <ReactQueryDevtools initialIsOpen={false} />

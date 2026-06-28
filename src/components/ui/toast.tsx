@@ -16,9 +16,6 @@ function ToastList() {
         "[transition:transform_0.3s,opacity_0.3s] select-none",
         "data-[expanded]:[transform:translateY(calc(var(--toast-offset-y)*-1))]",
         "data-[starting-style]:[transform:translateY(150%)] data-[ending-style]:opacity-0",
-        // 타입별 좌측 강조선
-        "data-[type=error]:border-l-4 data-[type=error]:border-l-destructive",
-        "data-[type=success]:border-l-4 data-[type=success]:border-l-emerald-500",
       )}
     >
       <Toast.Title className="text-sm font-semibold" />
