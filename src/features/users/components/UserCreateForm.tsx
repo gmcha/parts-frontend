@@ -6,7 +6,7 @@ import { useLocation } from "react-router";
 
 import { FormSection } from "@/components/common/FormSection";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -225,22 +225,20 @@ export function UserCreateForm({
     <>
       <Field>
         <FieldLabel htmlFor="u-emp">사번 *</FieldLabel>
-        <Input id="u-emp" placeholder="HMC0096" {...register("employeeNumber")} />
+        <Input id="u-emp" {...register("employeeNumber")} />
+        <FieldDescription>예: HMC0096</FieldDescription>
         <FieldError errors={[errors.employeeNumber]} />
       </Field>
       <Field>
         <FieldLabel htmlFor="u-name">이름 *</FieldLabel>
-        <Input id="u-name" placeholder="홍길동" {...register("name")} />
+        <Input id="u-name" {...register("name")} />
+        <FieldDescription>예: 홍길동</FieldDescription>
         <FieldError errors={[errors.name]} />
       </Field>
       <Field>
         <FieldLabel htmlFor="u-email">이메일 *</FieldLabel>
-        <Input
-          id="u-email"
-          type="email"
-          placeholder="name@hyundaiparts.com"
-          {...register("email")}
-        />
+        <Input id="u-email" type="email" {...register("email")} />
+        <FieldDescription>예: name@hyundaiparts.com</FieldDescription>
         <FieldError errors={[errors.email]} />
       </Field>
       <Field>
