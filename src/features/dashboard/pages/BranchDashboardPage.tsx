@@ -82,7 +82,10 @@ export function BranchDashboardPage({
           label="지점 구매 승인 대기"
           value={so?.pendingBranchApprovalCount ?? "—"}
           unit="건"
-          onClick={() => navigate("/mypage/todos?focus=PENDING_APPROVAL")}
+          // 승인은 지점 매니저 전용 — 직원은 보이되 클릭 불가(표시 전용).
+          onClick={
+            isBranchStaff ? undefined : () => navigate("/mypage/todos?focus=PENDING_APPROVAL")
+          }
         />
         <StatCard label="본사 구매 승인 대기" value={so?.pendingHqApprovalCount ?? "—"} unit="건" />
         <StatCard

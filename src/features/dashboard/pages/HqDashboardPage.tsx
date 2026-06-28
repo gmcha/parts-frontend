@@ -89,7 +89,8 @@ export function HqDashboardPage({
           label="구매 승인 대기"
           value={po?.pendingCount ?? "—"}
           unit="건"
-          onClick={() => navigate("/mypage/todos?focus=PURCHASE_APPROVAL")}
+          // 승인은 본사 매니저 전용 — 직원은 보이되 클릭 불가(표시 전용).
+          onClick={isHqStaff ? undefined : () => navigate("/mypage/todos?focus=PURCHASE_APPROVAL")}
         />
         <StatCard
           label="입고 처리 대기"
@@ -104,7 +105,8 @@ export function HqDashboardPage({
               label="판매 승인 대기"
               value={so?.pendingApprovalCount ?? "—"}
               unit="건"
-              onClick={() => navigate("/mypage/todos?focus=SALES_APPROVAL")}
+              // 판매 승인도 매니저 전용 — 직원은 표시 전용.
+              onClick={isHqStaff ? undefined : () => navigate("/mypage/todos?focus=SALES_APPROVAL")}
             />
             <StatCard label="최근 7일 판매 거절" value={so?.recentRejectedCount ?? "—"} unit="건" />
           </>

@@ -167,23 +167,29 @@ function TodoTabButton({
 // 지점 — 지점 구매 승인 / 입고 처리.
 function BranchTodos({ focus, warehouseCode }: { focus?: string; warehouseCode?: string }) {
   const navigate = useNavigate();
+  const { data: sessionUser } = useSession();
+  // 지점 구매 승인은 지점 매니저 전용 — 지점 직원(BRANCH_STAFF)에겐 숨긴다(데이터도 미요청).
+  // ADMIN이 지점 탭으로 볼 때는 role이 ADMIN이라 그대로 노출된다.
+  const isBranchStaff = sessionUser?.role === "BRANCH_STAFF";
   // warehouseCode: ADMIN 지점 탭에서 선택한 지점("ALL"=전체). 일반 BRANCH 유저는 미지정(본인 소속).
-  const approval = useBranchTodos("PENDING_APPROVAL", SIZE, warehouseCode);
+  const approval = useBranchTodos("PENDING_APPROVAL", SIZE, warehouseCode, !isBranchStaff);
   const arrival = useBranchTodos("DELAYED_ARRIVAL", SIZE, warehouseCode);
   const go = (no: string) => navigate(`/purchase-orders/requests/${no}`, NAV_STATE);
   return (
     <div className="flex flex-col gap-5">
-      <TodoSection
-        sectionKey="PENDING_APPROVAL"
-        focus={focus}
-        title="지점 구매 승인"
-        icon={ClipboardCheck}
-        accent="blue"
-        count={approval.data?.pendingApprovalCount}
-        loading={approval.isLoading}
-        items={approval.data?.items ?? []}
-        onItemClick={go}
-      />
+      {!isBranchStaff && (
+        <TodoSection
+          sectionKey="PENDING_APPROVAL"
+          focus={focus}
+          title="지점 구매 승인"
+          icon={ClipboardCheck}
+          accent="blue"
+          count={approval.data?.pendingApprovalCount}
+          loading={approval.isLoading}
+          items={approval.data?.items ?? []}
+          onItemClick={go}
+        />
+      )}
       <TodoSection
         sectionKey="DELAYED_ARRIVAL"
         focus={focus}
@@ -203,7 +209,10 @@ function BranchTodos({ focus, warehouseCode }: { focus?: string; warehouseCode?:
 function HqTodos({ focus }: { focus?: string }) {
   const navigate = useNavigate();
   const { data: sessionUser } = useSession();
-  const isHqStaff = sessionUser?.tenancyType === "HQ" && sessionUser?.role === "STAFF";
+  // 역할 명명이 HQ_STAFF 또는 (tenancyType=HQ + STAFF) 둘 다 가능해 모두 수용한다.
+  const isHqStaff =
+    sessionUser?.role === "HQ_STAFF" ||
+    (sessionUser?.tenancyType === "HQ" && sessionUser?.role === "STAFF");
   const purchase = useHqTodos("PURCHASE_APPROVAL", SIZE);
   const receiving = useHqTodos("RECEIVING_PENDING", SIZE);
   const sales = useHqSalesTodos(SIZE);
@@ -282,6 +291,18 @@ function TodoSection({
   const shown = expanded ? items : items.slice(0, PREVIEW);
   const moreCount = items.length - PREVIEW;
   const highlighted = focus === sectionKey;
+  // 포커스된 섹션은 데이터 로딩이 끝나(높이 확정된) 뒤 한 번 더 스크롤한다.
+  // 상단 effect는 로딩 전(섹션들이 짧을 때) 1회 스크롤하므로, 맨 아래 섹션(판매 승인)은
+  // 위 섹션들이 채워지며 밀려 내려가 빗나간다. 로딩 완료 시점에 다시 맞춘다.
+  useEffect(() => {
+    if (!highlighted || loading) return;
+    const raf = requestAnimationFrame(() =>
+      document
+        .getElementById(`todo-${sectionKey}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" }),
+    );
+    return () => cancelAnimationFrame(raf);
+  }, [highlighted, loading, sectionKey]);
   return (
     <section
       id={`todo-${sectionKey}`}

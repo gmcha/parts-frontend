@@ -27,7 +27,7 @@ const FILTER_INITIAL: StockFilterValue = {
 const STATUS_PARAMS: StockStatus[] = ["NORMAL", "SHORTAGE", "NONE"];
 
 export function StockListPage() {
-  const { user, isAdmin, isBranch } = useRole();
+  const { user, isHq, isBranch } = useRole();
   const [searchParams] = useSearchParams();
   const initialStatus = searchParams.get("status");
   const [filter, setFilter] = useState<StockFilterValue>(() => ({
@@ -50,20 +50,21 @@ export function StockListPage() {
   // 표시·조회용 유효 필터: 지점이면 창고를 자기 창고로 덮어쓴다.
   const effectiveFilter = isBranch ? { ...filter, warehouseId: branchWarehouseId } : filter;
 
-  const adminWarehouse = scope?.warehouse;
-  // 관리자 '전체(통합)' = 창고 미선택 → tab으로 소속 집계(scope=HQ/BRANCH) 조회.
-  const adminScopeType: StockScope | undefined =
-    scope && !adminWarehouse ? (scope.tab === "HQ" ? "HQ" : "BRANCH") : undefined;
-  const warehouseId = isAdmin ? adminWarehouse?.id : effectiveFilter.warehouseId;
+  const scopeWarehouse = scope?.warehouse;
+  // '전체(통합)' = 창고 미선택 → tab으로 소속 집계(scope=HQ/BRANCH) 조회.
+  const scopeType: StockScope | undefined =
+    scope && !scopeWarehouse ? (scope.tab === "HQ" ? "HQ" : "BRANCH") : undefined;
+  // 본사·관리자는 스코프 탭으로 선택, 지점은 자기 창고 고정.
+  const warehouseId = isHq ? scopeWarehouse?.id : effectiveFilter.warehouseId;
 
-  // branch/hq = 소속 전체 부족/품절. admin = 선택 창고 or 소속 통합(scope) 부족/품절.
+  // 본사/관리자 = 선택 창고 or 소속 통합(scope) 부족/품절. 지점 = 자기 창고.
   const { data: counts, isLoading: countsLoading } = useStockCounts(
-    isAdmin ? adminWarehouse?.code : undefined,
-    isAdmin ? adminScopeType : undefined,
+    isHq ? scopeWarehouse?.code : undefined,
+    isHq ? scopeType : undefined,
   );
   const { data, isLoading } = useStockList(
-    { ...filter, warehouseId, scope: adminScopeType, page, pageSize: PAGE_SIZE },
-    !isAdmin || adminWarehouse != null || adminScopeType != null, // 관리자는 창고 1곳 또는 통합(scope) 선택 후 조회
+    { ...filter, warehouseId, scope: scopeType, page, pageSize: PAGE_SIZE },
+    !isHq || scopeWarehouse != null || scopeType != null, // 본사/관리자는 창고 1곳 또는 통합(scope) 선택 후 조회
   );
 
   const total = data?.total ?? 0;
@@ -106,7 +107,9 @@ export function StockListPage() {
         </div>
       </div>
 
-      {isAdmin && <AdminWarehouseTabs allowAllOption onChange={handleScopeChange} />}
+      {/* 본사·관리자: 본사/지점 탭 + 전체(통합)·창고별. 본사는 전사 재고 조회 가능(지점 탭 포함).
+          기본은 본사 통합(scope=HQ)이라 대시보드 부족재고와 일치. */}
+      {isHq && <AdminWarehouseTabs allowAllOption onChange={handleScopeChange} />}
 
       <StockSummaryCards
         counts={counts}
@@ -119,7 +122,7 @@ export function StockListPage() {
         value={effectiveFilter}
         onChange={changeFilter}
         onReset={() => changeFilter(FILTER_INITIAL)}
-        hideWarehouse={isAdmin}
+        hideWarehouse={isHq}
         lockWarehouse={isBranch}
       />
 
@@ -129,10 +132,10 @@ export function StockListPage() {
         }
       >
         <div className="rounded-lg border border-border">
-          {isAdmin && scope == null ? (
-            // 관리자가 아직 본사/지점·창고를 고르기 전 — 고르면(통합 또는 특정 창고) 목록 표시.
+          {isHq && scope == null ? (
+            // 스코프(전체/창고) 선택 전 — 마운트 직후 탭이 기본값을 올리면 목록이 뜬다.
             <div className="p-10 text-center text-sm text-muted-foreground">
-              본사/지점 또는 창고를 선택하면 목록이 표시됩니다.
+              창고를 선택하면 목록이 표시됩니다.
             </div>
           ) : (
             <>

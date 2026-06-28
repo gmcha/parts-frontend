@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 
 import { Pagination } from "@/components/common/Pagination";
+import { useRole } from "@/features/auth/hooks/useRole";
 
 import { useWarehouses } from "../api/warehouses";
 import { WarehouseFilters, type WarehouseFilterValue } from "../components/WarehouseFilters";
@@ -31,9 +32,17 @@ export function WarehouseListPage() {
   const [filter, setFilter] = useState<WarehouseFilterValue>(FILTER_INITIAL);
   const [page, setPage] = useState(1);
 
+  const { isHq, isAdmin } = useRole();
+  // 본사 사용자(매니저·직원)는 지점(DEALER) 창고를 보지 않는다. 관리자는 전체.
+  const hqOnly = isHq && !isAdmin;
+
   const { data, isLoading } = useWarehouses();
 
-  const filtered = useMemo(() => applyFilter(data ?? [], filter), [data, filter]);
+  const scoped = useMemo(
+    () => (hqOnly ? (data ?? []).filter((w) => w.type === "HQ") : (data ?? [])),
+    [data, hqOnly],
+  );
+  const filtered = useMemo(() => applyFilter(scoped, filter), [scoped, filter]);
 
   const total = filtered.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
