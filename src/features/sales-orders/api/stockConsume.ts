@@ -1,7 +1,8 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { v7 as uuidv7 } from "uuid";
 
 import { api } from "@/lib/axios";
+import { toastSuccess } from "@/lib/toast";
 
 export interface ConsumeItem {
   sku: string;
@@ -18,6 +19,7 @@ export interface ConsumeStockArgs {
 // 브라우저 내장 crypto.randomUUID()(v4)가 아닌 uuid 라이브러리의 v7을 쓴다.
 // 전 항목 성공 또는 전체 롤백(all-or-nothing).
 export function useConsumeStock() {
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ warehouseCode, items }: ConsumeStockArgs): Promise<void> => {
       await api.post(
@@ -25,6 +27,10 @@ export function useConsumeStock() {
         { warehouseCode, items },
         { headers: { "Idempotency-Key": uuidv7() } },
       );
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["stocks"], refetchType: "all" });
+      toastSuccess("출고 처리했습니다.");
     },
   });
 }

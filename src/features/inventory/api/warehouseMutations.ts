@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/lib/axios";
+import { toastSuccess } from "@/lib/toast";
 
 import type { CreateWarehouseInput, UpdateWarehouseInput } from "../schemas/warehouse";
 
@@ -33,7 +34,10 @@ export function useCreateWarehouse() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: createWarehouse,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["warehouses"], refetchType: "all" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["warehouses"], refetchType: "all" });
+      toastSuccess("창고를 등록했습니다.");
+    },
   });
 }
 
@@ -41,7 +45,10 @@ export function useUpdateWarehouse() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: updateWarehouse,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["warehouses"], refetchType: "all" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["warehouses"], refetchType: "all" });
+      toastSuccess("창고 정보를 수정했습니다.");
+    },
   });
 }
 
@@ -49,7 +56,10 @@ export function useActivateWarehouse() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: activateWarehouse,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["warehouses"], refetchType: "all" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["warehouses"], refetchType: "all" });
+      toastSuccess("창고를 활성화했습니다.");
+    },
   });
 }
 
@@ -57,6 +67,9 @@ export function useDeactivateWarehouse() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: deactivateWarehouse,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["warehouses"], refetchType: "all" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["warehouses"], refetchType: "all" });
+      toastSuccess("창고를 비활성화했습니다.");
+    },
   });
 }

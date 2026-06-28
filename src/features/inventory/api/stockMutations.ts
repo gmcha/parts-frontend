@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { v7 as uuidv7 } from "uuid";
 
 import { api } from "@/lib/axios";
+import { toastSuccess } from "@/lib/toast";
 
 import type { AdjustStockInput, UpdateSafetyStockInput } from "../schemas/stock";
 
@@ -26,7 +27,10 @@ export function useAdjustStock() {
   return useMutation({
     mutationFn: adjustStock,
     // 조정은 즉시 반영 → 목록·카드·상세패널·이력 전부 갱신
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["stocks"], refetchType: "all" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["stocks"], refetchType: "all" });
+      toastSuccess("재고를 조정했습니다.");
+    },
   });
 }
 
@@ -34,6 +38,9 @@ export function useUpdateSafetyStock() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: updateSafetyStock,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["stocks"], refetchType: "all" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["stocks"], refetchType: "all" });
+      toastSuccess("안전재고를 수정했습니다.");
+    },
   });
 }

@@ -496,6 +496,8 @@ export function useSalesOrder(soNumber: string, enabled = true) {
       return toDetail(data);
     },
     enabled: enabled && Boolean(soNumber),
+    // 삭제 직후 재조회 404 등은 화면이 처리 → 토스트 노이즈 억제.
+    meta: { errorToast: false },
   });
 }
 

@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { getApiErrorMessage } from "@/lib/apiError";
+import { toastSuccess } from "@/lib/toast";
 
 import { fetchItemOptionBySku, type ItemOption } from "../api/itemOptions";
 import { useVendorOptions, useWarehouseOptions } from "../api/orderFormData";
@@ -149,6 +150,7 @@ export function OrderEditPage() {
   const submit = handleSubmit(async (values: CreateOrderInput) => {
     try {
       await mutateAsync({ poNo: id, input: values });
+      toastSuccess("저장했습니다.");
       navigate(`/purchase-orders/${id}`);
     } catch {
       // 실패 메시지는 아래 에러 배너(mutation.error)에서 표시

@@ -3,6 +3,7 @@ import { subDays } from "date-fns";
 
 import { api } from "@/lib/axios";
 import { formatKstDate } from "@/lib/datetime";
+import { toastSuccess } from "@/lib/toast";
 import { mapSafe } from "@/lib/zodList";
 
 import type {
@@ -243,6 +244,11 @@ export function useSetItemStatus() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: setItemStatus,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["items"], refetchType: "all" }),
+    onSuccess: (_data, vars) => {
+      qc.invalidateQueries({ queryKey: ["items"], refetchType: "all" });
+      toastSuccess(
+        vars.status === "ACTIVE" ? "부품을 활성화했습니다." : "부품을 비활성화했습니다.",
+      );
+    },
   });
 }

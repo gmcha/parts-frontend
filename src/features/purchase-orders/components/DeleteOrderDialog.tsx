@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { getApiErrorMessage } from "@/lib/apiError";
+import { toastSuccess } from "@/lib/toast";
 
 import { useDeleteOrder } from "../api/orderMutations";
 
@@ -35,6 +36,7 @@ export function DeleteOrderDialog({
   const handleDelete = async () => {
     try {
       await mutateAsync(poNo);
+      toastSuccess(`${poNo} 발주를 삭제했습니다.`);
       handleOpenChange(false);
       onDeleted?.();
     } catch {

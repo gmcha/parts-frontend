@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import z from "zod";
 
 import { api } from "@/lib/axios";
+import { toastSuccess } from "@/lib/toast";
 
 import type { UserFilterValue, UserSort } from "../filters";
 import type { CreateUserInput, EditUserInput, User } from "../schemas/user";
@@ -105,7 +106,10 @@ export function useCreateUser() {
       });
       return createUserResponseSchema.parse(data);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["users"], refetchType: "all" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["users"], refetchType: "all" });
+      toastSuccess("사용자를 등록했습니다.");
+    },
   });
 }
 
@@ -123,7 +127,10 @@ export function useUpdateUser() {
         tenancyCode: input.tenancyCode,
       });
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["users"], refetchType: "all" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["users"], refetchType: "all" });
+      toastSuccess("사용자 정보를 수정했습니다.");
+    },
   });
 }
 
@@ -135,7 +142,10 @@ export function useResetUserPassword() {
       const { data } = await api.post(`/users/${id}/password-reset`);
       return z.object({ tempPassword: z.string() }).parse(data).tempPassword;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["users"], refetchType: "all" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["users"], refetchType: "all" });
+      toastSuccess("비밀번호를 초기화했습니다.");
+    },
   });
 }
 

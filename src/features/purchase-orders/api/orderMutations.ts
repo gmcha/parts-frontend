@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/lib/axios";
+import { toastSuccess } from "@/lib/toast";
 
 import type { CreateOrderInput } from "../schemas/order";
 
@@ -39,7 +40,10 @@ export function useCreateOrder() {
   return useMutation({
     mutationFn: createOrder,
     // refetchType: "all" — 비활성(목록 미마운트) 쿼리도 즉시 refetch해 통계까지 최신화
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["purchase-orders"], refetchType: "all" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["purchase-orders"], refetchType: "all" });
+      toastSuccess("발주를 등록했습니다.");
+    },
   });
 }
 
@@ -91,6 +95,7 @@ export function useConfirmOrder() {
     onSuccess: ({ poNo }) => {
       qc.invalidateQueries({ queryKey: ["purchase-orders"], refetchType: "all" });
       qc.invalidateQueries({ queryKey: ["purchase-orders", poNo] });
+      toastSuccess("발주를 확정했습니다.");
     },
   });
 }
@@ -108,6 +113,7 @@ export function useCancelOrder() {
     onSuccess: ({ poNo }) => {
       qc.invalidateQueries({ queryKey: ["purchase-orders"], refetchType: "all" });
       qc.invalidateQueries({ queryKey: ["purchase-orders", poNo] });
+      toastSuccess("발주를 취소했습니다.");
     },
   });
 }
@@ -131,6 +137,7 @@ export function useRejectOrder() {
     onSuccess: ({ poNo }) => {
       qc.invalidateQueries({ queryKey: ["purchase-orders"], refetchType: "all" });
       qc.invalidateQueries({ queryKey: ["purchase-orders", poNo] });
+      toastSuccess("발주를 반려했습니다.");
     },
   });
 }
@@ -151,7 +158,10 @@ export function useReceiveOrder() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: receiveOrder,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["purchase-orders"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["purchase-orders"] });
+      toastSuccess("입고 처리했습니다.");
+    },
   });
 }
 
@@ -165,10 +175,15 @@ export function useDeleteOrder() {
   return useMutation({
     mutationFn: deleteOrder,
     onSuccess: (_data, poNo) => {
-      // 삭제된 상세는 캐시에서 제거 — 무효화가 삭제된 PO를 다시 GET해 404나는 것 방지
+      // 삭제된 상세는 캐시에서 제거.
       qc.removeQueries({ queryKey: ["purchase-orders", poNo] });
-      // 목록·통계 갱신
-      qc.invalidateQueries({ queryKey: ["purchase-orders"], refetchType: "all" });
+      // 목록·통계만 갱신. ["purchase-orders"] 전체 무효화는 prefix 매칭이라 삭제된
+      // 상세 키 ["purchase-orders", poNo]까지 잡아 재조회→404→토스트가 떴다.
+      // 삭제된 poNo의 상세만 제외하고 나머지(목록 등)는 갱신.
+      qc.invalidateQueries({
+        predicate: (q) => q.queryKey[0] === "purchase-orders" && q.queryKey[1] !== poNo,
+        refetchType: "all",
+      });
     },
   });
 }

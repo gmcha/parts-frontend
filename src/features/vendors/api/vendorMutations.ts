@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/lib/axios";
+import { toastSuccess } from "@/lib/toast";
 
 import type { CreateVendorInput, DeactivateVendorInput } from "../schemas/vendor";
 
@@ -53,7 +54,10 @@ export function useCreateVendor() {
   return useMutation({
     mutationFn: createVendor,
     // refetchType: "all" — 비활성(언마운트) 목록·통계 쿼리도 즉시 refetch (PO 패턴과 동일)
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["vendors"], refetchType: "all" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["vendors"], refetchType: "all" });
+      toastSuccess("공급사를 등록했습니다.");
+    },
   });
 }
 
@@ -62,7 +66,10 @@ export function useUpdateVendor() {
   return useMutation({
     mutationFn: updateVendor,
     // refetchType: "all" — 비활성(언마운트) 목록·통계 쿼리도 즉시 refetch (PO 패턴과 동일)
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["vendors"], refetchType: "all" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["vendors"], refetchType: "all" });
+      toastSuccess("공급사 정보를 수정했습니다.");
+    },
   });
 }
 
@@ -71,7 +78,10 @@ export function useDeactivateVendor() {
   return useMutation({
     mutationFn: deactivateVendor,
     // refetchType: "all" — 비활성(언마운트) 목록·통계 쿼리도 즉시 refetch (PO 패턴과 동일)
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["vendors"], refetchType: "all" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["vendors"], refetchType: "all" });
+      toastSuccess("공급사를 비활성화했습니다.");
+    },
   });
 }
 
@@ -80,6 +90,9 @@ export function useActivateVendor() {
   return useMutation({
     mutationFn: activateVendor,
     // refetchType: "all" — 비활성(언마운트) 목록·통계 쿼리도 즉시 refetch (PO 패턴과 동일)
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["vendors"], refetchType: "all" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["vendors"], refetchType: "all" });
+      toastSuccess("공급사를 활성화했습니다.");
+    },
   });
 }

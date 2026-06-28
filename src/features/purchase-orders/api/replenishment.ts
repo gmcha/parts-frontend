@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/lib/axios";
+import { toastSuccess } from "@/lib/toast";
 
 // 부족 재고 보충 worklist용. 인벤토리 부족재고(부품/부족 기준)만 모은다.
 // 이 브랜치엔 계약 개념이 없으므로 공급사는 발주 시 수동 선택한다.
@@ -113,9 +114,10 @@ export function useCreateReplenishOrders() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: createReplenishOrders,
-    onSuccess: () => {
+    onSuccess: (count) => {
       qc.invalidateQueries({ queryKey: ["purchase-orders"], refetchType: "all" });
       qc.invalidateQueries({ queryKey: ["replenish-candidates"] });
+      toastSuccess(`${count}건의 발주를 생성했습니다.`);
     },
   });
 }

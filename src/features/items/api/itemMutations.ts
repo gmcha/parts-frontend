@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/lib/axios";
+import { toastSuccess } from "@/lib/toast";
 
 import type { CreatedItem, CreateItemInput, EditItemInput } from "../schemas/item";
 import { createdItemSchema } from "../schemas/item";
@@ -38,7 +39,10 @@ export function useCreateItem() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: createItem,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["items"], refetchType: "all" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["items"], refetchType: "all" });
+      toastSuccess("부품을 등록했습니다.");
+    },
   });
 }
 
@@ -46,7 +50,10 @@ export function useUpdateItem() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: updateItem,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["items"], refetchType: "all" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["items"], refetchType: "all" });
+      toastSuccess("부품 정보를 수정했습니다.");
+    },
   });
 }
 
@@ -59,7 +66,10 @@ export function useDeactivateItem() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (sku: string) => setItemActive(sku, false),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["items"], refetchType: "all" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["items"], refetchType: "all" });
+      toastSuccess("부품을 비활성화했습니다.");
+    },
   });
 }
 
@@ -67,6 +77,9 @@ export function useActivateItem() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (sku: string) => setItemActive(sku, true),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["items"], refetchType: "all" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["items"], refetchType: "all" });
+      toastSuccess("부품을 활성화했습니다.");
+    },
   });
 }

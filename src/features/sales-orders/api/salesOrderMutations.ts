@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/lib/axios";
+import { toastSuccess } from "@/lib/toast";
 
 import type { SalesOrderInput } from "../schemas/salesOrder";
 
@@ -30,7 +31,10 @@ export function useCreateSalesOrder() {
       const { data } = await api.post<CreateApiResponse>("/sales-orders", toBody(input));
       return { soNumber: data.soNumber };
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["sales-orders"], refetchType: "all" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["sales-orders"], refetchType: "all" });
+      toastSuccess("요청을 등록했습니다.");
+    },
   });
 }
 
@@ -79,7 +83,21 @@ export function useDeleteSalesOrder() {
     mutationFn: async (soNumber: string): Promise<void> => {
       await api.delete(`/sales-orders/${encodeURIComponent(soNumber)}`);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["sales-orders"], refetchType: "all" }),
+    onSuccess: (_data, soNumber) => {
+      // 삭제된 SO의 상세·가용성 캐시 제거.
+      qc.removeQueries({ queryKey: ["sales-orders", "detail", soNumber] });
+      qc.removeQueries({ queryKey: ["sales-orders", "availability", soNumber] });
+      // 목록·KPI 등만 갱신. 삭제된 soNumber의 상세/가용성은 재조회 금지(404→토스트 방지).
+      qc.invalidateQueries({
+        predicate: (q) => {
+          const k = q.queryKey;
+          if (k[0] !== "sales-orders") return false;
+          if ((k[1] === "detail" || k[1] === "availability") && k[2] === soNumber) return false;
+          return true;
+        },
+        refetchType: "all",
+      });
+    },
   });
 }
 
@@ -100,6 +118,7 @@ export function useApproveSalesOrder() {
     onSuccess: ({ soNumber }) => {
       qc.invalidateQueries({ queryKey: ["sales-orders"], refetchType: "all" });
       qc.invalidateQueries({ queryKey: ["sales-orders", "detail", soNumber] });
+      toastSuccess("요청을 승인했습니다.");
     },
   });
 }
@@ -124,6 +143,7 @@ export function useRejectSalesOrder() {
     onSuccess: ({ soNumber }) => {
       qc.invalidateQueries({ queryKey: ["sales-orders"], refetchType: "all" });
       qc.invalidateQueries({ queryKey: ["sales-orders", "detail", soNumber] });
+      toastSuccess("요청을 반려했습니다.");
     },
   });
 }
@@ -140,6 +160,7 @@ export function useDeliverSalesOrder() {
     onSuccess: ({ soNumber }) => {
       qc.invalidateQueries({ queryKey: ["sales-orders"], refetchType: "all" });
       qc.invalidateQueries({ queryKey: ["sales-orders", "detail", soNumber] });
+      toastSuccess("입고 확인했습니다.");
     },
   });
 }
@@ -155,6 +176,7 @@ export function useCancelSalesOrder() {
     onSuccess: ({ soNumber }) => {
       qc.invalidateQueries({ queryKey: ["sales-orders"], refetchType: "all" });
       qc.invalidateQueries({ queryKey: ["sales-orders", "detail", soNumber] });
+      toastSuccess("요청을 취소했습니다.");
     },
   });
 }
