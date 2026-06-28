@@ -13,3 +13,8 @@ export function getApiErrorMessage(
   if (error instanceof Error) return error.message || fallback;
   return fallback;
 }
+
+// 404(삭제됨/없음) 판별 — 작업 이력에서 이미 삭제된 주문으로 진입한 경우 등 graceful 처리용.
+export function isNotFoundError(error: unknown): boolean {
+  return isAxiosError(error) && error.response?.status === 404;
+}

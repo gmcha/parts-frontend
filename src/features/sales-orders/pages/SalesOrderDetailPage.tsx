@@ -1,5 +1,7 @@
 import { useParams } from "react-router";
 
+import { isNotFoundError } from "@/lib/apiError";
+
 import { useSalesOrder } from "../api/salesOrders";
 import { useSalesUser } from "../hooks/useSalesUser";
 import { ApprovalView } from "./ApprovalView";
@@ -19,7 +21,11 @@ export function SalesOrderDetailPage() {
   const { soNumber = "" } = useParams();
   const { isBranch, isHq, isHqApprover, isLoading: sessionLoading } = useSalesUser();
   // 권한/세션 확정 후에만 상세 조회 (비권한 사용자의 불필요한 요청 차단)
-  const { data: order, isLoading } = useSalesOrder(soNumber, !sessionLoading && (isBranch || isHq));
+  const {
+    data: order,
+    isLoading,
+    error,
+  } = useSalesOrder(soNumber, !sessionLoading && (isBranch || isHq));
 
   if (sessionLoading || isLoading) {
     return <div className="p-10 text-center text-sm text-muted-foreground">불러오는 중…</div>;
@@ -36,7 +42,7 @@ export function SalesOrderDetailPage() {
   if (!order) {
     return (
       <div className="p-10 text-center text-sm text-muted-foreground">
-        주문을 불러오지 못했습니다.
+        {isNotFoundError(error) ? "이미 삭제된 주문입니다." : "주문을 불러오지 못했습니다."}
       </div>
     );
   }
