@@ -28,3 +28,9 @@ vite.config.local.ts
 
 
 .env
+
+# Playwright E2E
+/test-results/
+/playwright-report/
+/playwright/.auth/
+.env.e2e
