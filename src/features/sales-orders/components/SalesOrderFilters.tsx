@@ -1,3 +1,5 @@
+import { RotateCcw } from "lucide-react";
+
 import { FilterBar } from "@/components/common/FilterBar";
 import { SearchInput } from "@/components/common/SearchInput";
 import { Input } from "@/components/ui/input";
@@ -37,6 +39,7 @@ export interface BranchOption {
 interface Props {
   value: SalesOrderFilterValue;
   onChange: (next: SalesOrderFilterValue) => void;
+  onReset: () => void;
   keywordPlaceholder?: string;
   branches?: BranchOption[]; // 주어지면 본사용 지점 필터를 노출
   hideBranch?: boolean; // 관리자: 지점은 본사/지점 탭에서 고르므로 자체 드롭다운 숨김
@@ -46,10 +49,18 @@ interface Props {
 export function SalesOrderFilters({
   value,
   onChange,
+  onReset,
   keywordPlaceholder,
   branches,
   hideBranch,
 }: Props) {
+  const isDirty =
+    value.keyword !== "" ||
+    value.status !== "ALL" ||
+    value.branchCode !== "" ||
+    value.startDate !== "" ||
+    value.endDate !== "";
+
   return (
     <FilterBar>
       <SearchInput
@@ -122,6 +133,15 @@ export function SalesOrderFilters({
           className="w-40"
         />
       </div>
+      <button
+        type="button"
+        onClick={onReset}
+        disabled={!isDirty}
+        className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground disabled:opacity-40"
+      >
+        <RotateCcw className="size-4" />
+        초기화
+      </button>
     </FilterBar>
   );
 }

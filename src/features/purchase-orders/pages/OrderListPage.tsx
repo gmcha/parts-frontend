@@ -87,7 +87,7 @@ export function OrderListPage({ embedded = false }: { embedded?: boolean }) {
         }}
       />
 
-      <OrderFilters value={filter} onChange={changeFilter} />
+      <OrderFilters value={filter} onChange={changeFilter} onReset={() => changeFilter(INITIAL)} />
 
       <div className="rounded-lg border border-border">
         <div className="flex items-center justify-between px-4 py-3">

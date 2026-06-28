@@ -82,11 +82,6 @@ export function ItemFilters({ value, onChange, onReset }: Props) {
         </SelectContent>
       </Select>
 
-      <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground" onClick={onReset}>
-        <RotateCcw className="size-4" />
-        초기화
-      </Button>
-
       <div className="ml-auto flex items-center gap-2">
         <span className="text-sm text-muted-foreground">정렬</span>
         <Select
@@ -101,6 +96,15 @@ export function ItemFilters({ value, onChange, onReset }: Props) {
             <SelectItem value="code">{SORT_LABEL.code}</SelectItem>
           </SelectContent>
         </Select>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="gap-1.5 text-muted-foreground"
+          onClick={onReset}
+        >
+          <RotateCcw className="size-4" />
+          초기화
+        </Button>
       </div>
     </FilterBar>
   );

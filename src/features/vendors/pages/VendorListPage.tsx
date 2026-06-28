@@ -59,7 +59,11 @@ export function VendorListPage() {
 
       <VendorStatsCards stats={data?.stats} isLoading={isLoading} />
 
-      <VendorFilters value={filter} onChange={changeFilter} />
+      <VendorFilters
+        value={filter}
+        onChange={changeFilter}
+        onReset={() => changeFilter({ keyword: "", status: "ALL", sort: DEFAULT_VENDOR_SORT })}
+      />
 
       <div className="rounded-lg border border-border">
         <div className="flex items-center justify-between px-4 py-3">

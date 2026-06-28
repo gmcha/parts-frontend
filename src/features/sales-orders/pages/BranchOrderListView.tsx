@@ -108,7 +108,11 @@ export function BranchOrderListView() {
 
       <SalesOrderStatsCards cards={cards} isLoading={kpiLoading} />
 
-      <SalesOrderFilters value={filter} onChange={changeFilter} />
+      <SalesOrderFilters
+        value={filter}
+        onChange={changeFilter}
+        onReset={() => changeFilter(INITIAL)}
+      />
 
       <div className="rounded-lg border border-border">
         <div className="flex items-center justify-between px-4 py-3">

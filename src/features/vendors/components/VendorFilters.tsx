@@ -1,3 +1,5 @@
+import { RotateCcw } from "lucide-react";
+
 import { FilterBar } from "@/components/common/FilterBar";
 import { SearchInput } from "@/components/common/SearchInput";
 import {
@@ -31,9 +33,12 @@ const SORT_LABEL: Record<VendorSort, string> = {
 interface Props {
   value: VendorFilterValue;
   onChange: (next: VendorFilterValue) => void;
+  onReset: () => void;
 }
 
-export function VendorFilters({ value, onChange }: Props) {
+export function VendorFilters({ value, onChange, onReset }: Props) {
+  const isDirty = value.keyword !== "" || value.status !== "ALL";
+
   return (
     <FilterBar>
       <SearchInput
@@ -70,6 +75,15 @@ export function VendorFilters({ value, onChange }: Props) {
           </SelectContent>
         </Select>
       </div>
+      <button
+        type="button"
+        onClick={onReset}
+        disabled={!isDirty}
+        className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground disabled:opacity-40"
+      >
+        <RotateCcw className="size-4" />
+        초기화
+      </button>
     </FilterBar>
   );
 }

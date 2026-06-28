@@ -106,6 +106,7 @@ export function HqOrderListView({ embedded = false }: { embedded?: boolean }) {
       <SalesOrderFilters
         value={filter}
         onChange={changeFilter}
+        onReset={() => changeFilter(INITIAL)}
         keywordPlaceholder="요청번호, 부품명 코드, 지점명 검색"
         branches={branches}
       />
