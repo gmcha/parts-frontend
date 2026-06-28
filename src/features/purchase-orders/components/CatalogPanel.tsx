@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
-const PAGE_SIZE = 8; // 리스트당 표시 개수
+const PAGE_SIZE = 6; // 리스트당 표시 개수
 
 import { type ItemOption, useItemCategories, useItemsByCategory } from "../api/itemOptions";
 import { type ShortageStock, useShortageStocks } from "../api/shortageStocks";

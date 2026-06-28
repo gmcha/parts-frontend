@@ -5,7 +5,7 @@ import { Pagination } from "@/components/common/Pagination";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-const PAGE_SIZE = 8; // 리스트당 표시 개수
+const PAGE_SIZE = 6; // 리스트당 표시 개수
 
 // 부족 재고 응답엔 단가가 없어, 데이터 연동 전까지 sku 기반 임시 단가를 보여준다.
 const mockPrice = (sku: string) => {
