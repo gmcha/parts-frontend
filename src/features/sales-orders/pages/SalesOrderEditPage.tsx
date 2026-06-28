@@ -17,6 +17,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { getApiErrorMessage } from "@/lib/apiError";
+import { toastSuccess } from "@/lib/toast";
 
 import { fetchItemPriceBySku, type ItemOption } from "../api/itemSearch";
 import {
@@ -167,10 +168,12 @@ export function SalesOrderEditPage() {
     if (idx >= 0) remove(idx);
   };
 
-  // 저장 — 수정 내용만 저장하고 머무름
+  // 저장 — 수정 내용 저장 후 상세로 이동(편집 화면에 머무르지 않음)
   const saveDraft = handleSubmit(async (values: SalesOrderInput) => {
     try {
       await update.mutateAsync({ soNumber, input: values });
+      toastSuccess("저장했습니다.");
+      navigate(detailPath(soNumber));
     } catch {
       // 실패 메시지는 에러 배너에서 표시
     }
@@ -181,6 +184,7 @@ export function SalesOrderEditPage() {
     try {
       await update.mutateAsync({ soNumber, input: values });
       await submitReq.mutateAsync(soNumber);
+      toastSuccess("요청을 제출했습니다.");
       navigate(listPath);
     } catch {
       // 실패 메시지는 에러 배너에서 표시
@@ -190,6 +194,7 @@ export function SalesOrderEditPage() {
   const handleDelete = async () => {
     try {
       await del.mutateAsync(soNumber);
+      toastSuccess(`${soNumber} 요청을 삭제했습니다.`);
       navigate(listPath);
     } catch {
       // 실패 메시지는 다이얼로그에서 표시
@@ -368,9 +373,20 @@ export function SalesOrderEditPage() {
             <div className="flex flex-col gap-3 px-5 py-6">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-semibold text-muted-foreground">담긴 품목</p>
-                <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-                  {fields.length} / {MAX_LINES}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                    {fields.length} / {MAX_LINES}
+                  </span>
+                  {fields.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => replace([])}
+                      className="text-xs text-muted-foreground hover:text-destructive"
+                    >
+                      전체 삭제
+                    </button>
+                  )}
+                </div>
               </div>
 
               {fields.length === 0 ? (
@@ -381,8 +397,19 @@ export function SalesOrderEditPage() {
                 <div className="divide-y divide-border">
                   {fields.map((field, index) => {
                     const line = lines?.[index];
+                    // 현재고 + 요청 수량이 안전재고 이상이면 충분(초록), 아니면 부족(주황).
+                    const sufficient =
+                      line?.currentStock == null || line?.safetyStock == null
+                        ? true
+                        : (Number(line.currentStock) || 0) + (Number(line.qty) || 0) >=
+                          line.safetyStock;
                     return (
-                      <div key={field.id} className="flex flex-col gap-2 py-3 first:pt-0">
+                      <div
+                        key={field.id}
+                        className={`flex flex-col gap-2 border-l-2 py-3 pl-3 first:pt-0 ${
+                          sufficient ? "border-emerald-400" : "border-amber-400"
+                        }`}
+                      >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <div className="truncate text-sm font-medium">{line?.name}</div>
