@@ -1,10 +1,21 @@
+import type { SessionUser } from "../api/session";
 import { useSession } from "../api/session";
+
+/** useRole이 돌려주는 정규화된 권한 플래그. permissions.ts의 can()이 이걸 입력으로 받는다. */
+export interface RoleFlags {
+  user: SessionUser | undefined;
+  isLoading: boolean;
+  isAdmin: boolean;
+  isHq: boolean;
+  isBranch: boolean;
+  isManager: boolean;
+}
 
 /**
  * 세션 role/tenancyType 기반 권한 판별. 역할 명명이 ADMIN, HQ_x, BRANCH_x 또는
  * (tenancyType + MANAGER/STAFF) 둘 다 가능해 모두 수용한다.
  */
-export function useRole() {
+export function useRole(): RoleFlags {
   const { data: user, isLoading } = useSession();
   const role = user?.role ?? "";
 
