@@ -5,7 +5,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { useSalesUser } from "@/features/sales-orders/hooks/useSalesUser";
 import { useBackFrom } from "@/hooks/useBackFrom";
-import { getApiErrorMessage } from "@/lib/apiError";
+import { getApiErrorMessage, isNotFoundError } from "@/lib/apiError";
 
 import { useConfirmOrder } from "../api/orderMutations";
 import { useOrder } from "../api/orders";
@@ -52,7 +52,7 @@ export function OrderDetailPage() {
   const navigate = useNavigate();
   // 작업 이력 등에서 진입했으면 뒤로 가기를 그곳으로(브레드크럼은 구매 요청 현황 그대로).
   const backPath = useBackFrom("/purchase-orders");
-  const { data, isLoading } = useOrder(id);
+  const { data, isLoading, error } = useOrder(id);
   const { mutate: confirmOrder, isPending: isConfirming, error: confirmError } = useConfirmOrder();
   // 구매 승인·거절은 승인 권한자(ADMIN·HQ_MANAGER)만. 본사 스태프(HQ_STAFF)에겐 노출하지 않는다.
   const { isHqApprover } = useSalesUser();
@@ -67,7 +67,7 @@ export function OrderDetailPage() {
   if (!data) {
     return (
       <div className="p-10 text-center text-sm text-muted-foreground">
-        발주 정보를 불러오지 못했습니다.
+        {isNotFoundError(error) ? "이미 삭제된 발주입니다." : "발주 정보를 불러오지 못했습니다."}
       </div>
     );
   }
