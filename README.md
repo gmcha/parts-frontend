@@ -1,3 +1,11 @@
+# 발표 자료 제출
+
+1. [웹 화면 시연](https://drive.google.com/file/d/1yGsFGrLimLQ4tpg2HMe2N5mI30FC-ebX/view?usp=sharing)
+2. [모바일 화면 시연](https://drive.google.com/file/d/1OXkOr1dY_ktARRoDntQ010OThgOuD6ju/view?usp=sharing)
+3. [발표 자료](https://drive.google.com/file/d/1ilOVfD8xJ7Cr1BQWJvT4T4F67T5E1ht4/view?usp=sharing)
+
+---
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
